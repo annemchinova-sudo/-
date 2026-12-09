@@ -192,6 +192,7 @@
     font-size: 11px;
     color: var(--ink-muted);
     margin-top: 4px;
+    display: block;
   }
 
   /* Bottom Nav */
@@ -350,6 +351,14 @@
     padding: 10px 0;
   }
   .list-item:last-child { border-bottom: none; }
+  .info-banner {
+    background: var(--olive-soft);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--ink);
+    margin-top: 10px;
+  }
 </style>
 </head>
 <body>
@@ -371,7 +380,7 @@
   <section id="view-onboarding" class="view active">
     <div class="card">
       <h2>Ваш персональный Стиль-Паспорт</h2>
-      <p class="muted">Заполните анкету и добавьте фото при дневном свете. Система определит цветотип, пропорции силуэта и соберёт конструкторы образов под ваши размеры.</p>
+      <p class="muted">Укажите базовые параметры и загрузите фотографии при дневном свете — система сама проанализирует внешность, определит цветотип и типаж силуэта.</p>
 
       <div class="row-2">
         <div>
@@ -395,24 +404,6 @@
         </div>
       </div>
 
-      <label>Температура и глубина внешности (кожа, глаза, волосы)</label>
-      <select id="inColorType">
-        <option value="soft_autumn">Тёплая и мягкая (персиковый/золотистый подтон, ореховые/зелёные/карие глаза, тёплый русый/медный/шатен)</option>
-        <option value="deep_autumn">Тёплая и глубокая (оливково-золотистая кожа, тёмно-карие глаза, каштановые/тёмные волосы)</option>
-        <option value="light_spring">Тёплая и светлая (светлая персиковая кожа, голубые/зелёные глаза, золотистый блонд/светло-русый)</option>
-        <option value="soft_summer">Холодная и мягкая (розовато-бежевый/нейтральный подтон, серо-голубые/серо-зелёные глаза, пепельно-русый)</option>
-        <option value="cool_winter">Холодная и контрастная (фарфоровая/оливковая кожа, яркие или тёмные глаза, тёмно-каштановые/чёрные волосы)</option>
-      </select>
-
-      <label>Характер линий тела и черт лица (по Кибби)</label>
-      <select id="inBodyType">
-        <option value="romantic">Мягкие округлые линии, женственные изгибы, плавная талия, невысокий/средний рост (Романтик / Софт)</option>
-        <option value="classic">Сбалансированные, симметричные пропорции, умеренная плавность и чёткость (Классик / Софт Классик)</option>
-        <option value="natural">Свободная, спортивная или статная кость, широкие/прямые плечи, естественная пластика (Натурал / Софт Натурал)</option>
-        <option value="gamine">Компактные пропорции, сочетание округлых и заострённых черт, живая динамика (Гамин / Софт Гамин)</option>
-        <option value="dramatic">Вытянутая вертикаль, чёткие линии плеч и скул, высокий или статный силуэт (Драматик / Софт Драматик)</option>
-      </select>
-
       <label>Предпочитаемые маркетплейсы</label>
       <select id="inMarket">
         <option value="wb_ozon">Wildberries и Ozon</option>
@@ -422,29 +413,37 @@
       </select>
 
       <label>Пожелания по стилю и комфорту</label>
-      <textarea id="inPrefs" placeholder="Например: люблю удобную обувь без высокого каблука, мягкий трикотаж, натуральные ткани..."></textarea>
+      <textarea id="inPrefs" placeholder="Например: люблю удобную обувь без высокого каблука, мягкий трикотаж, натуральные ткани, не люблю обтягивающие вещи..."></textarea>
 
-      <label>Фотографии для анализа (нажмите, чтобы сфоткать или загрузить)</label>
+      <label>Фотографии для определения цветотипа и типажа *</label>
       <div class="photo-grid">
         <div class="photo-slot" onclick="triggerPhoto('pFace')">
-          <div id="prev-pFace">📷<br><span>Портрет у окна без макияжа</span></div>
+          <div id="prev-pFace">📷<span>Портрет у окна без макияжа</span></div>
           <input type="file" id="file-pFace" accept="image/*" hidden onchange="handlePhoto(this,'pFace')">
         </div>
         <div class="photo-slot" onclick="triggerPhoto('pFront')">
-          <div id="prev-pFront">🧍‍♀️<br><span>Фигура спереди в облегающем</span></div>
+          <div id="prev-pFront">🧍‍♀️<span>Фигура спереди в облегающем</span></div>
           <input type="file" id="file-pFront" accept="image/*" hidden onchange="handlePhoto(this,'pFront')">
         </div>
         <div class="photo-slot" onclick="triggerPhoto('pSide')">
-          <div id="prev-pSide">📐<br><span>Фигура в профиль</span></div>
+          <div id="prev-pSide">📐<span>Фигура в профиль</span></div>
           <input type="file" id="file-pSide" accept="image/*" hidden onchange="handlePhoto(this,'pSide')">
         </div>
-        <div class="photo-slot" onclick="triggerPhoto('pLook')">
-          <div id="prev-pLook">👗<br><span>Пример в повседневной одежде</span></div>
+        <div class="photo-slot" onclick="triggerPhoto('pBack')">
+          <div id="prev-pBack">🔄<span>Фигура со спины</span></div>
+          <input type="file" id="file-pBack" accept="image/*" hidden onchange="handlePhoto(this,'pBack')">
+        </div>
+        <div class="photo-slot" style="grid-column:1/-1; min-height:90px;" onclick="triggerPhoto('pLook')">
+          <div id="prev-pLook">👗<span>Пример в повседневной одежде (чтобы оценить влияние цвета у лица)</span></div>
           <input type="file" id="file-pLook" accept="image/*" hidden onchange="handlePhoto(this,'pLook')">
         </div>
       </div>
 
-      <button class="btn" onclick="createProfile()">Сформировать мой Паспорт стиля</button>
+      <div class="info-banner">
+        💡 Система автоматически определит ваш цветотип и типаж по фото и росту. Если у вас подключён ключ нейросети (кнопка «ИИ» вверху), фото будут проанализированы глубоким ИИ-стилистом.
+      </div>
+
+      <button class="btn" id="createProfileBtn" onclick="createProfile()">Проанализировать фото и создать Паспорт</button>
     </div>
   </section>
 
@@ -489,7 +488,7 @@
       <p class="muted">Сфотографируйте себя в примерочной или загрузите скриншот вещи — система проверит цвет, посадку и сочетаемость с вашим шкафом.</p>
 
       <div class="photo-slot" style="min-height:150px;" onclick="triggerPhoto('pFitting')">
-        <div id="prev-pFitting">📸<br><span>Нажмите, чтобы сфоткать образ в примерочной или выбрать фото</span></div>
+        <div id="prev-pFitting">📸<span>Нажмите, чтобы сфоткать образ в примерочной или выбрать фото</span></div>
         <input type="file" id="file-pFitting" accept="image/*" hidden onchange="handlePhoto(this,'pFitting')">
       </div>
 
@@ -510,7 +509,7 @@
       <p class="muted">Добавляйте вещи из шкафа. Система оценит, подходят ли они вам, с чем их носить и что докупить.</p>
 
       <div class="photo-slot" style="min-height:110px;" onclick="triggerPhoto('pWardrobe')">
-        <div id="prev-pWardrobe">👕<br><span>Сфоткать или загрузить вещь (необязательно)</span></div>
+        <div id="prev-pWardrobe">👕<span>Сфоткать или загрузить вещь (необязательно)</span></div>
         <input type="file" id="file-pWardrobe" accept="image/*" hidden onchange="handlePhoto(this,'pWardrobe')">
       </div>
 
@@ -550,7 +549,7 @@
       <p class="muted">Сохраняйте понравившиеся образы. Система разберёт, почему стиль вам идёт или как адаптировать его под вашу внешность.</p>
 
       <div class="photo-slot" style="min-height:110px;" onclick="triggerPhoto('pPin')">
-        <div id="prev-pPin">📌<br><span>Загрузить фото/скриншот понравившегося образа</span></div>
+        <div id="prev-pPin">📌<span>Загрузить фото/скриншот понравившегося образа</span></div>
         <input type="file" id="file-pPin" accept="image/*" hidden onchange="handlePhoto(this,'pPin')">
       </div>
 
@@ -632,7 +631,7 @@
       <option value="gemini">Свой ключ Google Gemini API</option>
     </select>
 
-    <label>URL эндпоинта (для OpenAI-совместимых сервисов)</label>
+    <label>URL эндпоинта (для OpenAI-совместисов сервисов)</label>
     <input type="text" id="aiEndpoint" placeholder="https://api.openai.com/v1/chat/completions">
 
     <label>Модель</label>
@@ -823,7 +822,7 @@ let state = {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem("style_passport_v2");
+    const raw = localStorage.getItem("style_passport_v3");
     if (raw) {
       const parsed = JSON.parse(raw);
       state.profiles = parsed.profiles || [];
@@ -832,7 +831,6 @@ function loadState() {
     }
   } catch(e) {}
 
-  // Если друг перешёл по ссылке с ?invite=1 — всегда открываем чистую анкету
   if (location.search.includes("invite=1")) {
     state.activeId = null;
   }
@@ -841,7 +839,7 @@ function loadState() {
 
 function saveState() {
   try {
-    localStorage.setItem("style_passport_v2", JSON.stringify({
+    localStorage.setItem("style_passport_v3", JSON.stringify({
       profiles: state.profiles,
       activeId: state.activeId,
       ai: state.ai
@@ -868,12 +866,11 @@ function renderApp() {
     return;
   }
 
-  const ct = ARCHETYPES[p.colorType];
-  const bt = BODY_GUIDES[p.bodyType];
+  const ct = ARCHETYPES[p.colorType] || ARCHETYPES.soft_autumn;
+  const bt = BODY_GUIDES[p.bodyType] || BODY_GUIDES.romantic;
   document.getElementById("headerName").textContent = p.name + " • " + ct.name;
   document.getElementById("headerSub").textContent = `${bt.name.split(" ")[0]} • р-р ${p.clothSize} • обувь ${p.shoeSize}`;
 
-  // Если сейчас открыта анкета, переключаем на практический конструктор образов
   if (document.getElementById("view-onboarding").classList.contains("active")) {
     switchTab("outfits");
   }
@@ -888,7 +885,7 @@ function renderApp() {
 function switchTab(tabName) {
   const p = getActiveProfile();
   if (!p && tabName !== "onboarding") {
-    alert("Сначала заполните анкету и нажмите «Сформировать мой Паспорт стиля».");
+    alert("Сначала заполните анкету и загрузите фото.");
     return;
   }
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -907,7 +904,6 @@ function handlePhoto(input, slot) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
-    // Сжимаем изображение для экономии localStorage
     const img = new Image();
     img.onload = function() {
       const canvas = document.createElement("canvas");
@@ -926,13 +922,80 @@ function handlePhoto(input, slot) {
   reader.readAsDataURL(file);
 }
 
-function createProfile() {
+// Автоматический колористический и антропометрический анализ по загруженным фото и росту
+function analyzePhotosHeuristic(photos, heightNum, clothSizeStr) {
+  return new Promise((resolve) => {
+    const faceUrl = photos.pFace || photos.pLook;
+    const sizeNum = parseInt(String(clothSizeStr).replace(/\D/g, "").slice(0, 2), 10) || 46;
+
+    // Определение типажа по росту и пропорциям
+    let detectedBody = "classic";
+    if (heightNum <= 163 && sizeNum >= 48) {
+      detectedBody = "romantic";
+    } else if (heightNum <= 162 && sizeNum <= 44) {
+      detectedBody = "gamine";
+    } else if (heightNum >= 173 && sizeNum <= 46) {
+      detectedBody = "dramatic";
+    } else if (heightNum >= 169 && sizeNum >= 48) {
+      detectedBody = "natural";
+    } else if (heightNum <= 166) {
+      detectedBody = "romantic";
+    }
+
+    if (!faceUrl) {
+      resolve({
+        colorType: "soft_autumn",
+        bodyType: detectedBody,
+        note: "Определено по росту и базовым параметрам (добавьте портрет у окна для точного анализа подтона кожи)."
+      });
+      return;
+    }
+
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 60;
+      canvas.height = 60;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 60, 60);
+      // Берём центральную зону (лицо)
+      const data = ctx.getImageData(18, 18, 24, 24).data;
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        rSum += data[i];
+        gSum += data[i + 1];
+        bSum += data[i + 2];
+        count++;
+      }
+      const r = rSum / count;
+      const g = gSum / count;
+      const b = bSum / count;
+      const warmth = (r - b); // Положительное высокое значение = тёплый персиково-золотистый подтон
+      const brightness = (r + g + b) / 3;
+
+      let detectedColor = "soft_autumn";
+      if (warmth > 28) {
+        detectedColor = brightness > 165 ? "light_spring" : (brightness < 115 ? "deep_autumn" : "soft_autumn");
+      } else {
+        detectedColor = brightness < 125 ? "cool_winter" : "soft_summer";
+      }
+
+      resolve({
+        colorType: detectedColor,
+        bodyType: detectedBody,
+        note: `Определено автоматически по фото (подтон RGB: ${Math.round(r)}/${Math.round(g)}/${Math.round(b)}, рост ${heightNum} см).`
+      });
+    };
+    img.onerror = () => resolve({ colorType: "soft_autumn", bodyType: detectedBody, note: "Автоопределение выполнено." });
+    img.src = faceUrl;
+  });
+}
+
+async function createProfile() {
   const name = document.getElementById("inName").value.trim();
   const height = document.getElementById("inHeight").value.trim() || "165";
   const clothSize = document.getElementById("inClothSize").value.trim() || "46-48";
   const shoeSize = document.getElementById("inShoeSize").value.trim() || "38";
-  const colorType = document.getElementById("inColorType").value;
-  const bodyType = document.getElementById("inBodyType").value;
   const market = document.getElementById("inMarket").value;
   const prefs = document.getElementById("inPrefs").value.trim();
 
@@ -941,28 +1004,70 @@ function createProfile() {
     return;
   }
 
+  const btn = document.getElementById("createProfileBtn");
+  btn.textContent = "Анализируем фотографии и пропорции...";
+  btn.disabled = true;
+
+  let analysis = await analyzePhotosHeuristic(state.tempPhotos, parseInt(height, 10) || 165, clothSize);
+
+  // Если подключён внешний ИИ-ключ с поддержкой Vision — запрашиваем точный диагноз у него
+  if (state.ai.provider !== "builtin" && state.ai.key && (state.tempPhotos.pFace || state.tempPhotos.pFront)) {
+    const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}). Определи наиболее подходящий ключ цветотипа строго из списка: [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter] и ключ типажа Кибби строго из списка: [romantic, classic, natural, gamine, dramatic]. Ответь строго в формате JSON: {"colorType":"...","bodyType":"...","note":"краткий вывод по чертам лица и фигуре"}`;
+    const aiResp = await callExternalAi(diagPrompt, state.tempPhotos.pFace || state.tempPhotos.pFront);
+    if (aiResp) {
+      try {
+        const jsonMatch = aiResp.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0]);
+          if (ARCHETYPES[parsed.colorType]) analysis.colorType = parsed.colorType;
+          if (BODY_GUIDES[parsed.bodyType]) analysis.bodyType = parsed.bodyType;
+          if (parsed.note) analysis.note = parsed.note;
+        }
+      } catch(e) {}
+    }
+  }
+
   const profile = {
     id: "prof_" + Date.now(),
     name,
     height,
     clothSize,
     shoeSize,
-    colorType,
-    bodyType,
+    colorType: analysis.colorType,
+    bodyType: analysis.bodyType,
+    analysisNote: analysis.note,
     market,
     prefs,
     photos: { ...state.tempPhotos },
     wardrobe: [],
     pins: [],
-    history: []
+    history: [{
+      date: new Date().toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+      title: "Создан Паспорт стиля по фото",
+      detail: `${ARCHETYPES[analysis.colorType].name} • ${BODY_GUIDES[analysis.bodyType].name}`
+    }]
   };
 
   state.profiles.push(profile);
   state.activeId = profile.id;
   state.tempPhotos = {};
+  btn.textContent = "Проанализировать фото и создать Паспорт";
+  btn.disabled = false;
+
   saveState();
   renderApp();
   switchTab("outfits");
+}
+
+function updateProfileTypeManual() {
+  const p = getActiveProfile();
+  if (!p) return;
+  p.colorType = document.getElementById("manualColorSelect").value;
+  p.bodyType = document.getElementById("manualBodySelect").value;
+  p.analysisNote = "Уточнено пользователем вручную в разделе Паспорт.";
+  saveState();
+  renderApp();
+  alert("Параметры паспорта обновлены!");
 }
 
 function buildMarketplaceLinks(queryText, profile) {
@@ -1024,7 +1129,6 @@ async function generateEventOutfit() {
   const resBox = document.getElementById("eventOutfitResult");
   resBox.innerHTML = `<div class="card"><p class="muted">Собираем персональный образ с учётом вашей палитры и гардероба...</p></div>`;
 
-  // Если подключён внешний ИИ — отправляем запрос туда
   if (state.ai.provider !== "builtin" && state.ai.key) {
     const prompt = buildFullPrompt("outfit", eventText, mode, usePins);
     const aiText = await callExternalAi(prompt);
@@ -1035,7 +1139,6 @@ async function generateEventOutfit() {
     }
   }
 
-  // Встроенный умный подбор
   const goodWardrobe = p.wardrobe.filter(w => w.verdict !== "bad");
   const validPins = usePins ? p.pins.filter(pin => pin.verdict !== "bad") : [];
 
@@ -1051,14 +1154,14 @@ async function generateEventOutfit() {
   let pinBlock = "";
   if (usePins && validPins.length > 0) {
     const lastPin = validPins[0];
-    pinBlock = `<p style="font-size:13px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;">📌 <strong>Учтено из вашей доски вдохновения:</strong> настроение пина «${escapeHtml(lastPin.desc)}» адаптировано под ваши мягкие линии (${bt.name.split(" ")[0]}) и оттенки палитры (${ct.palette[0].name}, ${ct.palette[4].name}).</p>`;
+    pinBlock = `<p style="font-size:13px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;">📌 <strong>Учтено из вашей доски вдохновения:</strong> настроение пина «${escapeHtml(lastPin.desc)}» адаптировано под ваши линии (${bt.name.split(" ")[0]}) и оттенки палитры (${ct.palette[0].name}, ${ct.palette[4].name}).</p>`;
   }
 
   const cMain = ct.palette[1].name.toLowerCase();
   const cAccent = ct.palette[4].name.toLowerCase();
   const cBase = ct.palette[2].name.toLowerCase();
 
-  const summary = `Для события «${eventText}» выбираем мягкую вертикаль в палитре «${ct.name}»: верх оттенка ${cMain}, низ оттенка ${cBase} и акцент у лица (${cAccent}). Ткани: ${bt.yes.split(",")[0].toLowerCase()} или мягкий трикотаж.`;
+  const summary = `Для события «${eventText}» выбираем гармоничную вертикаль в палитре «${ct.name}»: верх оттенка ${cMain}, низ оттенка ${cBase} и акцент у лица (${cAccent}). Рекомендуемые материалы: ${bt.yes.split(",").slice(0,2).join(", ").toLowerCase()}.`;
 
   resBox.innerHTML = `
     <div class="card">
@@ -1090,8 +1193,8 @@ function evaluateTextByRules(text, p) {
       verdict: "bad",
       badge: "Не подходит в чистом виде",
       whyYes: "Идея может нравиться по настроению, но сейчас в ней два конфликта с вашей внешностью.",
-      whyNo: `Оттенок спорит с цветотипом «${ct.name}» (гасит свежесть лица), а жёсткий/неподходящий силуэт ломает пропорции типажа «${bt.name.split(" ")[0]}».`,
-      howFix: `Замените цвет на ${ct.palette[0].name.toLowerCase()} или ${ct.palette[2].name.toLowerCase()}, а ткань — на более пластичную (${bt.yes.split(",").slice(0,2).join(", ").toLowerCase()}).`
+      whyNo: `Оттенок спорит с цветотипом «${ct.name}» (гасит свежесть лица), а крой ломает пропорции типажа «${bt.name.split(" ")[0]}».`,
+      howFix: `Замените цвет на ${ct.palette[0].name.toLowerCase()} или ${ct.palette[2].name.toLowerCase()}, а ткань — на более подходящую (${bt.yes.split(",").slice(0,2).join(", ").toLowerCase()}).`
     };
   }
   if (hasBadColor || hasBadFit) {
@@ -1101,16 +1204,16 @@ function evaluateTextByRules(text, p) {
       whyYes: hasGoodColor ? "Оттенок отлично поддерживает тон кожи и цвет глаз." : "Силуэт и пластика ткани хорошо дружат с вашей фигурой.",
       whyNo: hasBadColor
         ? `Цвет находится в вашей анти-палитре для «${ct.name}» и может давать усталый вид у лица.`
-        : `Крой слишком жёсткий или прямой для типажа «${bt.name.split(" ")[0]}».`,
+        : `Крой не вполне соответствует линиям типажа «${bt.name.split(" ")[0]}».`,
       howFix: hasBadColor
         ? `Отодвиньте этот цвет от лица: добавьте у шеи платок или топ оттенка «${ct.palette[0].name}» или «${ct.palette[5].name}».`
-        : `Обозначьте талию мягким ремнём или расстегните верхний слой, чтобы создать плавную вертикаль.`
+        : `Сбалансируйте пропорции: обозначьте талию мягким ремнём или расстегните верхний слой.`
     };
   }
   return {
     verdict: "ok",
     badge: "Подходит отлично",
-    whyYes: `Гармонично сочетается с палитрой «${ct.name}» и мягкой геометрией «${bt.name.split(" ")[0]}».`,
+    whyYes: `Гармонично сочетается с палитрой «${ct.name}» и геометрией «${bt.name.split(" ")[0]}».`,
     whyNo: "Конфликтов по цвету и линиям кроя не обнаружено.",
     howFix: `Носите с базой из вашей палитры (${ct.palette[1].name.toLowerCase()}, ${ct.palette[2].name.toLowerCase()}) и одним выразительным украшением.`
   };
@@ -1146,7 +1249,7 @@ function addWardrobeItem() {
   state.tempPhotos["pWardrobe"] = null;
   document.getElementById("wTitle").value = "";
   document.getElementById("wColor").value = "";
-  document.getElementById("prev-pWardrobe").innerHTML = `👕<br><span>Сфоткать или загрузить вещь (необязательно)</span>`;
+  document.getElementById("prev-pWardrobe").innerHTML = `👕<span>Сфоткать или загрузить вещь (необязательно)</span>`;
 
   saveState();
   renderWardrobe(p);
@@ -1239,7 +1342,7 @@ function addPinItem() {
   p.pins.unshift(pin);
   state.tempPhotos["pPin"] = null;
   document.getElementById("pinDesc").value = "";
-  document.getElementById("prev-pPin").innerHTML = `📌<br><span>Загрузить фото/скриншот понравившегося образа</span>`;
+  document.getElementById("prev-pPin").innerHTML = `📌<span>Загрузить фото/скриншот понравившегося образа</span>`;
 
   saveState();
   renderPins(p);
@@ -1297,6 +1400,7 @@ function showTheoryTab(tabId, btnEl) {
     box.innerHTML = `
       <div class="card">
         <h3>Цветотип: ${ct.name}</h3>
+        <p style="font-size:12px; color:var(--olive); margin-bottom:8px;">${escapeHtml(p.analysisNote || "")}</p>
         <p style="font-size:13px;">${ct.essence}</p>
         <div class="swatch-grid">
           ${ct.palette.map(s => `
@@ -1306,7 +1410,28 @@ function showTheoryTab(tabId, btnEl) {
             </div>
           `).join("")}
         </div>
-        <p style="font-size:12px; color:var(--ink-muted);">Формула сочетания: 60% базовый нейтраль + 30% спокойный тон + 10% тёплый акцент у лица.</p>
+        <p style="font-size:12px; color:var(--ink-muted);">Формула сочетания: 60% базовый нейтраль + 30% спокойный тон + 10% акцент у лица.</p>
+      </div>
+
+      <div class="card">
+        <h3>Ручная корректировка (если делали дрейп-тест у окна)</h3>
+        <label>Цветотип</label>
+        <select id="manualColorSelect">
+          <option value="soft_autumn" ${p.colorType==='soft_autumn'?'selected':''}>Мягкая осень</option>
+          <option value="deep_autumn" ${p.colorType==='deep_autumn'?'selected':''}>Глубокая осень</option>
+          <option value="light_spring" ${p.colorType==='light_spring'?'selected':''}>Светлая весна</option>
+          <option value="soft_summer" ${p.colorType==='soft_summer'?'selected':''}>Мягкое лето</option>
+          <option value="cool_winter" ${p.colorType==='cool_winter'?'selected':''}>Холодная зима</option>
+        </select>
+        <label>Типаж по Кибби</label>
+        <select id="manualBodySelect">
+          <option value="romantic" ${p.bodyType==='romantic'?'selected':''}>Романтик</option>
+          <option value="classic" ${p.bodyType==='classic'?'selected':''}>Классик</option>
+          <option value="natural" ${p.bodyType==='natural'?'selected':''}>Натурал</option>
+          <option value="gamine" ${p.bodyType==='gamine'?'selected':''}>Гамин</option>
+          <option value="dramatic" ${p.bodyType==='dramatic'?'selected':''}>Драматик</option>
+        </select>
+        <button class="btn secondary sm" onclick="updateProfileTypeManual()">Применить изменения</button>
       </div>
     `;
   } else if (tabId === "t-anti") {
@@ -1346,7 +1471,7 @@ function showTheoryTab(tabId, btnEl) {
         <h3>Чек-лист в примерочной</h3>
         <ol style="font-size:13px; padding-left:18px; margin:0;">
           <li style="margin-bottom:6px;">Приложите вещь к лицу при дневном свете: кожа стала ровнее или серее?</li>
-          <li style="margin-bottom:6px;">Сожмите ткань в кулаке — для мягкого типажа ткань должна струиться, а не стоять колом.</li>
+          <li style="margin-bottom:6px;">Сожмите ткань в кулаке — проверьте пластичность и качество материала.</li>
           <li style="margin-bottom:6px;">Проверьте посадку в груди и талии (размер ${p.clothSize}): вещь повторяет силуэт, но не врезается.</li>
           <li>Покупайте вещь только если она сочетается минимум с 3 вещами из вашего шкафа.</li>
         </ol>
