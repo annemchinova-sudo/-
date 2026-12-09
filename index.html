@@ -107,7 +107,7 @@
     font-size: 13px;
     color: var(--ink-muted);
   }
-  label {
+  label.field-label {
     display: block;
     font-size: 12px;
     font-weight: 600;
@@ -161,7 +161,7 @@
     width: auto;
   }
 
-  /* Photo upload grid */
+  /* Native clickable photo upload grid */
   .photo-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -181,6 +181,20 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+  }
+  .photo-slot:active {
+    background: var(--surface-soft);
+    border-color: var(--accent);
+  }
+  .photo-slot input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
   }
   .photo-slot img {
     width: 100%;
@@ -384,27 +398,27 @@
 
       <div class="row-2">
         <div>
-          <label>Ваше имя *</label>
+          <label class="field-label">Ваше имя *</label>
           <input type="text" id="inName" placeholder="Например: Анна">
         </div>
         <div>
-          <label>Рост (см) *</label>
+          <label class="field-label">Рост (см) *</label>
           <input type="number" id="inHeight" placeholder="165">
         </div>
       </div>
 
       <div class="row-2">
         <div>
-          <label>Размер одежды (RU) *</label>
+          <label class="field-label">Размер одежды (RU) *</label>
           <input type="text" id="inClothSize" placeholder="46-48">
         </div>
         <div>
-          <label>Размер обуви *</label>
+          <label class="field-label">Размер обуви *</label>
           <input type="text" id="inShoeSize" placeholder="38">
         </div>
       </div>
 
-      <label>Предпочитаемые маркетплейсы</label>
+      <label class="field-label">Предпочитаемые маркетплейсы</label>
       <select id="inMarket">
         <option value="wb_ozon">Wildberries и Ozon</option>
         <option value="all">Wildberries, Ozon, Яндекс Маркет и Lamoda</option>
@@ -412,31 +426,31 @@
         <option value="ozon">Только Ozon</option>
       </select>
 
-      <label>Пожелания по стилю и комфорту</label>
+      <label class="field-label">Пожелания по стилю и комфорту</label>
       <textarea id="inPrefs" placeholder="Например: люблю удобную обувь без высокого каблука, мягкий трикотаж, натуральные ткани, не люблю обтягивающие вещи..."></textarea>
 
-      <label>Фотографии для определения цветотипа и типажа *</label>
+      <label class="field-label">Фотографии для определения цветотипа и типажа *</label>
       <div class="photo-grid">
-        <div class="photo-slot" onclick="triggerPhoto('pFace')">
+        <label class="photo-slot">
+          <input type="file" id="file-pFace" accept="image/*" onchange="handlePhoto(this,'pFace')">
           <div id="prev-pFace">📷<span>Портрет у окна без макияжа</span></div>
-          <input type="file" id="file-pFace" accept="image/*" hidden onchange="handlePhoto(this,'pFace')">
-        </div>
-        <div class="photo-slot" onclick="triggerPhoto('pFront')">
+        </label>
+        <label class="photo-slot">
+          <input type="file" id="file-pFront" accept="image/*" onchange="handlePhoto(this,'pFront')">
           <div id="prev-pFront">🧍‍♀️<span>Фигура спереди в облегающем</span></div>
-          <input type="file" id="file-pFront" accept="image/*" hidden onchange="handlePhoto(this,'pFront')">
-        </div>
-        <div class="photo-slot" onclick="triggerPhoto('pSide')">
+        </label>
+        <label class="photo-slot">
+          <input type="file" id="file-pSide" accept="image/*" onchange="handlePhoto(this,'pSide')">
           <div id="prev-pSide">📐<span>Фигура в профиль</span></div>
-          <input type="file" id="file-pSide" accept="image/*" hidden onchange="handlePhoto(this,'pSide')">
-        </div>
-        <div class="photo-slot" onclick="triggerPhoto('pBack')">
+        </label>
+        <label class="photo-slot">
+          <input type="file" id="file-pBack" accept="image/*" onchange="handlePhoto(this,'pBack')">
           <div id="prev-pBack">🔄<span>Фигура со спины</span></div>
-          <input type="file" id="file-pBack" accept="image/*" hidden onchange="handlePhoto(this,'pBack')">
-        </div>
-        <div class="photo-slot" style="grid-column:1/-1; min-height:90px;" onclick="triggerPhoto('pLook')">
+        </label>
+        <label class="photo-slot" style="grid-column:1/-1; min-height:90px;">
+          <input type="file" id="file-pLook" accept="image/*" onchange="handlePhoto(this,'pLook')">
           <div id="prev-pLook">👗<span>Пример в повседневной одежде (чтобы оценить влияние цвета у лица)</span></div>
-          <input type="file" id="file-pLook" accept="image/*" hidden onchange="handlePhoto(this,'pLook')">
-        </div>
+        </label>
       </div>
 
       <div class="info-banner">
@@ -453,10 +467,10 @@
       <h2>Конструктор образов</h2>
       <p class="muted">Опишите событие или задачу — система соберёт образ из вашего шкафа, предложит покупки с ссылками или сделает микс.</p>
 
-      <label>Куда собираетесь? (событие, погода, настроение)</label>
+      <label class="field-label">Куда собираетесь? (событие, погода, настроение)</label>
       <textarea id="eventInput" placeholder="Например: встреча с подругами в кафе, прохладно, хочу выглядеть женственно и уютно без каблуков"></textarea>
 
-      <label>Формат подбора</label>
+      <label class="field-label">Формат подбора</label>
       <select id="outfitMode">
         <option value="mix">Микс: вещи из моего шкафа + что докупить</option>
         <option value="wardrobe">Только из моих загруженных вещей</option>
@@ -487,12 +501,12 @@
       <h2>Примерочная в магазине</h2>
       <p class="muted">Сфотографируйте себя в примерочной или загрузите скриншот вещи — система проверит цвет, посадку и сочетаемость с вашим шкафом.</p>
 
-      <div class="photo-slot" style="min-height:150px;" onclick="triggerPhoto('pFitting')">
+      <label class="photo-slot" style="min-height:150px;">
+        <input type="file" id="file-pFitting" accept="image/*" onchange="handlePhoto(this,'pFitting')">
         <div id="prev-pFitting">📸<span>Нажмите, чтобы сфоткать образ в примерочной или выбрать фото</span></div>
-        <input type="file" id="file-pFitting" accept="image/*" hidden onchange="handlePhoto(this,'pFitting')">
-      </div>
+      </label>
 
-      <label>Что это за вещь? (цвет, ткань, цена, сомнения)</label>
+      <label class="field-label">Что это за вещь? (цвет, ткань, цена, сомнения)</label>
       <textarea id="fittingNote" placeholder="Например: жакет в клетку, плотная ткань, сомневаюсь в длине и цвете у лица"></textarea>
 
       <button class="btn" onclick="analyzeFitting()">Оценить вещь из примерочной</button>
@@ -508,14 +522,14 @@
       <h2>Мой гардероб («Светофор»)</h2>
       <p class="muted">Добавляйте вещи из шкафа. Система оценит, подходят ли они вам, с чем их носить и что докупить.</p>
 
-      <div class="photo-slot" style="min-height:110px;" onclick="triggerPhoto('pWardrobe')">
+      <label class="photo-slot" style="min-height:110px;">
+        <input type="file" id="file-pWardrobe" accept="image/*" onchange="handlePhoto(this,'pWardrobe')">
         <div id="prev-pWardrobe">👕<span>Сфоткать или загрузить вещь (необязательно)</span></div>
-        <input type="file" id="file-pWardrobe" accept="image/*" hidden onchange="handlePhoto(this,'pWardrobe')">
-      </div>
+      </label>
 
       <div class="row-2">
         <div>
-          <label>Категория</label>
+          <label class="field-label">Категория</label>
           <select id="wCat">
             <option value="Верх">Верх (блуза, джемпер, топ)</option>
             <option value="Низ">Низ (брюки, юбка, джинсы)</option>
@@ -525,12 +539,12 @@
           </select>
         </div>
         <div>
-          <label>Оттенок и материал</label>
+          <label class="field-label">Оттенок и материал</label>
           <input type="text" id="wColor" placeholder="Напр: чёрный хлопок / крем шёлк">
         </div>
       </div>
 
-      <label>Название и фасон вещи</label>
+      <label class="field-label">Название и фасон вещи</label>
       <input type="text" id="wTitle" placeholder="Например: прямые джинсы с высокой посадкой">
 
       <button class="btn" onclick="addWardrobeItem()">Добавить и разобрать вещь</button>
@@ -548,12 +562,12 @@
       <h2>Доска вдохновения (Пины)</h2>
       <p class="muted">Сохраняйте понравившиеся образы. Система разберёт, почему стиль вам идёт или как адаптировать его под вашу внешность.</p>
 
-      <div class="photo-slot" style="min-height:110px;" onclick="triggerPhoto('pPin')">
+      <label class="photo-slot" style="min-height:110px;">
+        <input type="file" id="file-pPin" accept="image/*" onchange="handlePhoto(this,'pPin')">
         <div id="prev-pPin">📌<span>Загрузить фото/скриншот понравившегося образа</span></div>
-        <input type="file" id="file-pPin" accept="image/*" hidden onchange="handlePhoto(this,'pPin')">
-      </div>
+      </label>
 
-      <label>Опишите стиль или что именно понравилось в образе</label>
+      <label class="field-label">Опишите стиль или что именно понравилось в образе</label>
       <textarea id="pinDesc" placeholder="Например: монохромный бежевый образ с объёмным свитером и шёлковой юбкой миди"></textarea>
 
       <button class="btn" onclick="addPinItem()">Сохранить на доску и разобрать</button>
@@ -624,20 +638,20 @@
     <h3>Выбор нейросети (ИИ-стилиста)</h3>
     <p class="muted">Приложение не привязано к одному сервису: используйте встроенный алгоритм, любой API-ключ или копируйте готовый промпт в ChatGPT / DeepSeek / Claude / Gemini / Алису.</p>
 
-    <label>Режим работы</label>
+    <label class="field-label">Режим работы</label>
     <select id="aiProvider">
       <option value="builtin">Встроенный движок стилиста (работает сразу без ключей)</option>
       <option value="openai_compat">Свой API-ключ (OpenAI / DeepSeek / OpenRouter / Qwen)</option>
       <option value="gemini">Свой ключ Google Gemini API</option>
     </select>
 
-    <label>URL эндпоинта (для OpenAI-совместисов сервисов)</label>
+    <label class="field-label">URL эндпоинта (для OpenAI-совместимых сервисов)</label>
     <input type="text" id="aiEndpoint" placeholder="https://api.openai.com/v1/chat/completions">
 
-    <label>Модель</label>
+    <label class="field-label">Модель</label>
     <input type="text" id="aiModel" placeholder="gpt-4o-mini / deepseek-chat / gemini-2.5-flash">
 
-    <label>API-ключ (хранится только в вашем телефоне)</label>
+    <label class="field-label">API-ключ (хранится только в вашем телефоне)</label>
     <input type="password" id="aiKey" placeholder="sk-...">
 
     <button class="btn" onclick="saveAiSettings()">Сохранить настройки ИИ</button>
@@ -895,10 +909,6 @@ function switchTab(tabName) {
   });
 }
 
-function triggerPhoto(slot) {
-  document.getElementById("file-" + slot).click();
-}
-
 function handlePhoto(input, slot) {
   const file = input.files && input.files[0];
   if (!file) return;
@@ -915,20 +925,18 @@ function handlePhoto(input, slot) {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
       state.tempPhotos[slot] = dataUrl;
-      document.getElementById("prev-" + slot).innerHTML = `<img src="${dataUrl}" alt="Фото"><span>Готово ✓</span>`;
+      document.getElementById("prev-" + slot).innerHTML = `<img src="${dataUrl}" alt="Фото"><span>Готово ✓ (нажмите, чтобы заменить)</span>`;
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 }
 
-// Автоматический колористический и антропометрический анализ по загруженным фото и росту
 function analyzePhotosHeuristic(photos, heightNum, clothSizeStr) {
   return new Promise((resolve) => {
     const faceUrl = photos.pFace || photos.pLook;
     const sizeNum = parseInt(String(clothSizeStr).replace(/\D/g, "").slice(0, 2), 10) || 46;
 
-    // Определение типажа по росту и пропорциям
     let detectedBody = "classic";
     if (heightNum <= 163 && sizeNum >= 48) {
       detectedBody = "romantic";
@@ -958,7 +966,6 @@ function analyzePhotosHeuristic(photos, heightNum, clothSizeStr) {
       canvas.height = 60;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, 60, 60);
-      // Берём центральную зону (лицо)
       const data = ctx.getImageData(18, 18, 24, 24).data;
       let rSum = 0, gSum = 0, bSum = 0, count = 0;
       for (let i = 0; i < data.length; i += 4) {
@@ -970,7 +977,7 @@ function analyzePhotosHeuristic(photos, heightNum, clothSizeStr) {
       const r = rSum / count;
       const g = gSum / count;
       const b = bSum / count;
-      const warmth = (r - b); // Положительное высокое значение = тёплый персиково-золотистый подтон
+      const warmth = (r - b);
       const brightness = (r + g + b) / 3;
 
       let detectedColor = "soft_autumn";
@@ -1010,7 +1017,6 @@ async function createProfile() {
 
   let analysis = await analyzePhotosHeuristic(state.tempPhotos, parseInt(height, 10) || 165, clothSize);
 
-  // Если подключён внешний ИИ-ключ с поддержкой Vision — запрашиваем точный диагноз у него
   if (state.ai.provider !== "builtin" && state.ai.key && (state.tempPhotos.pFace || state.tempPhotos.pFront)) {
     const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}). Определи наиболее подходящий ключ цветотипа строго из списка: [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter] и ключ типажа Кибби строго из списка: [romantic, classic, natural, gamine, dramatic]. Ответь строго в формате JSON: {"colorType":"...","bodyType":"...","note":"краткий вывод по чертам лица и фигуре"}`;
     const aiResp = await callExternalAi(diagPrompt, state.tempPhotos.pFace || state.tempPhotos.pFront);
@@ -1415,7 +1421,7 @@ function showTheoryTab(tabId, btnEl) {
 
       <div class="card">
         <h3>Ручная корректировка (если делали дрейп-тест у окна)</h3>
-        <label>Цветотип</label>
+        <label class="field-label">Цветотип</label>
         <select id="manualColorSelect">
           <option value="soft_autumn" ${p.colorType==='soft_autumn'?'selected':''}>Мягкая осень</option>
           <option value="deep_autumn" ${p.colorType==='deep_autumn'?'selected':''}>Глубокая осень</option>
@@ -1423,7 +1429,7 @@ function showTheoryTab(tabId, btnEl) {
           <option value="soft_summer" ${p.colorType==='soft_summer'?'selected':''}>Мягкое лето</option>
           <option value="cool_winter" ${p.colorType==='cool_winter'?'selected':''}>Холодная зима</option>
         </select>
-        <label>Типаж по Кибби</label>
+        <label class="field-label">Типаж по Кибби</label>
         <select id="manualBodySelect">
           <option value="romantic" ${p.bodyType==='romantic'?'selected':''}>Романтик</option>
           <option value="classic" ${p.bodyType==='classic'?'selected':''}>Классик</option>
@@ -1628,8 +1634,7 @@ function shareApp() {
     }).catch(() => {});
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(inviteUrl);
-    alert("Ссылка-приглашение скопирована! Когда подруга откроет её, у неё запустится чистая анкета без ваших личных данных:
-" + inviteUrl);
+    alert("Ссылка-приглашение скопирована! Когда подруга откроет её, у неё запустится чистая анкета без ваших личных данных:\n" + inviteUrl);
   }
 }
 
