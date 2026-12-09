@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Стиль-Паспорт — Персональный ИИ-стилист</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            sand: '#EFE9DF',
+            sandDark: '#E2D8C8',
+            chocolate: '#483327',
+            chocolateLight: '#6E5648',
+            terracotta: '#B65B3A',
+            terracottaDark: '#964528',
+            olive: '#6E6A3A',
+            oliveLight: '#8E8A54',
+            plum: '#6A4351',
+            dustyRose: '#C68C84',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Montserrat', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #EFE9DF;
+      color: #3B2B23;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background-color: #FAF6F0;
+      box-shadow: 0 0 40px rgba(59, 43, 35, 0.08);
+      position: relative;
+      padding-bottom: 84px;
+    }
+    /* Скрытие скроллбара для горизонтальных вкладок */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-soft {
+      background: #FFFFFF;
+      border: 1px solid #E6DDD0;
+      border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(72, 51, 39, 0.04);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #B65B3A 0%, #9E4A28 100%);
+      color: #FAF7F2;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-olive {
+      background: linear-gradient(135deg, #6E6A3A 0%, #58542C 100%);
+      color: #FAF7F2;
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 8px);
+    }
+    /* Pinterest 2-колоночная кладка (masonry) */
+    .masonry-grid {
+      column-count: 2;
+      column-gap: 10px;
+    }
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 10px;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.6s infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell flex flex-col" id="app">
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ (ШАПКА) -->
+    <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-sandDark px-4 py-3 flex items-center justify-between gap-2">
+      <button onclick="openModal('profilesModal')" class="flex items-center gap-2.5 text-left min-w-0 p-1 rounded-xl hover:bg-sand/60 transition">
+        <div id="headerAvatar" class="w-9 h-9 rounded-full bg-terracotta text-cream font-display font-bold flex items-center justify-center text-sm shrink-0 shadow-sm">
+          ✦
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1">
+            <span id="headerProfileName" class="font-display font-bold text-sm text-chocolate truncate">Стиль-Паспорт</span>
+            <svg class="w-3.5 h-3.5 text-chocolateLight shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+          <p id="headerProfileTag" class="text-[11px] text-olive font-medium truncate">Создать личный профиль</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Кнопка выбора ИИ -->
+        <button onclick="openModal('aiSettingsModal')" title="Настройки ИИ" class="px-2.5 py-1.5 rounded-xl bg-sand text-chocolate text-xs font-semibold flex items-center gap-1.5 hover:bg-sandDark transition">
+          <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-olive"></span>
+          <span id="aiBadgeText">ИИ: Авто</span>
+        </button>
+        <!-- Кнопка поделиться с другом -->
+        <button onclick="openModal('shareModal')" title="Поделиться с другом" class="p-2 rounded-xl bg-sand text-chocolate hover:bg-sandDark transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- БАННЕР БЫСТРОГО СОЗДАНИЯ ПАСПОРТА ДЛЯ НОВОГО ПОЛЬЗОВАТЕЛЯ -->
+    <div id="onboardingBanner" class="bg-sand/80 border-b border-sandDark px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="text-xs text-chocolate leading-tight">
+        <span class="font-semibold">Профиль ещё не создан.</span> Заполните анкету и загрузите 5 фото.
+      </div>
+      <button onclick="startNewPassportWizard()" class="shrink-0 px-3 py-1.5 rounded-xl btn-primary text-xs font-semibold shadow-sm">
+        + Заполнить анкету
+      </button>
+    </div>
+
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР ЭКРАНОВ -->
+    <main id="mainContent" class="flex-1 px-4 py-4 space-y-4">
+      <!-- Рендерится динамически через JS -->
+    </main>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ (6 ВКЛАДОК: ПРАКТИКА И ВДОХНОВЕНИЕ В НАЧАЛЕ, ТЕОРИЯ В КОНЦЕ) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-cream/95 backdrop-blur-md border-t border-sandDark px-1 pt-1.5 safe-bottom">
+      <div class="grid grid-cols-6 gap-0.5">
+        <button onclick="switchTab('looks')" data-tab="looks" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-terracotta bg-sand/70 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+          <span class="text-[9.5px] font-semibold tracking-tight">Образы</span>
+        </button>
+
+        <button onclick="switchTab('fitting')" data-tab="fitting" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-chocolateLight hover:bg-sand/40 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[9.5px] font-semibold tracking-tight">Примерка</span>
+        </button>
+
+        <button onclick="switchTab('wardrobe')" data-tab="wardrobe" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-chocolateLight hover:bg-sand/40 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          <span class="text-[9.5px] font-semibold tracking-tight">Гардероб</span>
+        </button>
+
+        <button onclick="switchTab('inspiration')" data-tab="inspiration" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-chocolateLight hover:bg-sand/40 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          <span class="text-[9.5px] font-semibold tracking-tight">Пины</span>
+        </button>
+
+        <button onclick="switchTab('history')" data-tab="history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-chocolateLight hover:bg-sand/40 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="text-[9.5px] font-semibold tracking-tight">История</span>
+        </button>
+
+        <button onclick="switchTab('passport')" data-tab="passport" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-chocolateLight hover:bg-sand/40 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="text-[9.5px] font-semibold tracking-tight">Паспорт</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛЬНЫЙ РАЗБОР ПИНА ВДОХНОВЕНИЯ -->
+  <div id="pinDetailModal" class="fixed inset-0 z-50 hidden bg-chocolate/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[90dvh] overflow-y-auto shadow-2xl border border-sandDark" id="pinDetailBody">
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПЕРЕКЛЮЧЕНИЕ ПРОФИЛЕЙ И АНКЕТА СОЗДАНИЯ -->
+  <div id="profilesModal" class="fixed inset-0 z-50 hidden bg-chocolate/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[90dvh] overflow-y-auto shadow-2xl border border-sandDark">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display font-bold text-lg text-chocolate">Профили и паспорта</h2>
+        <button onclick="closeModal('profilesModal')" class="p-2 rounded-full bg-sand text-chocolate">✕</button>
+      </div>
+      <p class="text-xs text-chocolateLight mb-3">Каждый профиль хранит свою анкету, гардероб и историю рекомендаций изолированно.</p>
+      <div id="profilesList" class="space-y-2.5 mb-4"></div>
+      <button onclick="closeModal('profilesModal'); startNewPassportWizard();" class="w-full py-3.5 rounded-2xl btn-primary font-display font-bold text-sm shadow-md">
+        + Заполнить анкету и создать новый паспорт
+      </button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОДЕЛИТЬСЯ С ДРУГОМ -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden bg-chocolate/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[90dvh] overflow-y-auto shadow-2xl border border-sandDark">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-lg text-chocolate">Поделиться с другом</h2>
+        <button onclick="closeModal('shareModal')" class="p-2 rounded-full bg-sand text-chocolate">✕</button>
+      </div>
+      <div class="card-soft p-4 space-y-3 mb-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-olive/15 text-olive flex items-center justify-center shrink-0 font-bold">1</div>
+          <div>
+            <h3 class="font-semibold text-sm text-chocolate">Чистый старт для подруги или друга</h3>
+            <p class="text-xs text-chocolateLight mt-0.5">Отправьте ссылку на приложение — при открытии по ссылке «Для друга» откроется чистая анкета без ваших личных фото и истории.</p>
+          </div>
+        </div>
+        <div class="bg-sand/70 p-2.5 rounded-xl text-[11px] font-mono text-chocolate break-all" id="shareInviteUrl"></div>
+        <button onclick="copyInviteLink()" class="w-full py-3 rounded-xl btn-primary text-xs font-bold">
+          Скопировать приглашение для друга
+        </button>
+      </div>
+
+      <div class="card-soft p-4 space-y-2.5">
+        <h3 class="font-semibold text-sm text-chocolate">Резервная копия или перенос своего паспорта</h3>
+        <p class="text-xs text-chocolateLight">Вы можете скачать файл своего паспорта (JSON), чтобы открыть его на другом устройстве.</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="exportCurrentProfile()" class="py-2.5 px-3 rounded-xl bg-sand text-chocolate text-xs font-semibold hover:bg-sandDark">
+            Скачать мой JSON
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-sand text-chocolate text-xs font-semibold hover:bg-sandDark text-center cursor-pointer">
+            Загрузить JSON
+            <input type="file" accept=".json" onchange="importProfileJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ ИИ (РАБОТА С ЛЮБЫМ ИИ) -->
+  <div id="aiSettingsModal" class="fixed inset-0 z-50 hidden bg-chocolate/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[90dvh] overflow-y-auto shadow-2xl border border-sandDark">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-lg text-chocolate">Выбор нейросети (ИИ)</h2>
+        <button onclick="closeModal('aiSettingsModal')" class="p-2 rounded-full bg-sand text-chocolate">✕</button>
+      </div>
+      <p class="text-xs text-chocolateLight mb-4">Приложение не привязано к одной модели: используйте встроенный умный движок, подключите любой API (ChatGPT, Claude, DeepSeek, Qwen) или работайте через «Промпт-мост» без ключей.</p>
+
+      <div class="space-y-3">
+        <label class="card-soft p-3.5 flex items-start gap-3 cursor-pointer">
+          <input type="radio" name="aiMode" value="builtin" onchange="updateAiMode('builtin')" class="mt-1 accent-terracotta" />
+          <div>
+            <div class="font-semibold text-sm text-chocolate">1. Встроенный ИИ-стилист (рекомендуется)</div>
+            <p class="text-xs text-chocolateLight mt-0.5">Работает сразу без настроек. Анализирует параметры, гардероб, фото в примерочной и генерирует ссылки на маркетплейсы.</p>
+          </div>
+        </label>
+
+        <label class="card-soft p-3.5 flex items-start gap-3 cursor-pointer">
+          <input type="radio" name="aiMode" value="custom_api" onchange="updateAiMode('custom_api')" class="mt-1 accent-terracotta" />
+          <div class="w-full">
+            <div class="font-semibold text-sm text-chocolate">2. Любой внешний API (ChatGPT, DeepSeek, Claude, Qwen)</div>
+            <p class="text-xs text-chocolateLight mt-0.5 mb-2">Укажите OpenAI-совместимый Endpoint и ключ вашей нейросети.</p>
+            <div id="customApiFields" class="space-y-2 hidden">
+              <input id="apiEndpointInput" type="text" placeholder="https://api.openai.com/v1/chat/completions" class="w-full px-3 py-2 rounded-xl bg-cream border border-sandDark text-xs" />
+              <input id="apiModelInput" type="text" placeholder="Модель (напр. gpt-4o, deepseek-chat, qwen-max)" class="w-full px-3 py-2 rounded-xl bg-cream border border-sandDark text-xs" />
+              <input id="apiKeyInput" type="password" placeholder="API-ключ (хранится только в вашем браузере)" class="w-full px-3 py-2 rounded-xl bg-cream border border-sandDark text-xs" />
+              <button onclick="saveCustomApi()" class="w-full py-2 rounded-xl btn-olive text-xs font-semibold">Сохранить настройки API</button>
+            </div>
+          </div>
+        </label>
+
+        <label class="card-soft p-3.5 flex items-start gap-3 cursor-pointer">
+          <input type="radio" name="aiMode" value="prompt_bridge" onchange="updateAiMode('prompt_bridge')" class="mt-1 accent-terracotta" />
+          <div class="w-full">
+            <div class="font-semibold text-sm text-chocolate">3. Универсальный Промпт-мост (без API-ключа)</div>
+            <p class="text-xs text-chocolateLight mt-0.5">В 1 нажатие скопируйте готовый промпт со всеми вашими данными, вставьте в ChatGPT / Claude / DeepSeek / Алису и перенесите ответ сюда.</p>
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: УНИВЕРСАЛЬНЫЙ ПРОМПТ-МОСТ -->
+  <div id="promptBridgeModal" class="fixed inset-0 z-50 hidden bg-chocolate/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-cream w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[90dvh] overflow-y-auto shadow-2xl border border-sandDark">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-lg text-chocolate">Промпт-мост для любого ИИ</h2>
+        <button onclick="closeModal('promptBridgeModal')" class="p-2 rounded-full bg-sand text-chocolate">✕</button>
+      </div>
+      <p class="text-xs text-chocolateLight mb-2">Шаг 1: Скопируйте этот запрос и отправьте в вашу любимую нейросеть (ChatGPT, DeepSeek, Claude, Алиса) вместе с вашими фото:</p>
+      <textarea id="bridgePromptOut" rows="6" readonly class="w-full p-3 rounded-xl bg-sand/70 border border-sandDark text-xs font-mono text-chocolate mb-2"></textarea>
+      <button onclick="copyBridgePrompt()" class="w-full py-2.5 rounded-xl btn-primary text-xs font-bold mb-4">Скопировать промпт</button>
+
+      <p class="text-xs text-chocolateLight mb-2">Шаг 2: Вставьте ответ нейросети сюда, чтобы сохранить в ваш Паспорт и Историю:</p>
+      <textarea id="bridgeResponseIn" rows="4" placeholder="Вставьте полученный текст от ИИ..." class="w-full p-3 rounded-xl bg-white border border-sandDark text-xs text-chocolate mb-2"></textarea>
+      <button onclick="applyBridgeResponse()" class="w-full py-2.5 rounded-xl btn-olive text-xs font-bold">Сохранить ответ в мой Паспорт</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОШАГОВАЯ АНКЕТА СОЗДАНИЯ ПАСПОРТА -->
+  <div id="wizardModal" class="fixed inset-0 z-50 hidden bg-cream overflow-y-auto">
+    <div class="max-w-[480px] mx-auto min-h-dvh flex flex-col p-4">
+      <div class="flex items-center justify-between pb-3 border-b border-sandDark">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta">Шаг <span id="wizStepNum">1</span> из 3</span>
+          <h2 id="wizStepTitle" class="font-display font-bold text-lg text-chocolate">Ваши параметры и запрос</h2>
+        </div>
+        <button id="wizCloseBtn" onclick="closeModal('wizardModal')" class="p-2 rounded-full bg-sand text-chocolate">✕</button>
+      </div>
+
+      <div id="wizardBody" class="flex-1 py-4 space-y-4">
+        <!-- Контент шагов мастера -->
+      </div>
+
+      <div class="pt-3 border-t border-sandDark flex gap-2">
+        <button id="wizPrevBtn" onclick="prevWizardStep()" class="hidden px-4 py-3.5 rounded-2xl bg-sand text-chocolate font-semibold text-sm">Назад</button>
+        <button id="wizNextBtn" onclick="nextWizardStep()" class="flex-1 py-3.5 rounded-2xl btn-primary font-display font-bold text-sm shadow-md">Далее →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ТОСТ-УВЕДОМЛЕНИЕ -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-chocolate text-cream px-4 py-2.5 rounded-2xl text-xs font-medium shadow-lg max-w-[90vw] text-center"></div>
+
+  <script>
+    const apiKey = ""; // Встроенный ключ среды исполнения (оставляем пустым)
+
+    // =========================================================================
+    // 1. ХРАНИЛИЩЕ И ШАБЛОНЫ АНАЛИЗА (БЕЗ ПРЕДЗАГРУЖЕННЫХ ПОЛЬЗОВАТЕЛЕЙ)
+    // =========================================================================
+    const STORAGE_KEY = 'style_passport_pwa_clean_v3';
+
+    const SEASON_PRESETS = {
+      soft_autumn: {
+        season: 'Мягкая осень',
+        seasonSubtitle: 'Тёплая основа • Приглушённость • Средняя глубина',
+        metaphor: 'Осенний лес в тёплом вечернем свете: кора, мох, охра, медный купол, ягоды и сухая трава.',
+        appearance: {
+          skin: 'Светлая, тёплая, персиково-бежевая с мягким естественным румянцем.',
+          eyes: 'Орехово-зелёные или тёплые янтарно-карие с мягким ободком.',
+          hair: 'Тёплый шатен или русый с медно-золотистыми бликами у лица.',
+          contrast: 'Мягкий средний контраст. Чистые белые и чёрные пятна перебивают лицо.',
+          faceHex: [
+            { label: 'Кожа (лоб)', hex: '#E7BCAD' },
+            { label: 'Румянец', hex: '#E6B2A2' },
+            { label: 'Губы', hex: '#C49386' },
+            { label: 'Глаза', hex: '#644630' },
+            { label: 'Корни волос', hex: '#5A3220' },
+            { label: 'Блики прядей', hex: '#966D53' }
+          ]
+        },
+        palette: {
+          neutrals: [
+            { name: 'Крем-айвори', hex: '#F2E6D3' },
+            { name: 'Песочный', hex: '#E0C7A3' },
+            { name: 'Верблюжий', hex: '#C39A6B' },
+            { name: 'Тауп', hex: '#A1876F' },
+            { name: 'Горький шоколад', hex: '#4B3327' }
+          ],
+          accents: [
+            { name: 'Терракота', hex: '#B65B3A' },
+            { name: 'Ржавый', hex: '#9E4A28' },
+            { name: 'Медь', hex: '#C0714A' },
+            { name: 'Абрикос', hex: '#E2A57C' },
+            { name: 'Пыльная роза', hex: '#C68C84' }
+          ],
+          greens: [
+            { name: 'Олива', hex: '#6E6A3A' },
+            { name: 'Тёплый шартрез', hex: '#A3A659' },
+            { name: 'Шалфей', hex: '#97A18A' },
+            { name: 'Мох', hex: '#4C5738' },
+            { name: 'Морская волна', hex: '#5C857C' }
+          ],
+          depth: [
+            { name: 'Слива', hex: '#6A4351' },
+            { name: 'Баклажан', hex: '#45303F' },
+            { name: 'Бордо', hex: '#6B2E33' },
+            { name: 'Горчица', hex: '#C39A46' },
+            { name: 'Дымчатый синий', hex: '#6E8087' }
+          ]
+        },
+        antiPalette: [
+          { bad: 'Белоснежный (#FFFFFF)', why: 'Делает кожу бумажной, гасит румянец', good: 'Крем-айвори, топлёное молоко' },
+          { bad: 'Чёрный (#111111)', why: 'Даёт тени под глазами, утяжеляет', good: 'Горький шоколад, эспрессо, слива' },
+          { bad: 'Холодный серый (#8A8F94)', why: 'Придаёт землистый оттенок коже', good: 'Тауп, грибной беж' },
+          { bad: 'Фуксия и неон (#D6006E)', why: 'Перекрикивает мягкий контраст лица', good: 'Пыльная роза, терракота, абрикос' },
+          { bad: 'Электрик (#0033CC)', why: 'Подчёркивает покраснения на щеках', good: 'Дымчатый синий, морская волна' }
+        ],
+        beauty: {
+          makeup5min: '1) Персиковый флюид с сатиновым финишем; 2) Кремовые румяна персик чуть выше скул; 3) Брови тёпло-коричневым гелем; 4) Коричневая тушь; 5) Сатиновая помада «пыльная роза».',
+          lips: [
+            { name: 'Терракота-роза', hex: '#A85C4A' },
+            { name: 'Пыльная роза', hex: '#B5685C' },
+            { name: 'Мягкий кирпич', hex: '#8E4A3C' },
+            { name: 'Коричный нюд', hex: '#9E6B52' },
+            { name: 'Винный', hex: '#7B3B3F' },
+            { name: 'Медный персик', hex: '#C07A5F' }
+          ],
+          hair: 'Мягкие линии у лица, объём от корней. Оттенки: медь, золотистый каштан, медовые блики. Избегать пепельных и иссиня-чёрных тонов.',
+          accessories: 'Жёлтое золото, медь, латунь; янтарь, сердолик, кремовый жемчуг. Оправы очков в медовом, карамельном или оливковом ацетате.'
+        }
+      },
+      soft_summer: {
+        season: 'Мягкое лето',
+        seasonSubtitle: 'Прохладная дымчатая основа • Мягкий контраст • Средняя светлота',
+        metaphor: 'Утренний туман над озером: пыльная лаванда, какао, шалфей, графит и жемчужный серый.',
+        appearance: {
+          skin: 'Светлая, прохладная фарфорово-бежевая или розовато-нейтральная с деликатным румянцем.',
+          eyes: 'Серо-голубые, серо-зелёные или мягкие орехово-дымчатые.',
+          hair: 'Пепельно-русый, прохладный средне-русый или дымчатый каштан.',
+          contrast: 'Мягкий средний контраст. Резкий чёрный и кричащий неон перегружают черты лица.',
+          faceHex: [
+            { label: 'Кожа (лоб)', hex: '#EAD0C7' },
+            { label: 'Румянец', hex: '#DFA5AE' },
+            { label: 'Губы', hex: '#BA838E' },
+            { label: 'Глаза', hex: '#5D6E73' },
+            { label: 'Корни волос', hex: '#58514E' },
+            { label: 'Блики прядей', hex: '#8D847E' }
+          ]
+        },
+        palette: {
+          neutrals: [
+            { name: 'Молочный', hex: '#F4F1EA' },
+            { name: 'Жемчужно-серый', hex: '#CFCBC4' },
+            { name: 'Какао с молоком', hex: '#9E8B82' },
+            { name: 'Холодный тауп', hex: '#867E7A' },
+            { name: 'Графит', hex: '#3E4147' }
+          ],
+          accents: [
+            { name: 'Пыльная роза', hex: '#C48A95' },
+            { name: 'Дымчатая малина', hex: '#9E5869' },
+            { name: 'Пудровый пион', hex: '#D8AEB6' },
+            { name: 'Лавандовый дым', hex: '#9A8EA8' },
+            { name: 'Ежевика', hex: '#684457' }
+          ],
+          greens: [
+            { name: 'Шалфей', hex: '#8FA195' },
+            { name: 'Мята дымчатая', hex: '#89ACA3' },
+            { name: 'Эвкалипт', hex: '#637A72' },
+            { name: 'Хвоя', hex: '#435852' },
+            { name: 'Морской туман', hex: '#5A7F85' }
+          ],
+          depth: [
+            { name: 'Слива дымчатая', hex: '#634658' },
+            { name: 'Деним', hex: '#52687A' },
+            { name: 'Бордо холодный', hex: '#6B3343' },
+            { name: 'Лунный синий', hex: '#425366' },
+            { name: 'Серо-синий', hex: '#6D8191' }
+          ]
+        },
+        antiPalette: [
+          { bad: 'Белоснежный (#FFFFFF)', why: 'Слишком резкий контраст у лица', good: 'Молочный, жемчужно-белый' },
+          { bad: 'Глухой чёрный (#111111)', why: 'Утяжеляет и подчёркивает тени', good: 'Графит, мокрый асфальт, тёмная слива' },
+          { bad: 'Оранжевый и ржавый (#FF5A00)', why: 'Спорят с прохладным подтоном кожи', good: 'Пыльная роза, дымчатая малина' },
+          { bad: 'Кислотный лайм (#B6E000)', why: 'Делает лицо уставшим', good: 'Шалфей, эвкалипт, дымчатая мята' },
+          { bad: 'Жёлтое золото-рыжина', why: 'Конфликтует с дымчатым пигментом волос', good: 'Матовое серебро, белое золото, розовый жемчуг' }
+        ],
+        beauty: {
+          makeup5min: '1) Нейтрально-розоватый сатиновый тон; 2) Кремовые румяна пыльной розы; 3) Тауповый карандаш для бровей; 4) Графитовая или коричнево-серая тушь; 5) Помада «пыльный пион».',
+          lips: [
+            { name: 'Пыльная роза', hex: '#B57380' },
+            { name: 'Ягодный нюд', hex: '#9B5A68' },
+            { name: 'Холодный розовый', hex: '#C78A96' },
+            { name: 'Какао-роза', hex: '#8F6469' },
+            { name: 'Сливовый блеск', hex: '#734154' },
+            { name: 'Малиновый мусс', hex: '#A64D63' }
+          ],
+          hair: 'Мягкие слои у лица, естественный объём. Оттенки: прохладный русый, бежевый блонд, дымчатый каштан без рыжины.',
+          accessories: 'Матовое серебро, платина, белое золото, розовое золото; речной жемчуг, розовый кварц, аметист, лабрадорит.'
+        }
+      },
+      neutral_harmony: {
+        season: 'Нейтральная гармония (Мягкий баланс)',
+        seasonSubtitle: 'Сбалансированный подтон • Средняя глубина • Благородная мягкость',
+        metaphor: 'Натуральный шёлк, тёплый камень, какао, шалфей и мягкий рассветный свет.',
+        appearance: {
+          skin: 'Сбалансированный светло-средний беж без выраженного ухода в холод или яркую рыжину.',
+          eyes: 'Сложный смешанный оттенок (серо-зелёный, ореховый или янтарно-карий).',
+          hair: 'Натуральный средне-русый или каштановый с мягкими переливами.',
+          contrast: 'Умеренный гармоничный контраст. Лучше всего работают сложные приглушённые оттенки.',
+          faceHex: [
+            { label: 'Кожа (лоб)', hex: '#E8C5B5' },
+            { label: 'Румянец', hex: '#E2A8A4' },
+            { label: 'Губы', hex: '#BF8884' },
+            { label: 'Глаза', hex: '#5F5949' },
+            { label: 'Корни волос', hex: '#564338' },
+            { label: 'Блики прядей', hex: '#8E7868' }
+          ]
+        },
+        palette: {
+          neutrals: [
+            { name: 'Молочный крем', hex: '#F3ECE1' },
+            { name: 'Песочный беж', hex: '#DECBB2' },
+            { name: 'Какао', hex: '#9A7B6A' },
+            { name: 'Тауп', hex: '#8F8277' },
+            { name: 'Эспрессо', hex: '#43342D' }
+          ],
+          accents: [
+            { name: 'Пыльная роза', hex: '#C48888' },
+            { name: 'Мягкая терракота', hex: '#B46952' },
+            { name: 'Персиковый нюд', hex: '#DDA288' },
+            { name: 'Приглушённый коралл', hex: '#C8786C' },
+            { name: 'Ягодный', hex: '#8C4A58' }
+          ],
+          greens: [
+            { name: 'Шалфей', hex: '#8F9E8B' },
+            { name: 'Олива мягкая', hex: '#737349' },
+            { name: 'Эвкалипт', hex: '#667E74' },
+            { name: 'Мох', hex: '#4E5B43' },
+            { name: 'Морская волна', hex: '#59827E' }
+          ],
+          depth: [
+            { name: 'Слива', hex: '#664352' },
+            { name: 'Бордо', hex: '#6B313B' },
+            { name: 'Дымчатый синий', hex: '#5B707F' },
+            { name: 'Баклажан', hex: '#463241' },
+            { name: 'Горчично-оливковый', hex: '#A98F4E' }
+          ]
+        },
+        antiPalette: [
+          { bad: 'Кипенно-белый (#FFFFFF)', why: 'Выглядит слишком стерильно у лица', good: 'Молочный крем, айвори' },
+          { bad: 'Угольно-чёрный (#111111)', why: 'Создаёт резкие тени', good: 'Эспрессо, графит, тёмная слива' },
+          { bad: 'Кислотные неоны', why: 'Перекрывают естественные черты', good: 'Пыльная роза, шалфей, мягкая терракота' },
+          { bad: 'Холодный стальной серый', why: 'Гасит живость тона кожи', good: 'Тауп, какао с молоком' },
+          { bad: 'Яркий электрик', why: 'Спорит с мягкой контрастностью', good: 'Дымчатый синий, морская волна' }
+        ],
+        beauty: {
+          makeup5min: '1) Лёгкий сатиновый тон в тон кожи; 2) Кремовые румяна пыльно-персикового оттенка; 3) Мягкие брови; 4) Коричнево-чёрная тушь; 5) Помада «розовое дерево».',
+          lips: [
+            { name: 'Розовое дерево', hex: '#AD6968' },
+            { name: 'Пыльная роза', hex: '#B86E72' },
+            { name: 'Карамельный нюд', hex: '#A36F5B' },
+            { name: 'Ягодный', hex: '#884351' },
+            { name: 'Мягкий коралл', hex: '#BE6E5E' },
+            { name: 'Сливовый нюд', hex: '#7C4956' }
+          ],
+          hair: 'Естественная текстура, мягкие волны у лица, деликатное рассветление прядей.',
+          accessories: 'Смешанные мягкие металлы: сатинированное золото, розовое золото, матовое серебро; жемчуг, дымчатый кварц.'
+        }
+      }
+    };
+
+    // Глобальное состояние приложения (стартует полностью пустым!)
+    let appState = {
+      activeTab: 'looks',
+      currentProfileId: null,
+      profiles: {},
+      aiConfig: {
+        mode: 'builtin', // 'builtin' | 'custom_api' | 'prompt_bridge'
+        endpoint: 'https://api.openai.com/v1/chat/completions',
+        model: 'gpt-4o-mini',
+        apiKey: ''
+      },
+      lastGeneratedLooks: [],
+      lastFittingResult: null,
+      passportSubTab: 'quick_card'
+    };
+
+    // Загрузка состояния из localStorage (без автоматической подстановки чужих данных)
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+          if (!appState.profiles) appState.profiles = {};
+          if (appState.currentProfileId && !appState.profiles[appState.currentProfileId]) {
+            const keys = Object.keys(appState.profiles);
+            appState.currentProfileId = keys.length ? keys[0] : null;
+          }
+        }
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('invite') === 'friend' || urlParams.get('invite') === '1') {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          appState.currentProfileId = null;
+          setTimeout(() => {
+            showToast('Добро пожаловать! Заполните анкету для вашего личного паспорта');
+            startNewPassportWizard();
+          }, 250);
+          return;
+        }
+      } catch (e) {
+        console.error('Ошибка чтения localStorage', e);
+      }
+
+      // Если профилей ещё нет — сразу запускаем анкету создания с нуля
+      if (!getCurrentProfile()) {
+        setTimeout(() => {
+          startNewPassportWizard();
+        }, 150);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Память браузера заполнена — очистите старые фото в истории');
+      }
+    }
+
+    function getCurrentProfile() {
+      if (!appState.currentProfileId) return null;
+      return appState.profiles[appState.currentProfileId] || null;
+    }
+
+    // =========================================================================
+    // 2. УТИЛИТЫ: ССЫЛКИ НА МАРКЕТПЛЕЙСЫ, СЖАТИЕ ФОТО, УВЕДОМЛЕНИЯ
+    // =========================================================================
+    function buildMarketplaceUrl(marketplace, queryText, profile) {
+      const sizePart = profile && profile.clothingSize ? ` ${profile.clothingSize}` : '';
+      const isShoe = /туфл|ботильон|сандал|обув|сапог|лодочк/i.test(queryText);
+      const finalQuery = isShoe
+        ? `${queryText} ${(profile && profile.shoeSize) || ''}`.trim()
+        : `${queryText}${sizePart}`.trim();
+      const encoded = encodeURIComponent(finalQuery);
+
+      switch (marketplace) {
+        case 'Ozon':
+          return `https://www.ozon.ru/search/?text=${encoded}`;
+        case 'Яндекс Маркет':
+          return `https://market.yandex.ru/search?text=${encoded}`;
+        case 'Lamoda':
+          return `https://www.lamoda.ru/catalogsearch/result/?q=${encoded}`;
+        case 'Wildberries':
+        default:
+          return `https://www.wildberries.ru/catalog/0/search.aspx?search=${encoded}`;
+      }
+    }
+
+    function getBestMarketplace(profile) {
+      return (profile && profile.marketplaces && profile.marketplaces[0]) || 'Wildberries';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function compressImageFile(file, maxWidth = 640) {
+      return new Promise((resolve) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 3. УНИВЕРСАЛЬНЫЙ ИИ-ДВИЖОК (GEMINI / CUSTOM API / PROMPT BRIDGE)
+    // =========================================================================
+    async function runAiTask({ taskType, userPrompt, imageBase64 = null, fallbackFn }) {
+      const profile = getCurrentProfile();
+      if (!profile) {
+        startNewPassportWizard();
+        return null;
+      }
+      const mode = appState.aiConfig.mode;
+
+      if (mode === 'prompt_bridge') {
+        const fullPrompt = `Ты персональный стилист. Профиль клиента:
+- Имя: ${profile.name}, рост ${profile.height} см, размер одежды ${profile.clothingSize}, обувь ${profile.shoeSize}
+- Цветотип: ${profile.analysis.season} (${profile.analysis.seasonSubtitle})
+- Типаж Кибби: ${profile.analysis.kibbi} (${profile.analysis.kibbiSubtitle})
+- Рекомендуемые цвета: ${profile.analysis.palette.neutrals.map(c => c.name).join(', ')}, ${profile.analysis.palette.accents.map(c => c.name).join(', ')}
+- Исключить: ${profile.analysis.antiPalette.map(c => c.bad).join(', ')}
+- Учтённые предпочтения из истории: ${profile.learnedPreferences.join('; ')}
+
+ЗАДАЧА (${taskType}):
+${userPrompt}
+
+Дай конкретный ответ на русском языке: что подходит, почему, с чем сочетать и 1 точный поисковый запрос для маркетплейса (${getBestMarketplace(profile)}).`;
+
+        document.getElementById('bridgePromptOut').value = fullPrompt;
+        document.getElementById('bridgeResponseIn').value = '';
+        window._pendingBridgeTask = taskType;
+        openModal('promptBridgeModal');
+        return null;
+      }
+
+      if (mode === 'custom_api' && appState.aiConfig.apiKey) {
+        try {
+          const messages = [
+            {
+              role: 'system',
+              content: `Ты персональный стилист. Отвечай строго на русском. Профиль: ${profile.name}, ${profile.analysis.season}, ${profile.analysis.kibbi}, размер ${profile.clothingSize}, обувь ${profile.shoeSize}.`
+            },
+            {
+              role: 'user',
+              content: imageBase64
+                ? [
+                    { type: 'text', text: userPrompt },
+                    { type: 'image_url', image_url: { url: imageBase64 } }
+                  ]
+                : userPrompt
+            }
+          ];
+          const res = await fetch(appState.aiConfig.endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${appState.aiConfig.apiKey}`
+            },
+            body: JSON.stringify({
+              model: appState.aiConfig.model || 'gpt-4o-mini',
+              messages,
+              temperature: 0.7
+            })
+          });
+          const data = await res.json();
+          const text = data?.choices?.[0]?.message?.content;
+          if (text) return { rawText: text, source: appState.aiConfig.model };
+        } catch (err) {
+          console.warn('Custom API fallback:', err);
+        }
+      }
+
+      try {
+        const parts = [{ text: `Ты персональный ИИ-стилист. Клиент: ${profile.name}, цветотип ${profile.analysis.season}, типаж ${profile.analysis.kibbi}, размер ${profile.clothingSize}, обувь ${profile.shoeSize}. Предпочтения: ${profile.learnedPreferences.join(', ')}.\n\n${userPrompt}` }];
+        if (imageBase64 && imageBase64.includes(',')) {
+          const [meta, b64] = imageBase64.split(',');
+          const mime = meta.match(/:(.*?);/)?.[1] || 'image/jpeg';
+          parts.push({ inlineData: { mimeType: mime, data: b64 } });
+        }
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) return { rawText: txt, source: 'Gemini AI' };
+        }
+      } catch (e) {}
+
+      return fallbackFn();
+    }
+
+    // =========================================================================
+    // 4. НАВИГАЦИЯ И ОБНОВЛЕНИЕ ШАПКИ (БЕЗ ИМЕНИ НАТАША)
+    // =========================================================================
+    function updateHeader() {
+      const p = getCurrentProfile();
+      const banner = document.getElementById('onboardingBanner');
+
+      if (!p) {
+        document.getElementById('headerAvatar').textContent = '✦';
+        document.getElementById('headerProfileName').textContent = 'Стиль-Паспорт';
+        document.getElementById('headerProfileTag').textContent = 'Нажмите, чтобы создать профиль';
+        banner.classList.remove('hidden');
+      } else {
+        document.getElementById('headerAvatar').textContent = (p.name || 'П')[0].toUpperCase();
+        document.getElementById('headerProfileName').textContent = p.name;
+        document.getElementById('headerProfileTag').textContent = `${p.analysis.season} • ${p.analysis.kibbi.split(' ')[0]} • ${p.clothingSize}`;
+        banner.classList.add('hidden');
+      }
+
+      const modeLabels = {
+        builtin: 'ИИ: Встроенный',
+        custom_api: `ИИ: ${appState.aiConfig.model || 'API'}`,
+        prompt_bridge: 'ИИ: Промпт-мост'
+      };
+      document.getElementById('aiBadgeText').textContent = modeLabels[appState.aiConfig.mode] || 'ИИ: Авто';
+    }
+
+    function renderEmptyProfilePrompt() {
+      return `
+        <section class="card-soft p-6 text-center space-y-4 my-2">
+          <div class="w-14 h-14 rounded-2xl bg-terracotta/15 text-terracotta flex items-center justify-center mx-auto font-display font-bold text-2xl">
+            ✦
+          </div>
+          <div class="space-y-1.5">
+            <h1 class="font-display font-bold text-xl text-chocolate">Создайте ваш Паспорт стиля</h1>
+            <p class="text-xs text-chocolateLight leading-relaxed">
+              Введите свои параметры, загрузите или сделайте 5 фото прямо с телефона — система сформирует ваш персональный разбор, палитру, капсулу и подключит конструкторы образов.
+            </p>
+          </div>
+          <button onclick="startNewPassportWizard()" class="w-full py-3.5 rounded-2xl btn-primary font-display font-bold text-sm shadow-md">
+            Заполнить анкету и загрузить фото →
+          </button>
+        </section>
+      `;
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('text-terracotta', 'bg-sand/70');
+          btn.classList.remove('text-chocolateLight');
+        } else {
+          btn.classList.remove('text-terracotta', 'bg-sand/70');
+          btn.classList.add('text-chocolateLight');
+        }
+      });
+
+      renderMainView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMainView() {
+      updateHeader();
+      const container = document.getElementById('mainContent');
+      const p = getCurrentProfile();
+
+      if (!p) {
+        container.innerHTML = renderEmptyProfilePrompt();
+        return;
+      }
+
+      switch (appState.activeTab) {
+        case 'looks':
+          container.innerHTML = renderLooksTab();
+          break;
+        case 'inspiration':
+          container.innerHTML = renderInspirationTab();
+          break;
+        case 'fitting':
+          container.innerHTML = renderFittingTab();
+          break;
+        case 'wardrobe':
+          container.innerHTML = renderWardrobeTab();
+          break;
+        case 'history':
+          container.innerHTML = renderHistoryTab();
+          break;
+        case 'passport':
+          container.innerHTML = renderPassportTab();
+          break;
+      }
+    }
+
+    // =========================================================================
+    // 5. ВКЛАДКА 1: КОНСТРУКТОР ОБРАЗОВ (ПРАКТИКА В НАЧАЛЕ!)
+    // =========================================================================
+    function renderLooksTab() {
+      const p = getCurrentProfile();
+      const mp = getBestMarketplace(p);
+      const activePins = (p.inspirationPins || []).filter(pin => pin.activeForLooks);
+
+      const generatedHtml = appState.lastGeneratedLooks.length
+        ? `<div class="space-y-3 pt-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-sm text-chocolate">Подобранные образы для вас</h3>
+              <button onclick="appState.lastGeneratedLooks=[]; saveState(); renderMainView();" class="text-[11px] text-chocolateLight underline">Скрыть</button>
+            </div>
+            ${appState.lastGeneratedLooks.map((look, idx) => `
+              <div class="card-soft p-4 space-y-2.5 border-l-4 border-l-terracotta">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-olive">${look.badge}</span>
+                    <h4 class="font-display font-bold text-sm text-chocolate">${look.title}</h4>
+                  </div>
+                  <button onclick="toggleLikeLook(${idx})" class="px-2.5 py-1 rounded-xl text-xs font-semibold ${look.liked ? 'bg-terracotta text-cream' : 'bg-sand text-chocolate'}">
+                    ${look.liked ? '♥ Нравится' : '♡ В избранное'}
+                  </button>
+                </div>
+                <p class="text-xs text-chocolate leading-relaxed">${look.formula}</p>
+                <p class="text-[11px] text-chocolateLight bg-sand/50 p-2.5 rounded-xl"><strong>Почему работает:</strong> ${look.why}</p>
+                ${look.pinNote ? `
+                  <div class="text-[11px] text-olive bg-olive/10 border border-olive/25 p-2.5 rounded-xl">
+                    <strong>📌 Учтено из доски вдохновения:</strong> ${look.pinNote}
+                  </div>
+                ` : ''}
+                ${look.buyQuery ? `
+                  <div class="pt-1 flex items-center justify-between gap-2 border-t border-sand">
+                    <span class="text-[11px] text-chocolateLight truncate">Докупить: <strong>${look.buyLabel}</strong></span>
+                    <a href="${buildMarketplaceUrl(mp, look.buyQuery, p)}" target="_blank" rel="noopener" class="shrink-0 px-3 py-1.5 rounded-xl btn-olive text-[11px] font-bold">
+                      Найти на ${mp} ↗
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>`
+        : '';
+
+      return `
+        <!-- КОНСТРУКТОР ПОД СОБЫТИЕ -->
+        <section class="card-soft p-4 space-y-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta">Конструктор луков</span>
+            <h1 class="font-display font-bold text-lg text-chocolate">Куда вы собираетесь?</h1>
+          </div>
+
+          <input id="eventInput" type="text" placeholder="Например: в театр с подругой, на деловой обед, в поездку..." class="w-full px-3.5 py-3 rounded-2xl bg-cream border border-sandDark text-sm text-chocolate focus:outline-none focus:border-terracotta" />
+
+          <!-- Быстрые теги событий -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${['Офис / встреча', 'Прогулка и кафе', 'Театр / ужин', 'Поездка / самолёт', 'За город', 'День рождения'].map(tag => `
+              <button onclick="document.getElementById('eventInput').value='${tag}'" class="shrink-0 px-3 py-1.5 rounded-xl bg-sand text-chocolate text-xs font-medium hover:bg-sandDark transition">
+                ${tag}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Режим подбора: моё / купить / микс -->
+          <div class="grid grid-cols-3 gap-1.5 bg-sand/70 p-1 rounded-2xl">
+            <label class="cursor-pointer">
+              <input type="radio" name="lookSource" value="mix" checked class="peer hidden" />
+              <div class="py-2 text-center rounded-xl text-[11px] font-semibold text-chocolateLight peer-checked:bg-white peer-checked:text-chocolate peer-checked:shadow-xs transition">
+                Микс: моё + купить
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="lookSource" value="wardrobe" class="peer hidden" />
+              <div class="py-2 text-center rounded-xl text-[11px] font-semibold text-chocolateLight peer-checked:bg-white peer-checked:text-chocolate peer-checked:shadow-xs transition">
+                Из моего шкафа
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="lookSource" value="buy" class="peer hidden" />
+              <div class="py-2 text-center rounded-xl text-[11px] font-semibold text-chocolateLight peer-checked:bg-white peer-checked:text-chocolate peer-checked:shadow-xs transition">
+                Купить новое
+              </div>
+            </label>
+          </div>
+
+          <!-- ГАЛОЧКА УЧЁТА ДОСКИ ВДОХНОВЕНИЯ -->
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-sand/60 border border-sandDark/70 cursor-pointer">
+            <input id="useInspirationCheckbox" type="checkbox" ${activePins.length ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-terracotta rounded shrink-0" />
+            <div class="text-xs leading-snug">
+              <span class="font-semibold text-chocolate">Учитывать мою доску вдохновения (${activePins.length} активн. пинов)</span>
+              <p class="text-[11px] text-chocolateLight mt-0.5">Система встроит идеи из ваших пинов, если они не противоречат цветотипу и типажу (или мягко адаптирует их).</p>
+            </div>
+          </label>
+
+          <!-- Выбор маркетплейса -->
+          <div class="flex items-center justify-between text-xs text-chocolateLight pt-0.5">
+            <span>Маркетплейс для ссылок:</span>
+            <select id="preferredMpSelect" onchange="updatePreferredMarketplace(this.value)" class="bg-sand px-2.5 py-1 rounded-xl font-semibold text-chocolate text-xs">
+              ${['Wildberries', 'Ozon', 'Яндекс Маркет', 'Lamoda'].map(m => `<option value="${m}" ${mp === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+          </div>
+
+          <button id="generateLookBtn" onclick="generateCustomLook()" class="w-full py-3.5 rounded-2xl btn-primary font-display font-bold text-sm shadow-md">
+            Собрать образы по моему паспорту
+          </button>
+
+          ${generatedHtml}
+        </section>
+
+        <!-- 6 ГОТОВЫХ СХЕМ ИЗ ПАСПОРТА С ССЫЛКАМИ -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-display font-bold text-base text-chocolate">6 готовых формул из капсулы</h2>
+            <span class="text-[11px] text-olive font-semibold">Р-р ${p.clothingSize} • Обувь ${p.shoeSize}</span>
+          </div>
+
+          <div class="space-y-3">
+            ${p.analysis.signatureLooks.map(look => `
+              <div class="card-soft p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-display font-bold text-sm text-terracotta">${look.title}</h3>
+                  <span class="text-[10px] px-2 py-0.5 rounded-lg bg-sand text-chocolate font-semibold">${p.analysis.season}</span>
+                </div>
+                <p class="text-xs text-chocolate font-medium leading-relaxed">${look.items}</p>
+                <p class="text-[11px] text-chocolateLight">${look.why}</p>
+                <div class="pt-2 border-t border-sand flex items-center justify-between gap-2">
+                  <span class="text-[11px] text-chocolateLight truncate">Ключевая вещь: <strong class="text-chocolate">${look.buyItem}</strong></span>
+                  <a href="${buildMarketplaceUrl(mp, look.buyItem, p)}" target="_blank" rel="noopener" class="shrink-0 px-3 py-1.5 rounded-xl bg-sand hover:bg-sandDark text-chocolate text-[11px] font-bold transition">
+                    Купить на ${mp} ↗
+                  </a>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    async function generateCustomLook() {
+      const p = getCurrentProfile();
+      const eventText = document.getElementById('eventInput').value.trim() || 'Прогулка по городу и встреча в кафе';
+      const sourceMode = document.querySelector('input[name="lookSource"]:checked')?.value || 'mix';
+      const useInspiration = document.getElementById('useInspirationCheckbox')?.checked;
+      const mp = getBestMarketplace(p);
+
+      const btn = document.getElementById('generateLookBtn');
+      btn.disabled = true;
+      btn.textContent = 'Подбираю идеальные сочетания...';
+
+      const wardrobeNames = p.wardrobe.filter(w => w.status !== 'red').map(w => w.name).join(', ');
+      const activePins = useInspiration ? (p.inspirationPins || []).filter(pin => pin.activeForLooks) : [];
+      const compatiblePins = activePins.filter(pin => pin.status !== 'conflict');
+      const pinsPromptContext = activePins.length
+        ? `\nАктивные пины с доски вдохновения: ${activePins.map(pin => `"${pin.title}" (Статус: ${pin.statusLabel}; адаптация: ${pin.howToAdapt})`).join(' | ')}. Учти те идеи, которые не противоречат цветотипу и типажу, или используй их адаптированную формулу.`
+        : '';
+
+      const result = await runAiTask({
+        taskType: 'Подбор образа под событие',
+        userPrompt: `Событие: "${eventText}". Режим: ${sourceMode}. Вещи в гардеробе: ${wardrobeNames}.${pinsPromptContext}\nПредложи 2 образа в палитре ${p.analysis.season} и силуэтах ${p.analysis.kibbi}.`,
+        fallbackFn: () => {
+          const greenItem = p.wardrobe.find(w => w.status === 'green')?.name || 'вискозное платье на запах (терракота)';
+          const chosenPin = compatiblePins[0] || activePins[0];
+          const pinNoteText = useInspiration
+            ? (chosenPin
+                ? (chosenPin.status === 'conflict'
+                    ? `Пин «${chosenPin.title}» в чистом виде противоречит вашему типажу, поэтому мы применили его безопасную адаптацию: мягкий крой и тёплая гамма.`
+                    : `Вдохновлено пином «${chosenPin.title}» (${chosenPin.statusLabel.toLowerCase()}): сохранили настроение и пластику силуэта.`)
+                : 'На доске вдохновения пока нет отмеченных пинов — образ собран строго по вашему Паспорту стиля.')
+            : null;
+
+          if (sourceMode === 'wardrobe') {
+            return {
+              looks: [
+                {
+                  badge: 'Из вашего гардероба • Вариант 1',
+                  title: `Образ для: ${eventText}`,
+                  formula: `${greenItem} + туфли с округлым носом тауп (каблук 4 см) + мягкая сумка какао + золотые серьги-капли.`,
+                  why: `Учитывает ваши любимые оттенки (${p.analysis.palette.accents[0].name}, ${p.analysis.palette.neutrals[3].name}) и мягкую линию талии.`,
+                  pinNote: pinNoteText,
+                  buyQuery: null
+                }
+              ]
+            };
+          }
+          return {
+            looks: [
+              {
+                badge: sourceMode === 'mix' ? 'Микс: ваш гардероб + 1 покупка' : 'Новый образ из капсулы',
+                title: `Вариант 1: Мягкая элегантность (${eventText})`,
+                formula: sourceMode === 'mix'
+                  ? `Ваш предмет (${greenItem}) + струящийся верхний слой оттенка ${p.analysis.palette.greens[0].name} + обувь с округлым мысом.`
+                  : `Блуза с драпировкой (${p.analysis.palette.neutrals[0].name}) + брюки палаццо (${p.analysis.palette.neutrals[3].name}) + жакет без подплечников (${p.analysis.palette.greens[0].name}).`,
+                why: `Создаёт силуэт «мягкой восьмёрки» без жёстких углов и опирается на вашу историю предпочтений.`,
+                pinNote: pinNoteText,
+                buyLabel: 'Блуза с драпировкой айвори вискоза',
+                buyQuery: 'блуза с драпировкой айвори вискоза'
+              },
+              {
+                badge: 'Вариант 2: Тёплый акцент у лица',
+                title: `Вариант 2: Уют и пластика`,
+                formula: `Джемпер с мягким вырезом (${p.analysis.palette.neutrals[2].name}) + юбка-миди по косой (${p.analysis.palette.depth[0].name}) + шёлковый палантин (${p.analysis.palette.accents[4].name}).`,
+                why: `Крой по косой вытягивает вертикаль при росте ${p.height} см, а тёплый оттенок у лица освежает кожу.`,
+                pinNote: useInspiration && compatiblePins[1] ? `Учтён пин «${compatiblePins[1].title}» в адаптированной посадке по талии.` : null,
+                buyLabel: 'Юбка-миди по косой сливовая',
+                buyQuery: 'юбка миди по косой сливовая вискоза'
+              }
+            ]
+          };
+        }
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Собрать образы по моему паспорту';
+
+      if (result) {
+        if (result.looks) {
+          appState.lastGeneratedLooks = result.looks;
+        } else if (result.rawText) {
+          appState.lastGeneratedLooks = [
+            {
+              badge: `Ответ от ${result.source}`,
+              title: `Рекомендация для: ${eventText}`,
+              formula: result.rawText.replace(/\n/g, '<br>'),
+              why: 'Сформировано внешней нейросетью с учётом вашего Паспорта стиля и истории.',
+              buyLabel: 'Подобрать на маркетплейсе',
+              buyQuery: `${eventText} ${p.analysis.season}`
+            }
+          ];
+        }
+
+        // Сохраняем в историю
+        p.history.unshift({
+          id: 'h_' + Date.now(),
+          date: 'Только что',
+          type: 'look',
+          title: `Конструктор: ${eventText}`,
+          summary: appState.lastGeneratedLooks[0]?.title || 'Собран новый образ',
+          liked: false
+        });
+        saveState();
+        renderMainView();
+        showToast('Образы подобраны и сохранены в историю!');
+      }
+    }
+
+    function toggleLikeLook(idx) {
+      const p = getCurrentProfile();
+      const look = appState.lastGeneratedLooks[idx];
+      if (!look) return;
+      look.liked = !look.liked;
+      if (look.liked) {
+        p.history.unshift({
+          id: 'h_' + Date.now(),
+          date: 'Только что',
+          type: 'like',
+          title: `Понравился образ: ${look.title}`,
+          summary: look.formula.replace(/<[^>]*>/g, '').slice(0, 95) + '...',
+          liked: true
+        });
+        showToast('Добавлено в избранное — система учтёт ваш вкус!');
+      }
+      saveState();
+      renderMainView();
+    }
+
+    function updatePreferredMarketplace(val) {
+      const p = getCurrentProfile();
+      p.marketplaces = [val, ...p.marketplaces.filter(m => m !== val)];
+      saveState();
+      renderMainView();
+      showToast(`Маркетплейс по умолчанию: ${val}`);
+    }
+
+    // =========================================================================
+    // 5.5. НОВАЯ ВКЛАДКА: ДОСКА ВДОХНОВЕНИЯ (PINTEREST-СТИЛЬ + АНАЛИЗ СОВМЕСТИМОСТИ)
+    // =========================================================================
+    function renderInspirationTab() {
+      const p = getCurrentProfile();
+      const pins = p.inspirationPins || [];
+
+      return `
+        <!-- ФОРМА ДОБАВЛЕНИЯ НОВОГО ПИНА / ИДЕИ -->
+        <section class="card-soft p-4 space-y-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta">Доска вдохновения • Как в Pinterest</span>
+            <h1 class="font-display font-bold text-lg text-chocolate">Понравившиеся образы и стили</h1>
+            <p class="text-xs text-chocolateLight mt-0.5">Сохраняйте скриншоты из Pinterest, фото из журналов или описывайте идеи словами — система разберёт, подойдёт ли это вам и как адаптировать.</p>
+          </div>
+
+          <div class="bg-sand/60 p-3 rounded-2xl space-y-2.5">
+            <input id="pinTitleInput" type="text" placeholder="Короткое название (напр. Льняной костюм с жилетом)" class="w-full px-3 py-2 rounded-xl bg-white border border-sandDark text-xs text-chocolate" />
+            <textarea id="pinDescInput" rows="2" placeholder="Опишите, что именно понравилось: фасон, настроение, цвета, детали..." class="w-full px-3 py-2 rounded-xl bg-white border border-sandDark text-xs text-chocolate"></textarea>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="py-2.5 px-3 rounded-xl bg-white border border-sandDark text-chocolate text-xs font-semibold text-center cursor-pointer hover:bg-cream flex items-center justify-center gap-1">
+                <span>🖼️ Фото / скриншот</span>
+                <input id="pinPhotoInput" type="file" accept="image/*" onchange="showToast('Картинка прикреплена! Нажмите «Разобрать и сохранить»')" class="hidden" />
+              </label>
+              <button id="addPinBtn" onclick="addInspirationPin()" class="py-2.5 px-3 rounded-xl btn-primary text-xs font-bold shadow-xs">
+                + Разобрать и сохранить
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PINTEREST MASONRY СЕТКА СОХРАНЁННЫХ ПИНОВ -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-display font-bold text-base text-chocolate">Моя доска (${pins.length})</h2>
+            <span class="text-[11px] text-olive font-semibold">Активно для луков: ${pins.filter(x => x.activeForLooks).length}</span>
+          </div>
+
+          ${pins.length === 0 ? `
+            <div class="card-soft p-6 text-center space-y-1">
+              <p class="text-sm font-bold text-chocolate">Доска пока пуста</p>
+              <p class="text-xs text-chocolateLight">Загрузите фото образа, который вам нравится, и получите разбор стилиста.</p>
+            </div>
+          ` : `
+            <div class="masonry-grid">
+              ${pins.map(pin => {
+                const badgeClass = pin.status === 'full'
+                  ? 'bg-olive/15 text-olive border-olive/30'
+                  : pin.status === 'partial'
+                    ? 'bg-amber-500/15 text-amber-900 border-amber-500/30'
+                    : 'bg-red-500/15 text-red-900 border-red-500/30';
+                const icon = pin.status === 'full' ? '🟢' : pin.status === 'partial' ? '🟡' : '🔴';
+
+                return `
+                  <article class="masonry-item card-soft overflow-hidden flex flex-col">
+                    ${pin.image
+                      ? `<img src="${pin.image}" onclick="openPinDetail('${pin.id}')" alt="${pin.title}" class="w-full h-auto object-cover cursor-pointer border-b border-sand" />`
+                      : `<div onclick="openPinDetail('${pin.id}')" class="p-3 cursor-pointer border-b border-sand flex items-center justify-between" style="background-color: ${pin.swatchColor || '#E0C7A3'}28;">
+                          <span class="w-5 h-5 rounded-full border border-black/15" style="background-color: ${pin.swatchColor || '#E0C7A3'};"></span>
+                          <span class="text-[10px] font-bold uppercase tracking-wider text-chocolateLight">Идея • Пин</span>
+                        </div>`
+                    }
+                    <div class="p-3 space-y-2">
+                      <span class="inline-block px-2 py-0.5 rounded-lg text-[9.5px] font-bold border ${badgeClass}">
+                        ${icon} ${pin.statusLabel}
+                      </span>
+                      <h3 onclick="openPinDetail('${pin.id}')" class="font-display font-bold text-xs text-chocolate leading-snug cursor-pointer hover:text-terracotta">
+                        ${pin.title}
+                      </h3>
+                      <p class="text-[11px] text-chocolateLight line-clamp-3 leading-relaxed">${pin.description}</p>
+
+                      <!-- Краткий тизер адаптации -->
+                      <div class="p-2 rounded-xl bg-cream border border-sand text-[10.5px] text-chocolate leading-snug">
+                        <strong>Вердикт:</strong> ${pin.howToAdapt.slice(0, 90)}...
+                      </div>
+
+                      <div class="pt-1 flex items-center justify-between gap-1 border-t border-sand">
+                        <label class="flex items-center gap-1.5 text-[10.5px] font-semibold text-chocolate cursor-pointer">
+                          <input type="checkbox" ${pin.activeForLooks ? 'checked' : ''} onchange="togglePinActive('${pin.id}')" class="accent-terracotta w-3.5 h-3.5" />
+                          <span>В образы</span>
+                        </label>
+                        <button onclick="openPinDetail('${pin.id}')" class="text-[10.5px] font-bold text-terracotta underline">
+                          Разбор →
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    async function addInspirationPin() {
+      const p = getCurrentProfile();
+      const titleInp = document.getElementById('pinTitleInput');
+      const descInp = document.getElementById('pinDescInput');
+      const photoInp = document.getElementById('pinPhotoInput');
+
+      const title = titleInp.value.trim() || 'Образ для вдохновения';
+      const desc = descInp.value.trim();
+      const file = photoInp?.files?.[0];
+
+      if (!desc && !file) {
+        showToast('Опишите образ словами или прикрепите фото/скриншот');
+        return;
+      }
+
+      const btn = document.getElementById('addPinBtn');
+      btn.disabled = true;
+      btn.textContent = 'Анализирую...';
+
+      const base64 = file ? await compressImageFile(file, 550) : null;
+      const combinedText = `${title}. ${desc}`;
+
+      const aiRes = await runAiTask({
+        taskType: 'Разбор пина с доски вдохновения',
+        userPrompt: `Клиент сохранил на доску вдохновения образ: "${combinedText}".
+Оцени его с точки зрения Паспорта стиля клиента (${p.analysis.season}, ${p.analysis.kibbi}, рост ${p.height} см, размер ${p.clothingSize}).
+Дай структурированный ответ:
+1) Подходит ли полностью, частично или не подходит в чистом виде;
+2) Почему да (что работает);
+3) Почему нет (в чём конфликт по цвету, крою или пропорциям);
+4) Как именно адаптировать под себя, чтобы сохранить настроение образа.`,
+        imageBase64: base64,
+        fallbackFn: () => {
+          const isConflict = /чёрн|черн|графит|бел|сер|оверсайз|косух|мини|неопр|остр/i.test(combinedText);
+          const isFull = /терракот|олив|слив|шоколад|тауп|запах|вискоз|шелк|шёлк|по косой|бархат|кашемир/i.test(combinedText);
+
+          if (isConflict && !isFull) {
+            return {
+              status: 'conflict',
+              statusLabel: 'Не подходит в чистом виде',
+              whyYes: 'Нравится сам характер и современное настроение комплекта — его можно взять за сюжетную основу.',
+              whyNo: `В исходном виде образ («${title}») конфликтует с вашей мягкой контрастностью ${p.analysis.season} (холодные/резкие цвета у лица) и геометрией ${p.analysis.kibbi} (прямые жёсткие линии скрывают талию и утяжеляют рост ${p.height} см).`,
+              howToAdapt: `Замените холодные тона на палитру Мягкой осени (тауп, олива, крем-айвори или горький шоколад), уберите жёсткий каркас и добавьте мягкое обозначение талии (запах, кулиска или струящаяся ткань).`,
+              swatchColor: '#6E8087',
+              activeForLooks: false
+            };
+          }
+          if (isFull && !isConflict) {
+            return {
+              status: 'full',
+              statusLabel: 'Подходит полностью',
+              whyYes: `Идеальное попадание: мягкая пластика тканей, плавные округлые линии и тёплая приглушённая гамма гармонируют с вашими природными красками и пропорциями в размере ${p.clothingSize}.`,
+              whyNo: 'Серьёзных противоречий нет. Следите лишь за длиной миди (до середины икры) и устойчивым каблуком 3–5 см.',
+              howToAdapt: `Можете смело повторять формулу этого пина без изменений, используя вещи из вашей капсулы (например, оттенки терракота, тауп и пыльная роза).`,
+              swatchColor: '#6E6A3A',
+              activeForLooks: true
+            };
+          }
+          return {
+            status: 'partial',
+            statusLabel: 'Подходит частично',
+            whyYes: `В этом образе хорошо работает общая эстетика женственности и идея многослойности / фактур.`,
+            whyNo: `Частичный конфликт в деталях («${title}»): возможен слишком прямой силуэт или прохладный оттенок у лица, который потребует балансировки.`,
+            howToAdapt: `Оставьте идею силуэта, но переведите её в ваши оттенки (крем, верблюжий, слива или олива), мягко обозначьте талию и добавьте у лица шёлковый палантин пыльной розы или золотые серьги-капли.`,
+            swatchColor: '#B65B3A',
+            activeForLooks: true
+          };
+        }
+      });
+
+      btn.disabled = false;
+      btn.textContent = '+ Разобрать и сохранить';
+
+      if (aiRes) {
+        const newPin = aiRes.rawText
+          ? {
+              id: 'pin_' + Date.now(),
+              title,
+              description: desc || 'Фото-вдохновение',
+              tags: ['Разбор ИИ'],
+              status: 'partial',
+              statusLabel: `Разбор (${aiRes.source})`,
+              whyYes: 'См. полный разбор нейросети ниже.',
+              whyNo: 'Учтены особенности цветотипа и типажа.',
+              howToAdapt: aiRes.rawText,
+              activeForLooks: true,
+              swatchColor: '#B65B3A',
+              image: base64
+            }
+          : {
+              id: 'pin_' + Date.now(),
+              title,
+              description: desc || 'Загруженное фото образа',
+              tags: [p.analysis.season],
+              image: base64,
+              ...aiRes
+            };
+
+        if (!p.inspirationPins) p.inspirationPins = [];
+        p.inspirationPins.unshift(newPin);
+        p.history.unshift({
+          id: 'h_pin_' + Date.now(),
+          date: 'Только что',
+          type: 'pin',
+          title: `Пин вдохновения: ${title}`,
+          summary: `${newPin.statusLabel} — ${newPin.howToAdapt.slice(0, 85)}...`,
+          liked: newPin.status !== 'conflict'
+        });
+
+        saveState();
+        renderMainView();
+        openPinDetail(newPin.id);
+        showToast('Пин проанализирован и добавлен на доску!');
+      }
+    }
+
+    function togglePinActive(pinId) {
+      const p = getCurrentProfile();
+      const pin = (p.inspirationPins || []).find(x => x.id === pinId);
+      if (!pin) return;
+      pin.activeForLooks = !pin.activeForLooks;
+      saveState();
+      renderMainView();
+      showToast(pin.activeForLooks ? 'Пин будет учитываться при подборе образов' : 'Пин исключён из генерации образов');
+    }
+
+    function deletePin(pinId) {
+      const p = getCurrentProfile();
+      p.inspirationPins = (p.inspirationPins || []).filter(x => x.id !== pinId);
+      saveState();
+      closeModal('pinDetailModal');
+      renderMainView();
+      showToast('Пин удалён с доски');
+    }
+
+    function openPinDetail(pinId) {
+      const p = getCurrentProfile();
+      const pin = (p.inspirationPins || []).find(x => x.id === pinId);
+      if (!pin) return;
+
+      const badgeClass = pin.status === 'full'
+        ? 'bg-olive/15 text-olive border-olive/30'
+        : pin.status === 'partial'
+          ? 'bg-amber-500/15 text-amber-900 border-amber-500/30'
+          : 'bg-red-500/15 text-red-900 border-red-500/30';
+      const icon = pin.status === 'full' ? '🟢' : pin.status === 'partial' ? '🟡' : '🔴';
+
+      document.getElementById('pinDetailBody').innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-2.5 py-1 rounded-xl text-xs font-bold border ${badgeClass}">${icon} ${pin.statusLabel}</span>
+          <button onclick="closeModal('pinDetailModal')" class="p-2 rounded-full bg-sand text-chocolate">✕</button>
+        </div>
+        ${pin.image ? `<img src="${pin.image}" class="w-full max-h-64 object-cover rounded-2xl border border-sandDark mb-3" />` : ''}
+        <h2 class="font-display font-bold text-base text-chocolate mb-1">${pin.title}</h2>
+        <p class="text-xs text-chocolateLight mb-3">${pin.description}</p>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-olive/10 border border-olive/30">
+            <div class="font-bold text-olive mb-1">✓ Почему да (что работает на вас):</div>
+            <p class="text-chocolate leading-relaxed">${pin.whyYes}</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-red-500/10 border border-red-500/25">
+            <div class="font-bold text-red-900 mb-1">✕ Почему нет / В чём конфликт:</div>
+            <p class="text-chocolate leading-relaxed">${pin.whyNo}</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-sand/80 border border-sandDark">
+            <div class="font-bold text-terracotta mb-1">✨ Как адаптировать под ваш Паспорт:</div>
+            <p class="text-chocolate leading-relaxed">${pin.howToAdapt}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-sandDark flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2 text-xs font-semibold text-chocolate cursor-pointer">
+            <input type="checkbox" ${pin.activeForLooks ? 'checked' : ''} onchange="togglePinActive('${pin.id}'); openPinDetail('${pin.id}');" class="accent-terracotta w-4 h-4" />
+            <span>Учитывать в конструкторе луков</span>
+          </label>
+          <button onclick="deletePin('${pin.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-800 text-xs font-semibold">Удалить</button>
+        </div>
+      `;
+      openModal('pinDetailModal');
+    }
+
+    // =========================================================================
+    // 6. ВКЛАДКА 2: ПРИМЕРОЧНАЯ (ФОТО ИЗ МАГАЗИНА -> АНАЛИЗ ПОСАДКИ И ЦВЕТА)
+    // =========================================================================
+    function renderFittingTab() {
+      const p = getCurrentProfile();
+      const res = appState.lastFittingResult;
+
+      return `
+        <section class="card-soft p-4 space-y-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta">Мгновенная проверка в магазине</span>
+            <h1 class="font-display font-bold text-lg text-chocolate">Примерочная по фото</h1>
+            <p class="text-xs text-chocolateLight mt-1">Сфотографируйте себя в зеркале примерочной при дневном свете или загрузите фото вещи — система проверит цвет, крой и сочетаемость с вашим шкафом.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="py-3.5 px-3 rounded-2xl btn-primary text-center font-display font-bold text-xs shadow-md cursor-pointer flex flex-col items-center justify-center gap-1">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Сфоткать сейчас</span>
+              <input type="file" accept="image/*" capture="environment" onchange="handleFittingUpload(event)" class="hidden" />
+            </label>
+
+            <label class="py-3.5 px-3 rounded-2xl bg-sand hover:bg-sandDark text-chocolate text-center font-display font-bold text-xs cursor-pointer flex flex-col items-center justify-center gap-1 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Из галереи</span>
+              <input type="file" accept="image/*" onchange="handleFittingUpload(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div class="space-y-2">
+            <input id="fittingNoteInput" type="text" placeholder="Опишите вещь (напр. оливковый жакет из вискозы, 6500 ₽)" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sandDark text-xs text-chocolate" />
+          </div>
+
+          ${res ? `
+            <div class="border-t border-sandDark pt-4 space-y-3">
+              ${res.image ? `<img src="${res.image}" alt="Фото из примерочной" class="w-full max-h-72 object-cover rounded-2xl border border-sandDark" />` : ''}
+              <div class="p-3.5 rounded-2xl ${res.status === 'green' ? 'bg-olive/15 border border-olive/30' : res.status === 'yellow' ? 'bg-amber-500/15 border border-amber-600/30' : 'bg-red-500/15 border border-red-600/30'}">
+                <div class="flex items-center justify-between">
+                  <span class="font-display font-bold text-sm text-chocolate">${res.verdict}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white/80 text-chocolate">${res.score}/10</span>
+                </div>
+                <p class="text-xs text-chocolate mt-1.5 leading-relaxed">${res.analysis}</p>
+              </div>
+              <div class="bg-sand/60 p-3 rounded-2xl text-xs space-y-1.5">
+                <div><strong>С чем носить из вашего шкафа:</strong> ${res.pairsWith}</div>
+                <div><strong>Совет стилиста:</strong> ${res.advice}</div>
+              </div>
+              <button onclick="saveFittingToWardrobe()" class="w-full py-3 rounded-xl btn-olive text-xs font-bold">
+                + Купила! Добавить эту вещь в мой Гардероб
+              </button>
+            </div>
+          ` : `
+            <div class="bg-sand/50 rounded-2xl p-4 text-center space-y-1">
+              <p class="text-xs font-semibold text-chocolate">Чек-лист для фото в примерочной:</p>
+              <p class="text-[11px] text-chocolateLight">Встаньте прямо в полный рост, убедитесь, что виден вырез у лица, линия талии и длина подола.</p>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    async function handleFittingUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const p = getCurrentProfile();
+      const note = document.getElementById('fittingNoteInput')?.value.trim() || 'Вещь из примерочной';
+
+      showToast('Анализирую посадку, цвет и пропорции...');
+      const base64 = await compressImageFile(file, 600);
+
+      const aiRes = await runAiTask({
+        taskType: 'Анализ фото из примерочной',
+        userPrompt: `Клиент примеряет вещь: "${note}". Оцени по фото: 1) подходит ли оттенок к цветотипу ${p.analysis.season}; 2) подходит ли крой к типажу ${p.analysis.kibbi} (размер ${p.clothingSize}, рост ${p.height} см); 3) вердикт (Берём / С нюансом / Оставляем).`,
+        imageBase64: base64,
+        fallbackFn: () => {
+          const isBad = /чёрн|черн|бел|сер|косух|мини|оверсайз|подплеч/i.test(note);
+          const isGood = /терракот|олив|слив|шоколад|тауп|вискоз|запах|миди|кашемир|шелк|шёлк|бархат/i.test(note);
+          if (isBad) {
+            return {
+              status: 'red',
+              score: 4,
+              verdict: '🔴 Оставляем в магазине',
+              analysis: `Оттенок или жёсткий крой («${note}») конфликтуют с вашей мягкой контрастностью и плавной геометрией Романтика.`,
+              pairsWith: 'Будет сложно вписать в текущую тёплую капсулу.',
+              advice: 'Поищите аналогичную модель в оттенке горький шоколад, тауп или олива из струящейся вискозы.'
+            };
+          }
+          return {
+            status: isGood ? 'green' : 'yellow',
+            score: isGood ? 9 : 7,
+            verdict: isGood ? '🟢 Берём! Идеально ваше' : '🟡 Хорошо, если обыграть деталями',
+            analysis: isGood
+              ? `Отличное попадание: мягкая линия кроя поддерживает силуэт «восьмёрки» в размере ${p.clothingSize}, а оттенок подсвечивает кожу.`
+              : `Посадка комфортная, но чтобы сохранить пропорции при росте ${p.height} см, обязательно обозначьте талию и добавьте тёплый акцент у лица.`,
+            pairsWith: p.wardrobe.filter(w => w.status === 'green').map(w => w.name).join(', ') || 'Брюки тауп и туфли на каблуке 4 см',
+            advice: 'Проверьте в движении: присядьте и поднимите руки — ткань должна струиться без натяжения в груди.'
+          };
+        }
+      });
+
+      if (aiRes) {
+        if (aiRes.rawText) {
+          appState.lastFittingResult = {
+            image: base64,
+            note,
+            status: 'green',
+            score: 8,
+            verdict: `Разбор от ${aiRes.source}`,
+            analysis: aiRes.rawText,
+            pairsWith: 'См. рекомендации выше',
+            advice: 'Сохранено в вашу историю примерок.'
+          };
+        } else {
+          appState.lastFittingResult = { image: base64, note, ...aiRes };
+        }
+
+        p.history.unshift({
+          id: 'h_' + Date.now(),
+          date: 'Только что',
+          type: 'fitting',
+          title: `Примерочная: ${note}`,
+          summary: `${appState.lastFittingResult.verdict} — ${appState.lastFittingResult.analysis.slice(0, 85)}...`,
+          liked: appState.lastFittingResult.status === 'green'
+        });
+        saveState();
+        renderMainView();
+      }
+    }
+
+    function saveFittingToWardrobe() {
+      const p = getCurrentProfile();
+      const res = appState.lastFittingResult;
+      if (!res) return;
+      p.wardrobe.unshift({
+        id: 'w_' + Date.now(),
+        name: res.note || 'Новая вещь из примерочной',
+        category: 'Из примерочной',
+        status: res.status || 'green',
+        verdict: res.verdict,
+        reason: res.analysis,
+        tip: res.advice,
+        pairWith: res.pairsWith,
+        buySuggestion: 'Шёлковый палантин пыльная роза',
+        image: res.image
+      });
+      saveState();
+      showToast('Вещь добавлена в ваш Гардероб!');
+      switchTab('wardrobe');
+    }
+
+    // =========================================================================
+    // 7. ВКЛАДКА 3: МОЙ ГАРДЕРОБ (РАЗБОР «СВЕТОФОР» + ЧТО ДОКУПИТЬ С ССЫЛКОЙ)
+    // =========================================================================
+    function renderWardrobeTab() {
+      const p = getCurrentProfile();
+      const mp = getBestMarketplace(p);
+
+      return `
+        <section class="card-soft p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-olive">Ревизия шкафа • Светофор</span>
+              <h1 class="font-display font-bold text-lg text-chocolate">Мой гардероб (${p.wardrobe.length})</h1>
+            </div>
+          </div>
+          <p class="text-xs text-chocolateLight">Загрузите фото своей вещи — система оценит, подходит ли она вам, подскажет с чем её носить и даст ссылку, что докупить для полного образа.</p>
+
+          <!-- Форма быстрого добавления вещи из своего шкафа -->
+          <div class="bg-sand/60 p-3 rounded-2xl space-y-2">
+            <input id="newWardrobeName" type="text" placeholder="Название и цвет вещи (напр. синие прямые джинсы)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-sandDark text-xs text-chocolate" />
+            <div class="grid grid-cols-2 gap-2">
+              <label class="py-2.5 px-3 rounded-xl bg-white border border-sandDark text-chocolate text-xs font-semibold text-center cursor-pointer hover:bg-cream">
+                📷 Фото вещи (необяз.)
+                <input id="newWardrobePhoto" type="file" accept="image/*" class="hidden" onchange="showToast('Фото выбрано! Нажмите «Разобрать вещь»')" />
+              </label>
+              <button onclick="addAndAnalyzeWardrobeItem()" class="py-2.5 px-3 rounded-xl btn-primary text-xs font-bold">
+                + Разобрать вещь
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- СПИСОК ВЕЩЕЙ ГАРДЕРОБА -->
+        <section class="space-y-3">
+          ${p.wardrobe.map(item => {
+            const badgeStyle = item.status === 'green'
+              ? 'bg-olive/15 text-olive border-olive/30'
+              : item.status === 'yellow'
+                ? 'bg-amber-500/15 text-amber-900 border-amber-500/30'
+                : 'bg-red-500/15 text-red-900 border-red-500/30';
+            const dot = item.status === 'green' ? '🟢' : item.status === 'yellow' ? '🟡' : '🔴';
+
+            return `
+              <div class="card-soft p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-3">
+                    ${item.image ? `<img src="${item.image}" class="w-14 h-14 rounded-xl object-cover border border-sandDark shrink-0" />` : ''}
+                    <div>
+                      <span class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-bold border ${badgeStyle} mb-1">
+                        ${dot} ${item.verdict}
+                      </span>
+                      <h3 class="font-display font-bold text-sm text-chocolate">${item.name}</h3>
+                    </div>
+                  </div>
+                  <button onclick="deleteWardrobeItem('${item.id}')" class="text-xs text-chocolateLight hover:text-red-700 p-1">✕</button>
+                </div>
+
+                <p class="text-xs text-chocolate leading-relaxed">${item.reason}</p>
+
+                <div class="bg-cream p-3 rounded-xl border border-sand text-xs space-y-1.5">
+                  <div><strong>Как носить / нейтрализовать:</strong> ${item.tip}</div>
+                  <div><strong>Сочетается в шкафу с:</strong> ${item.pairWith}</div>
+                </div>
+
+                ${item.buySuggestion ? `
+                  <div class="pt-2 border-t border-sand flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-chocolateLight truncate">Дополнить образ: <strong class="text-chocolate">${item.buySuggestion}</strong></span>
+                    <a href="${buildMarketplaceUrl(mp, item.buySuggestion, p)}" target="_blank" rel="noopener" class="shrink-0 px-3 py-1.5 rounded-xl btn-olive text-[11px] font-bold">
+                      На ${mp} ↗
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    async function addAndAnalyzeWardrobeItem() {
+      const p = getCurrentProfile();
+      const nameInput = document.getElementById('newWardrobeName');
+      const photoInput = document.getElementById('newWardrobePhoto');
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        showToast('Введите название и цвет вещи');
+        return;
+      }
+
+      const file = photoInput?.files?.[0];
+      const base64 = file ? await compressImageFile(file, 500) : null;
+      showToast('Анализирую вещь по вашему паспорту...');
+
+      const result = await runAiTask({
+        taskType: 'Разбор вещи из гардероба',
+        userPrompt: `Оцени вещь из гардероба: "${name}". Присвой статус: green (идеально), yellow (компромисс — напиши рецепт как обыграть) или red (ломает образ). Напиши, с чем сочетать и что 1 докупить на маркетплейсе.`,
+        imageBase64: base64,
+        fallbackFn: () => {
+          const isRed = /чёрн|черн|косух|мини|кислот|неон|серый|серая|серые/i.test(name);
+          const isYellow = /бел|джинс|сини|рубашк|футболк/i.test(name);
+          if (isRed) {
+            return {
+              status: 'red',
+              verdict: 'Ломает образ',
+              reason: `Оттенок или жёсткая форма («${name}») спорят с тёплым колоритом ${p.analysis.season} и мягкими линиями ${p.analysis.kibbi}.`,
+              tip: 'Лучше убрать из базовой ротации или носить максимально далеко от лица.',
+              pairWith: 'Не рекомендуется в капсулу',
+              buySuggestion: 'Джемпер кашемир верблюжий мягкий вырез'
+            };
+          }
+          if (isYellow) {
+            return {
+              status: 'yellow',
+              verdict: 'Компромисс (требует коррекции)',
+              reason: `Вещь («${name}») нейтральна по крою, но прохладный подтон может гасить румянец лица.`,
+              tip: 'Добавьте тёплый второй слой (жакет олива или кардиган терракота) и шёлковый палантин пыльной розы у лица.',
+              pairWith: p.wardrobe.filter(w => w.status === 'green').map(w => w.name).join(', ') || 'Жакет олива',
+              buySuggestion: 'Шёлковый палантин пыльная роза'
+            };
+          }
+          return {
+            status: 'green',
+            verdict: 'Идеально ваше',
+            reason: `Отлично вписывается в палитру ${p.analysis.season} и мягкую пластику ${p.analysis.kibbi}.`,
+            tip: 'Используйте как основу для повседневных и рабочих комплектов с тёплыми золотыми акцентами.',
+            pairWith: p.wardrobe.filter(w => w.status === 'green').map(w => w.name).join(', ') || 'Брюки тауп',
+            buySuggestion: 'Туфли-лодочки с круглым носом тауп'
+          };
+        }
+      });
+
+      if (result) {
+        const newItem = result.rawText
+          ? {
+              id: 'w_' + Date.now(),
+              name,
+              category: 'Гардероб',
+              status: 'green',
+              verdict: `Анализ (${result.source})`,
+              reason: result.rawText,
+              tip: 'См. подробный разбор выше.',
+              pairWith: 'База капсулы',
+              buySuggestion: name,
+              image: base64
+            }
+          : {
+              id: 'w_' + Date.now(),
+              name,
+              category: 'Гардероб',
+              image: base64,
+              ...result
+            };
+
+        p.wardrobe.unshift(newItem);
+        p.history.unshift({
+          id: 'h_' + Date.now(),
+          date: 'Только что',
+          type: 'wardrobe',
+          title: `Разбор вещи: ${name}`,
+          summary: `${newItem.verdict} — ${newItem.reason.slice(0, 80)}...`,
+          liked: newItem.status === 'green'
+        });
+        saveState();
+        renderMainView();
+        showToast('Вещь разобрана и добавлена в гардероб!');
+      }
+    }
+
+    function deleteWardrobeItem(id) {
+      const p = getCurrentProfile();
+      p.wardrobe = p.wardrobe.filter(w => w.id !== id);
+      saveState();
+      renderMainView();
+    }
+
+    // =========================================================================
+    // 8. ВКЛАДКА 4: ИСТОРИЯ И ПАМЯТЬ СИСТЕМЫ
+    // =========================================================================
+    function renderHistoryTab() {
+      const p = getCurrentProfile();
+
+      return `
+        <section class="card-soft p-4 space-y-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-olive">Персональная память ИИ</span>
+            <h1 class="font-display font-bold text-lg text-chocolate">Что система запомнила о вас</h1>
+          </div>
+          <p class="text-xs text-chocolateLight">Каждая примерка, лайк образа и разбор гардероба уточняют будущие рекомендации:</p>
+          <ul class="space-y-1.5">
+            ${p.learnedPreferences.map(pref => `
+              <li class="flex items-start gap-2 text-xs text-chocolate bg-sand/60 p-2.5 rounded-xl">
+                <span class="text-terracotta font-bold">✦</span>
+                <span>${pref}</span>
+              </li>
+            `).join('')}
+          </ul>
+          <div class="pt-1 flex gap-2">
+            <input id="customPrefInput" type="text" placeholder="Добавить правило (напр. не ношу каблук выше 4 см)" class="flex-1 px-3 py-2 rounded-xl bg-cream border border-sandDark text-xs" />
+            <button onclick="addLearnedPreference()" class="px-3.5 py-2 rounded-xl btn-olive text-xs font-bold">Запомнить</button>
+          </div>
+        </section>
+
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-display font-bold text-base text-chocolate">Хронология действий (${p.history.length})</h2>
+          </div>
+
+          ${p.history.map(item => `
+            <div class="card-soft p-3.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta">${item.date}</span>
+                ${item.liked ? '<span class="text-[11px] text-olive font-semibold">♥ В избранном</span>' : ''}
+              </div>
+              <h3 class="font-display font-bold text-xs text-chocolate">${item.title}</h3>
+              <p class="text-xs text-chocolateLight leading-relaxed">${item.summary}</p>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function addLearnedPreference() {
+      const p = getCurrentProfile();
+      const inp = document.getElementById('customPrefInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      p.learnedPreferences.unshift(val);
+      saveState();
+      renderMainView();
+      showToast('Предпочтение сохранено в память!');
+    }
+
+    // =========================================================================
+    // 9. ВКЛАДКА 5: ПАСПОРТ (ПРАКТИКА И ТЕОРИЯ В КОНЦЕ С БЫСТРЫМ ПЕРЕХОДОМ)
+    // =========================================================================
+    function renderPassportTab() {
+      const p = getCurrentProfile();
+      const a = p.analysis;
+
+      // Разделы навигации: сначала прикладные шпаргалки, в конце — теория
+      const navSections = [
+        { id: 'quick_card', label: '📱 Шпаргалка' },
+        { id: 'capsule_12', label: '👗 Капсула 12' },
+        { id: 'beauty_guide', label: '💄 Макияж и волосы' },
+        { id: 'shopping_rules', label: '🛍️ Чек-лист тканей' },
+        { id: 'theory_color', label: '🎨 Теория: Цветотип' },
+        { id: 'theory_kibbi', label: '📐 Теория: Кибби' },
+        { id: 'theory_face', label: '🧬 Разбор внешности' }
+      ];
+
+      let sectionHtml = '';
+
+      if (appState.passportSubTab === 'quick_card') {
+        sectionHtml = `
+          <div class="card-soft p-4 space-y-3 border-t-4 border-t-terracotta">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta">Экран для магазина</span>
+              <span class="text-xs font-semibold text-chocolate">Р-р ${p.clothingSize} • Обувь ${p.shoeSize}</span>
+            </div>
+            <h2 class="font-display font-bold text-lg text-chocolate">${p.name}: ${a.season} + ${a.kibbi.split(' ')[0]}</h2>
+            <p class="text-xs text-chocolateLight italic">«${a.metaphor}»</p>
+
+            <div>
+              <div class="text-xs font-bold text-chocolate mb-1.5">Ваши главные цвета (нажмите, чтобы скопировать HEX):</div>
+              <div class="grid grid-cols-5 gap-1.5">
+                {[...a.palette.neutrals.slice(0, 3), ...a.palette.accents.slice(0, 4), ...a.palette.greens.slice(0, 2), a.palette.depth[0]].map(c => `
+                  <button onclick="navigator.clipboard?.writeText('${c.hex}'); showToast('${c.name} (${c.hex}) скопирован')" class="flex flex-col items-center p-1.5 rounded-xl bg-cream border border-sand">
+                    <span class="w-full h-7 rounded-lg mb-1 border border-black/10" style="background:${c.hex}"></span>
+                    <span class="text-[9px] font-semibold text-chocolate text-center leading-tight">${c.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-sand/60 p-3 rounded-2xl space-y-1.5 text-xs">
+              <div class="font-bold text-chocolate">5 правил в примерочной:</div>
+              <div>1. Крем-айвори вместо белого, шоколад вместо чёрного, тауп вместо серого.</div>
+              <div>2. Талия обозначена (запах, драпировка, пояс), но не затянута.</div>
+              <div>3. Ткань струится при сжатии в кулаке (вискоза, шёлк, кашемир).</div>
+              <div>4. Никаких жёстких подплечников, воротников-стоек и острых носов обуви.</div>
+              <div>5. Одна «точка роскоши» в образе вместо пяти блестящих деталей.</div>
+            </div>
+          </div>
+        `;
+      } else if (appState.passportSubTab === 'capsule_12') {
+        const mp = getBestMarketplace(p);
+        sectionHtml = `
+          <div class="card-soft p-4 space-y-3">
+            <h2 class="font-display font-bold text-base text-chocolate">Капсула из 12 вещей (40+ образов)</h2>
+            <p class="text-xs text-chocolateLight">7 базовых нейтралей + 3 тёплых акцента + 2 вещи на выход. Нажмите на ссылку, чтобы найти вещь в размере ${p.clothingSize}.</p>
+            <div class="space-y-2">
+              ${a.capsule12.map(item => `
+                <div class="p-3 rounded-2xl bg-cream border border-sand flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-olive uppercase">${item.cat} • ${item.color}</div>
+                    <div class="text-xs font-semibold text-chocolate">${item.id}. ${item.name}</div>
+                  </div>
+                  <a href="${buildMarketplaceUrl(mp, item.query, p)}" target="_blank" rel="noopener" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-sandDark text-[11px] font-bold text-terracotta">
+                    ${mp} ↗
+                  </a>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (appState.passportSubTab === 'beauty_guide') {
+        sectionHtml = `
+          <div class="card-soft p-4 space-y-3">
+            <h2 class="font-display font-bold text-base text-chocolate">Макияж, причёски и украшения</h2>
+            <div class="bg-sand/60 p-3 rounded-2xl text-xs space-y-1">
+              <div class="font-bold text-terracotta">Экспресс-макияж за 5 минут:</div>
+              <p class="text-chocolate leading-relaxed">${a.beauty.makeup5min}</p>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-chocolate mb-1.5">6 идеальных оттенков помады:</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${a.beauty.lips.map(l => `
+                  <div class="p-2 rounded-xl bg-cream border border-sand flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full shrink-0 border border-black/15" style="background:${l.hex}"></span>
+                    <span class="text-[10px] font-semibold text-chocolate leading-tight">${l.name}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="text-xs space-y-2 pt-1">
+              <div class="p-3 rounded-xl bg-cream border border-sand"><strong>Причёска и цвет волос:</strong> ${a.beauty.hair}</div>
+              <div class="p-3 rounded-xl bg-cream border border-sand"><strong>Украшения и очки:</strong> ${a.beauty.accessories}</div>
+            </div>
+          </div>
+        `;
+      } else if (appState.passportSubTab === 'shopping_rules') {
+        sectionHtml = `
+          <div class="card-soft p-4 space-y-3">
+            <h2 class="font-display font-bold text-base text-chocolate">Шпаргалка по тканям для WB и Ozon</h2>
+            <p class="text-xs text-chocolateLight">В размере ${p.clothingSize} состав ткани решает 80% посадки:</p>
+            <div class="p-3 rounded-2xl bg-olive/10 border border-olive/30 text-xs space-y-1">
+              <div class="font-bold text-olive">✓ Ищем в карточке товара:</div>
+              <p>Вискоза 70–100%, модал, тенсель, шёлк, кашемир, меринос, плотный трикотаж-лапша с эластаном, бархат на вискозной основе.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs space-y-1">
+              <div class="font-bold text-red-900">✕ Закрываем карточку товара (Красные флаги):</div>
+              <p>100% жёсткий полиэстер без эластана, неопрен, стоячий хлопок-поплин без вытачек, жёсткий деним, вещи с надписями и логотипами.</p>
+            </div>
+          </div>
+        `;
+      } else if (appState.passportSubTab === 'theory_color') {
+        sectionHtml = `
+          <div class="card-soft p-4 space-y-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-olive">Теоретический блок • Колористика</span>
+            <h2 class="font-display font-bold text-base text-chocolate">Цветотип: ${a.season}</h2>
+            <p class="text-xs text-chocolateLight">${a.seasonSubtitle}</p>
+
+            ${[
+              { title: 'Нейтрали и база', list: a.palette.neutrals },
+              { title: 'Тёплые акценты', list: a.palette.accents },
+              { title: 'Зелёная группа', list: a.palette.greens },
+              { title: 'Группа глубины (вечер)', list: a.palette.depth }
+            ].map(grp => `
+              <div>
+                <div class="text-xs font-bold text-chocolate mb-1">${grp.title}:</div>
+                <div class="grid grid-cols-5 gap-1.5">
+                  ${grp.list.map(c => `
+                    <div class="flex flex-col items-center p-1 rounded-xl bg-cream border border-sand">
+                      <span class="w-full h-6 rounded-lg mb-1" style="background:${c.hex}"></span>
+                      <span class="text-[9px] text-chocolate text-center leading-tight">${c.name}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+
+            <div class="pt-2">
+              <div class="text-xs font-bold text-terracotta mb-1.5">Анти-палитра и тёплые замены:</div>
+              <div class="space-y-1.5">
+                ${a.antiPalette.map(ap => `
+                  <div class="p-2.5 rounded-xl bg-cream border border-sand text-[11px]">
+                    <div class="font-semibold text-red-900">✕ ${ap.bad} — <span class="font-normal text-chocolateLight">${ap.why}</span></div>
+                    <div class="font-semibold text-olive mt-0.5">✓ Замена: ${ap.good}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (appState.passportSubTab === 'theory_kibbi') {
+        sectionHtml = `
+          <div class="card-soft p-4 space-y-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-olive">Теоретический блок • Геометрия тела</span>
+            <h2 class="font-display font-bold text-base text-chocolate">Тип по Кибби: ${a.kibbi}</h2>
+            <p class="text-xs text-chocolate leading-relaxed">${a.kibbiSubtitle}. При росте ${p.height} см и размере ${p.clothingSize} главная задача кроя — повторять мягкие контуры тела без жёстких углов.</p>
+
+            <div class="space-y-2">
+              <div class="p-3 rounded-2xl bg-olive/10 border border-olive/30 text-xs space-y-1">
+                <div class="font-bold text-olive">✓ ДА (Ваша геометрия):</div>
+                <ul class="list-disc pl-4 space-y-1 text-chocolate">
+                  ${a.silhouetteRules.yes.map(r => `<li>${r}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs space-y-1">
+                <div class="font-bold text-red-900">✕ НЕТ («Ломающие» вещи):</div>
+                <ul class="list-disc pl-4 space-y-1 text-chocolate">
+                  ${a.silhouetteRules.no.map(r => `<li>${r}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (appState.passportSubTab === 'theory_face') {
+        sectionHtml = `
+          <div class="card-soft p-4 space-y-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-olive">Теоретический блок • Природные данные</span>
+            <h2 class="font-display font-bold text-base text-chocolate">Разбор внешности и архетип</h2>
+            <div class="space-y-2 text-xs text-chocolate">
+              <div class="p-3 rounded-xl bg-cream border border-sand"><strong>Кожа:</strong> ${a.appearance.skin}</div>
+              <div class="p-3 rounded-xl bg-cream border border-sand"><strong>Глаза:</strong> ${a.appearance.eyes}</div>
+              <div class="p-3 rounded-xl bg-cream border border-sand"><strong>Волосы:</strong> ${a.appearance.hair}</div>
+              <div class="p-3 rounded-xl bg-cream border border-sand"><strong>Контраст:</strong> ${a.appearance.contrast}</div>
+              <div class="p-3 rounded-xl bg-sand/70"><strong>Архетип:</strong> ${a.archetype}</div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-chocolate mb-1.5">Карта природных пигментов внешности:</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${a.appearance.faceHex.map(f => `
+                  <div class="p-2 rounded-xl bg-cream border border-sand flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full shrink-0 border border-black/15" style="background:${f.hex}"></span>
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-semibold text-chocolate truncate">${f.label}</div>
+                      <div class="text-[9px] text-chocolateLight">${f.hex}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <!-- ГОРИЗОНТАЛЬНАЯ НАВИГАЦИЯ ПО РАЗДЕЛАМ БЕЗ ПРОЛИСТЫВАНИЯ -->
+        <div class="sticky top-[57px] z-20 -mx-4 px-4 py-2 bg-cream/95 backdrop-blur-xs border-b border-sandDark">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${navSections.map(sec => `
+              <button onclick="appState.passportSubTab='${sec.id}'; saveState(); renderMainView();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${appState.passportSubTab === sec.id ? 'bg-chocolate text-cream shadow-xs' : 'bg-sand text-chocolate hover:bg-sandDark'}">
+                ${sec.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${sectionHtml}
+      `;
+    }
+
+    // =========================================================================
+    // 10. МАСТЕР СОЗДАНИЯ НОВОГО ПАСПОРТА (АНКЕТА + 5 ФОТО С КАМЕРЫ)
+    // =========================================================================
+    let wizardStep = 1;
+    let wizardDraft = {
+      name: '',
+      height: '',
+      clothingSize: '',
+      shoeSize: '',
+      bodyNotes: '',
+      hairNatural: '',
+      eyeColor: '',
+      skinUndertone: 'Тёплый персиковый',
+      silhouetteStyle: 'Мягкий женственный (Романтик)',
+      marketplace: 'Wildberries',
+      photos: {}
+    };
+
+    function startNewPassportWizard() {
+      wizardStep = 1;
+      wizardDraft = {
+        name: '',
+        height: '',
+        clothingSize: '',
+        shoeSize: '',
+        bodyNotes: '',
+        hairNatural: '',
+        eyeColor: '',
+        skinUndertone: 'Тёплый персиковый',
+        silhouetteStyle: 'Мягкий женственный (Романтик)',
+        marketplace: 'Wildberries',
+        photos: {}
+      };
+      openModal('wizardModal');
+      renderWizardStep();
+    }
+
+    function renderWizardStep() {
+      document.getElementById('wizStepNum').textContent = wizardStep;
+      const body = document.getElementById('wizardBody');
+      const prevBtn = document.getElementById('wizPrevBtn');
+      const nextBtn = document.getElementById('wizNextBtn');
+      const closeBtn = document.getElementById('wizCloseBtn');
+
+      // Если ещё ни одного профиля не создано, закрыть анкету можно, но на главном экране останется приглашение
+      closeBtn.classList.remove('hidden');
+      prevBtn.classList.toggle('hidden', wizardStep === 1);
+      nextBtn.textContent = wizardStep === 3 ? 'Сформировать мой Паспорт стиля ✨' : 'Далее к фото →';
+
+      if (wizardStep === 1) {
+        document.getElementById('wizStepTitle').textContent = 'Анкета: ваши параметры и внешность';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-chocolate mb-1">Ваше имя *</label>
+              <input id="w_name" type="text" value="${wizardDraft.name}" placeholder="Введите ваше имя" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sandDark text-sm" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-chocolate mb-1">Рост (см) *</label>
+                <input id="w_height" type="number" value="${wizardDraft.height}" placeholder="165" class="w-full px-3 py-2.5 rounded-xl bg-white border border-sandDark text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-chocolate mb-1">Р-р одежды *</label>
+                <input id="w_size" type="text" value="${wizardDraft.clothingSize}" placeholder="46-48" class="w-full px-3 py-2.5 rounded-xl bg-white border border-sandDark text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-chocolate mb-1">Р-р обуви *</label>
+                <input id="w_shoe" type="text" value="${wizardDraft.shoeSize}" placeholder="38" class="w-full px-3 py-2.5 rounded-xl bg-white border border-sandDark text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-chocolate mb-1">Подтон кожи (при дневном свете у окна)</label>
+              <select id="w_skin" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sandDark text-xs">
+                <option value="Тёплый персиковый" ${wizardDraft.skinUndertone === 'Тёплый персиковый' ? 'selected' : ''}>Тёплый персиково-бежевый / золотистый загар</option>
+                <option value="Холодный фарфоровый" ${wizardDraft.skinUndertone === 'Холодный фарфоровый' ? 'selected' : ''}>Холодный розовато-фарфоровый / пепельный</option>
+                <option value="Нейтральный светлый" ${wizardDraft.skinUndertone === 'Нейтральный светлый' ? 'selected' : ''}>Нейтральный светло-бежевый баланс</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-chocolate mb-1">Оттенок глаз</label>
+                <input id="w_eyes" type="text" value="${wizardDraft.eyeColor}" placeholder="Напр. серо-зелёные" class="w-full px-3 py-2.5 rounded-xl bg-white border border-sandDark text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-chocolate mb-1">Волосы у корней</label>
+                <input id="w_hair" type="text" value="${wizardDraft.hairNatural}" placeholder="Напр. русый, шатен" class="w-full px-3 py-2.5 rounded-xl bg-white border border-sandDark text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-chocolate mb-1">Характер линий фигуры (по Кибби)</label>
+              <select id="w_silhouette" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sandDark text-xs">
+                <option value="Мягкий женственный (Романтик)">Мягкие округлые линии, плавная талия (Романтик)</option>
+                <option value="Сбалансированный классический (Классик)">Симметричные, умеренные пропорции (Классик)</option>
+                <option value="Свободный природный (Натурал)">Прямые открытые плечи, свободная пластика (Натурал)</option>
+                <option value="Компактный графичный (Гамин)">Компактные, чёткие и динамичные линии (Гамин)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-chocolate mb-1">Особенности фигуры и пожелания</label>
+              <textarea id="w_notes" rows="2" placeholder="Например: подчеркнуть талию, комфортный каблук, одежда для офиса и прогулок..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-sandDark text-xs">${wizardDraft.bodyNotes}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-chocolate mb-1">Любимый маркетплейс</label>
+              <select id="w_mp" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sandDark text-xs">
+                <option value="Wildberries">Wildberries</option>
+                <option value="Ozon">Ozon</option>
+                <option value="Яндекс Маркет">Яндекс Маркет</option>
+                <option value="Lamoda">Lamoda</option>
+              </select>
+            </div>
+          </div>
+        `;
+      } else if (wizardStep === 2) {
+        document.getElementById('wizStepTitle').textContent = 'Фото для точного разбора';
+        const photoSlots = [
+          { key: 'portrait', title: '1. Портрет крупно у окна', hint: 'Дневной свет, без макияжа и фильтров, волосы убраны от лица', cam: 'user' },
+          { key: 'front', title: '2. Фигура в полный рост спереди', hint: 'В облегающей одежде или купальнике, камера на уровне талии', cam: 'environment' },
+          { key: 'side', title: '3. Фигура в профиль (сбоку)', hint: 'Чтобы оценить осанку, линию груди и плавность силуэта', cam: 'environment' },
+          { key: 'back', title: '4. Фигура со спины', hint: 'Видна линия плеча (покатая или прямая) и пропорции', cam: 'environment' },
+          { key: 'casual', title: '5. Фото в привычной одежде', hint: 'В любимом или сомнительном комплекте для проверки цвета', cam: 'environment' }
+        ];
+
+        body.innerHTML = `
+          <p class="text-xs text-chocolateLight">Вы можете сфотографироваться прямо сейчас камерой телефона или загрузить готовые снимки из галереи (фото хранятся локально только на вашем устройстве):</p>
+          <div class="space-y-2.5">
+            ${photoSlots.map(slot => {
+              const hasImg = !!wizardDraft.photos[slot.key];
+              return `
+                <div class="card-soft p-3 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="font-bold text-xs text-chocolate">${slot.title} ${hasImg ? '✅' : ''}</div>
+                    <p class="text-[11px] text-chocolateLight leading-tight mt-0.5">${slot.hint}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${hasImg ? `<img src="${wizardDraft.photos[slot.key]}" class="w-10 h-10 rounded-lg object-cover border border-sandDark" />` : ''}
+                    <label class="px-2.5 py-2 rounded-xl bg-terracotta text-cream text-[11px] font-bold cursor-pointer">
+                      📷 Камера
+                      <input type="file" accept="image/*" capture="${slot.cam}" onchange="handleWizardPhoto('${slot.key}', event)" class="hidden" />
+                    </label>
+                    <label class="px-2.5 py-2 rounded-xl bg-sand text-chocolate text-[11px] font-bold cursor-pointer">
+                      Файл
+                      <input type="file" accept="image/*" onchange="handleWizardPhoto('${slot.key}', event)" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (wizardStep === 3) {
+        document.getElementById('wizStepTitle').textContent = 'Проверка и запуск анализа';
+        const uploadedCount = Object.values(wizardDraft.photos).filter(Boolean).length;
+        body.innerHTML = `
+          <div class="card-soft p-4 space-y-3">
+            <h3 class="font-display font-bold text-base text-chocolate">Всё готово к созданию вашего паспорта!</h3>
+            <div class="text-xs space-y-1.5 text-chocolate">
+              <div><strong>Имя:</strong> ${wizardDraft.name}</div>
+              <div><strong>Параметры:</strong> рост ${wizardDraft.height} см, одежда ${wizardDraft.clothingSize}, обувь ${wizardDraft.shoeSize}</div>
+              <div><strong>Внешность:</strong> ${wizardDraft.skinUndertone}${wizardDraft.eyeColor ? `, глаза — ${wizardDraft.eyeColor}` : ''}${wizardDraft.hairNatural ? `, волосы — ${wizardDraft.hairNatural}` : ''}</div>
+              <div><strong>Силуэт:</strong> ${wizardDraft.silhouetteStyle}</div>
+              <div><strong>Загружено фото:</strong> ${uploadedCount} из 5</div>
+              <div><strong>Маркетплейс:</strong> ${wizardDraft.marketplace}</div>
+            </div>
+            <div class="bg-sand/70 p-3 rounded-xl text-[11px] text-chocolateLight">
+              После нажатия кнопки система сформирует ваш персональный Паспорт стиля (цветотип, палитру с HEX-кодами, правила кроя, капсулу из 12 вещей и 6 формул образов) и откроет конструктор луков.
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function handleWizardPhoto(key, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const b64 = await compressImageFile(file, 500);
+      wizardDraft.photos[key] = b64;
+      renderWizardStep();
+    }
+
+    function prevWizardStep() {
+      if (wizardStep > 1) {
+        wizardStep--;
+        renderWizardStep();
+      }
+    }
+
+    function buildPersonalizedAnalysis(draft) {
+      const isCool = /холодн|фарфор/i.test(draft.skinUndertone);
+      const isNeutral = /нейтральн/i.test(draft.skinUndertone);
+      const presetKey = isCool ? 'soft_summer' : isNeutral ? 'neutral_harmony' : 'soft_autumn';
+      const base = JSON.parse(JSON.stringify(SEASON_PRESETS[presetKey]));
+
+      if (draft.eyeColor) base.appearance.eyes = `Оттенок по анкете: ${draft.eyeColor}. ${base.appearance.eyes}`;
+      if (draft.hairNatural) base.appearance.hair = `Натуральный тон: ${draft.hairNatural}. ${base.appearance.hair}`;
+
+      const kibbiMatch = draft.silhouetteStyle.match(/\((.*?)\)/);
+      const kibbiName = kibbiMatch ? kibbiMatch[1] : 'Романтик';
+
+      const n1 = base.palette.neutrals[0].name;
+      const n2 = base.palette.neutrals[2].name;
+      const n3 = base.palette.neutrals[3].name;
+      const n4 = base.palette.neutrals[4].name;
+      const a1 = base.palette.accents[0].name;
+      const a2 = base.palette.accents[4].name;
+      const g1 = base.palette.greens[0].name;
+      const d1 = base.palette.depth[0].name;
+
+      return {
+        ...base,
+        kibbi: `${kibbiName} (${draft.silhouetteStyle.split(' (')[0]})`,
+        kibbiSubtitle: 'Плавная пластика тканей • Гармоничные пропорции • Акцент на достоинствах фигуры',
+        archetype: 'Персональная элегантность и естественная гармония',
+        silhouetteRules: {
+          yes: [
+            'Мягкие округлые и V-образные вырезы, открывающие линию шеи',
+            'Обозначенная талия: запах, драпировка, мягкий пояс или кулиска',
+            'Пластичные, текучие ткани: вискоза, шёлк, кашемир, тенсель, бархат',
+            `Длина миди (ниже колена до середины икры), гармоничная для роста ${draft.height} см`,
+            'Округлый или миндалевидный мыс обуви, устойчивый каблук 3–5 см'
+          ],
+          no: [
+            'Прямой крой «труба» и жёсткие квадратные подплечники',
+            'Глухой воротник-стойка и стоячий деним без эластана',
+            'Длина ровно по середине колена или короткая мини-трапеция',
+            'Узкий длинный нос обуви и неустойчивая шпилька',
+            'Контрастная геометрия, крупные надписи и логотипы'
+          ]
+        },
+        capsule12: [
+          { id: 1, name: `Платье-миди с запахом (вискоза)`, color: a1, cat: 'Платья', query: `платье миди на запах вискоза ${a1.toLowerCase()}` },
+          { id: 2, name: `Платье-комбинация по косой`, color: n4, cat: 'Платья', query: `платье комбинация миди ${n4.toLowerCase()}` },
+          { id: 3, name: `Блуза с мягкой драпировкой`, color: n1, cat: 'Верх', query: `блуза с драпировкой ${n1.toLowerCase()}` },
+          { id: 4, name: `Топ с округлым / V-вырезом`, color: d1, cat: 'Верх', query: `топ блуза вискоза ${d1.toLowerCase()}` },
+          { id: 5, name: `Джемпер с мягкой горловиной`, color: n2, cat: 'Верх', query: `джемпер кашемир шерсть ${n2.toLowerCase()}` },
+          { id: 6, name: `Юбка-миди по косой`, color: d1, cat: 'Низ', query: `юбка миди по косой ${d1.toLowerCase()}` },
+          { id: 7, name: `Брюки мягкие струящиеся`, color: n3, cat: 'Низ', query: `брюки палаццо струящиеся ${n3.toLowerCase()}` },
+          { id: 8, name: `Жакет без подплечников`, color: g1, cat: 'Верхний слой', query: `жакет мягкий без подплечников ${g1.toLowerCase()}` },
+          { id: 9, name: `Тренч или мягкий плащ с поясом`, color: base.palette.neutrals[1].name, cat: 'Верхний слой', query: `тренч женский мягкий с поясом ${base.palette.neutrals[1].name.toLowerCase()}` },
+          { id: 10, name: `Шёлковый палантин у лица`, color: a2, cat: 'Аксессуары', query: `шелковый палантин ${a2.toLowerCase()}` },
+          { id: 11, name: `Туфли с округлым носом (4 см)`, color: n3, cat: 'Обувь', query: `туфли с круглым носом каблук 4 см ${n3.toLowerCase()}` },
+          { id: 12, name: `Мягкая кожаная сумка-хобо`, color: n2, cat: 'Аксессуары', query: `сумка мягкая кожаная хобо ${n2.toLowerCase()}` }
+        ],
+        signatureLooks: [
+          {
+            title: 'Город • Прогулка и кафе',
+            items: `Джемпер (${n2}) + брюки (${n3}) + лодочки + шёлковый палантин (${a2})`,
+            why: 'Два спокойных нейтраля из вашей базы и освежающий акцент прямо у лица.',
+            buyItem: `шелковый палантин ${a2.toLowerCase()}`
+          },
+          {
+            title: 'Офис • Встречи и работа',
+            items: `Мягкий жакет (${g1}) + блуза с драпировкой (${n1}) + брюки (${n3}) + туфли 4 см`,
+            why: 'Собранный деловой силуэт без жёстких плеч, который подчёркивает оттенок глаз.',
+            buyItem: `жакет мягкий женский ${g1.toLowerCase()}`
+          },
+          {
+            title: 'Вечер • Театр и ужин',
+            items: `Платье-комбинация (${n4}) + мягкий клатч + акцентные серьги`,
+            why: 'Благородная вечерняя глубина цвета без резкого контраста у лица.',
+            buyItem: `платье комбинация миди ${n4.toLowerCase()}`
+          },
+          {
+            title: 'Путешествие • Город и экскурсии',
+            items: `Платье-миди с запахом из вискозы (${a1}) + удобные сандалии + сумка кросс-боди`,
+            why: 'Один предмет формирует правильную вертикаль при росте ' + draft.height + ' см.',
+            buyItem: `платье миди на запах вискоза ${a1.toLowerCase()}`
+          },
+          {
+            title: 'Природа • За город и парк',
+            items: `Джемпер (${g1}) + мягкие брюки (${n3}) + шарф + замшевые ботильоны`,
+            why: 'Природная гамма гармонично поддерживает естественный колорит внешности.',
+            buyItem: `ботильоны замшевые круглый нос`
+          },
+          {
+            title: 'Праздник • Особый случай',
+            items: `Платье-миди (${d1}) + деликатные украшения + туфли с округлым мысом`,
+            why: 'Глубокий сложный оттенок и пластичная ткань работают лучше любого декора.',
+            buyItem: `платье миди ${d1.toLowerCase()} вискоза`
+          }
+        ]
+      };
+    }
+
+    async function nextWizardStep() {
+      if (wizardStep === 1) {
+        const nameVal = document.getElementById('w_name').value.trim();
+        if (!nameVal) {
+          showToast('Пожалуйста, укажите ваше имя');
+          return;
+        }
+        wizardDraft.name = nameVal;
+        wizardDraft.height = document.getElementById('w_height').value.trim() || '165';
+        wizardDraft.clothingSize = document.getElementById('w_size').value.trim() || '46-48';
+        wizardDraft.shoeSize = document.getElementById('w_shoe').value.trim() || '38';
+        wizardDraft.skinUndertone = document.getElementById('w_skin').value;
+        wizardDraft.eyeColor = document.getElementById('w_eyes').value.trim();
+        wizardDraft.hairNatural = document.getElementById('w_hair').value.trim();
+        wizardDraft.silhouetteStyle = document.getElementById('w_silhouette').value;
+        wizardDraft.bodyNotes = document.getElementById('w_notes').value.trim();
+        wizardDraft.marketplace = document.getElementById('w_mp').value;
+        wizardStep = 2;
+        renderWizardStep();
+        return;
+      }
+      if (wizardStep === 2) {
+        wizardStep = 3;
+        renderWizardStep();
+        return;
+      }
+
+      const btn = document.getElementById('wizNextBtn');
+      btn.disabled = true;
+      btn.textContent = 'Формирую ваш Паспорт стиля...';
+
+      const newId = 'user_' + Date.now();
+      const personalizedAnalysis = buildPersonalizedAnalysis(wizardDraft);
+
+      const newProfile = {
+        id: newId,
+        name: wizardDraft.name,
+        height: wizardDraft.height,
+        clothingSize: wizardDraft.clothingSize,
+        shoeSize: wizardDraft.shoeSize,
+        bodyNotes: wizardDraft.bodyNotes || 'Индивидуальные пропорции по анкете',
+        lifestyle: ['Город', 'Работа', 'Отдых'],
+        marketplaces: [wizardDraft.marketplace, 'Wildberries', 'Ozon', 'Яндекс Маркет', 'Lamoda'].filter((v, i, a) => a.indexOf(v) === i),
+        budget: 'Комфортный',
+        photos: wizardDraft.photos,
+        analysis: personalizedAnalysis,
+        wardrobe: [],
+        inspirationPins: [],
+        history: [
+          {
+            id: 'h_init_' + Date.now(),
+            date: 'Только что',
+            type: 'passport',
+            title: `Создан персональный Паспорт стиля (${personalizedAnalysis.season})`,
+            summary: `Рост ${wizardDraft.height} см, одежда ${wizardDraft.clothingSize}, обувь ${wizardDraft.shoeSize}. Загружено фото: ${Object.values(wizardDraft.photos).filter(Boolean).length}.`,
+            liked: true
+          }
+        ],
+        learnedPreferences: [
+          `Размер одежды ${wizardDraft.clothingSize}, размер обуви ${wizardDraft.shoeSize}`,
+          `Основной маркетплейс для покупок: ${wizardDraft.marketplace}`
+        ]
+      };
+
+      appState.profiles[newId] = newProfile;
+      appState.currentProfileId = newId;
+      appState.lastGeneratedLooks = [];
+      appState.lastFittingResult = null;
+      saveState();
+
+      btn.disabled = false;
+      closeModal('wizardModal');
+      switchTab('looks');
+      showToast(`Паспорт для «${newProfile.name}» готов!`);
+    }
+
+    // =========================================================================
+    // 11. МОДАЛЬНЫЕ ОКНА: ПРОФИЛИ, ШЕРИНГ, НАСТРОЙКИ ИИ, ПРОМПТ-МОСТ
+    // =========================================================================
+    function openModal(id) {
+      if (id === 'profilesModal') renderProfilesModal();
+      if (id === 'shareModal') {
+        const baseUrl = window.location.href.split('?')[0];
+        document.getElementById('shareInviteUrl').textContent = `${baseUrl}?invite=friend`;
+      }
+      if (id === 'aiSettingsModal') {
+        document.querySelectorAll('input[name="aiMode"]').forEach(r => {
+          r.checked = r.value === appState.aiConfig.mode;
+        });
+        document.getElementById('customApiFields').classList.toggle('hidden', appState.aiConfig.mode !== 'custom_api');
+        document.getElementById('apiEndpointInput').value = appState.aiConfig.endpoint || '';
+        document.getElementById('apiModelInput').value = appState.aiConfig.model || '';
+        document.getElementById('apiKeyInput').value = appState.aiConfig.apiKey || '';
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function renderProfilesModal() {
+      const list = document.getElementById('profilesList');
+      const allProfiles = Object.values(appState.profiles);
+
+      if (!allProfiles.length) {
+        list.innerHTML = `<div class="p-4 rounded-2xl bg-sand/60 text-xs text-chocolateLight text-center">Пока нет ни одного созданного профиля. Заполните анкету ниже, чтобы начать.</div>`;
+        return;
+      }
+
+      list.innerHTML = allProfiles.map(p => {
+        const active = p.id === appState.currentProfileId;
+        return `
+          <div onclick="switchProfile('${p.id}')" class="p-3.5 rounded-2xl border cursor-pointer flex items-center justify-between ${active ? 'bg-sand border-terracotta' : 'bg-white border-sandDark'}">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-terracotta text-cream font-display font-bold flex items-center justify-center">${p.name[0].toUpperCase()}</div>
+              <div>
+                <div class="font-display font-bold text-sm text-chocolate">${p.name} ${active ? '✓' : ''}</div>
+                <div class="text-[11px] text-chocolateLight">${p.analysis.season} • Р-р ${p.clothingSize} • Историй: ${p.history.length}</div>
+              </div>
+            </div>
+            <button onclick="event.stopPropagation(); deleteProfile('${p.id}')" class="text-xs text-red-700 px-2 py-1">Удалить</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchProfile(id) {
+      appState.currentProfileId = id;
+      appState.lastGeneratedLooks = [];
+      appState.lastFittingResult = null;
+      saveState();
+      closeModal('profilesModal');
+      renderMainView();
+      showToast(`Активный профиль: ${getCurrentProfile().name}`);
+    }
+
+    function deleteProfile(id) {
+      delete appState.profiles[id];
+      const remaining = Object.keys(appState.profiles);
+      appState.currentProfileId = remaining.length ? remaining[0] : null;
+      saveState();
+      renderProfilesModal();
+      renderMainView();
+    }
+
+    function copyInviteLink() {
+      const url = document.getElementById('shareInviteUrl').textContent;
+      navigator.clipboard?.writeText(url);
+      showToast('Ссылка-приглашение скопирована! Друг откроет чистый профиль');
+    }
+
+    function exportCurrentProfile() {
+      const p = getCurrentProfile();
+      const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `style_passport_${p.name}.json`;
+      a.click();
+    }
+
+    function importProfileJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.name && imported.analysis) {
+            const newId = 'imp_' + Date.now();
+            imported.id = newId;
+            appState.profiles[newId] = imported;
+            appState.currentProfileId = newId;
+            saveState();
+            closeModal('shareModal');
+            renderMainView();
+            showToast(`Паспорт «${imported.name}» успешно загружен!`);
+          }
+        } catch (err) {
+          showToast('Неверный формат файла JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function updateAiMode(mode) {
+      appState.aiConfig.mode = mode;
+      document.getElementById('customApiFields').classList.toggle('hidden', mode !== 'custom_api');
+      saveState();
+      updateHeader();
+    }
+
+    function saveCustomApi() {
+      appState.aiConfig.endpoint = document.getElementById('apiEndpointInput').value.trim();
+      appState.aiConfig.model = document.getElementById('apiModelInput').value.trim();
+      appState.aiConfig.apiKey = document.getElementById('apiKeyInput').value.trim();
+      saveState();
+      updateHeader();
+      closeModal('aiSettingsModal');
+      showToast('Настройки внешнего API сохранены!');
+    }
+
+    function copyBridgePrompt() {
+      const txt = document.getElementById('bridgePromptOut').value;
+      navigator.clipboard?.writeText(txt);
+      showToast('Промпт скопирован! Вставьте его в ChatGPT / Claude / DeepSeek');
+    }
+
+    function applyBridgeResponse() {
+      const resp = document.getElementById('bridgeResponseIn').value.trim();
+      if (!resp) {
+        showToast('Вставьте ответ нейросети в поле выше');
+        return;
+      }
+      const p = getCurrentProfile();
+      p.history.unshift({
+        id: 'h_bridge_' + Date.now(),
+        date: 'Только что',
+        type: 'ai_bridge',
+        title: `Ответ внешнего ИИ (${window._pendingBridgeTask || 'Стилист'})`,
+        summary: resp,
+        liked: true
+      });
+      saveState();
+      closeModal('promptBridgeModal');
+      switchTab('history');
+      showToast('Ответ ИИ сохранён в вашу историю!');
+    }
+
+    // Инициализация приложения
+    loadState();
+    switchTab(appState.activeTab || 'looks');
+  </script>
+</body>
+</html>
