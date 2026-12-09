@@ -208,6 +208,39 @@
     margin-top: 4px;
     display: block;
   }
+  .multi-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .multi-preview-item {
+    position: relative;
+    z-index: 3;
+  }
+  .multi-preview-item img {
+    width: 100%;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+  }
+  .multi-remove-btn {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: rgba(44, 37, 32, 0.78);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
 
   /* Bottom Nav */
   nav.bottom-nav {
@@ -447,9 +480,9 @@
           <input type="file" id="file-pBack" accept="image/*" onchange="handlePhoto(this,'pBack')">
           <div id="prev-pBack">🔄<span>Фигура со спины</span></div>
         </label>
-        <label class="photo-slot" style="grid-column:1/-1; min-height:90px;">
-          <input type="file" id="file-pLook" accept="image/*" onchange="handlePhoto(this,'pLook')">
-          <div id="prev-pLook">👗<span>Пример в повседневной одежде (чтобы оценить влияние цвета у лица)</span></div>
+        <label class="photo-slot" style="grid-column:1/-1; min-height:110px;">
+          <input type="file" id="file-pLook" accept="image/*" multiple onchange="handleMultiPhoto(this,'pLook', 4)">
+          <div id="prev-pLook" style="width:100%;">👗<span>Примеры в повседневной одежде (можно выбрать или добавить до 4 фото разных цветов у лица)</span></div>
         </label>
       </div>
 
@@ -831,7 +864,7 @@ let state = {
   profiles: [],
   activeId: null,
   ai: { provider: "builtin", endpoint: "", model: "", key: "" },
-  tempPhotos: {}
+  tempPhotos: { pLook: [] }
 };
 
 function loadState() {
@@ -909,32 +942,82 @@ function switchTab(tabName) {
   });
 }
 
-function handlePhoto(input, slot) {
+function compressImageFile(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxW = 480;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handlePhoto(input, slot) {
   const file = input.files && input.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement("canvas");
-      const maxW = 480;
-      const scale = Math.min(1, maxW / img.width);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-      state.tempPhotos[slot] = dataUrl;
-      document.getElementById("prev-" + slot).innerHTML = `<img src="${dataUrl}" alt="Фото"><span>Готово ✓ (нажмите, чтобы заменить)</span>`;
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
+  const dataUrl = await compressImageFile(file);
+  state.tempPhotos[slot] = dataUrl;
+  document.getElementById("prev-" + slot).innerHTML = `<img src="${dataUrl}" alt="Фото"><span>Готово ✓ (нажмите, чтобы заменить)</span>`;
+}
+
+async function handleMultiPhoto(input, slot, maxCount) {
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  if (!Array.isArray(state.tempPhotos[slot])) {
+    state.tempPhotos[slot] = [];
+  }
+  for (const file of files) {
+    if (state.tempPhotos[slot].length >= maxCount) break;
+    const dataUrl = await compressImageFile(file);
+    state.tempPhotos[slot].push(dataUrl);
+  }
+  input.value = "";
+  renderMultiPhotoPreview(slot, maxCount);
+}
+
+function removeMultiPhoto(e, slot, idx, maxCount) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (Array.isArray(state.tempPhotos[slot])) {
+    state.tempPhotos[slot].splice(idx, 1);
+  }
+  renderMultiPhotoPreview(slot, maxCount);
+}
+
+function renderMultiPhotoPreview(slot, maxCount) {
+  const arr = state.tempPhotos[slot] || [];
+  const box = document.getElementById("prev-" + slot);
+  if (!arr.length) {
+    box.innerHTML = `👗<span>Примеры в повседневной одежде (можно выбрать или добавить до ${maxCount} фото разных цветов у лица)</span>`;
+    return;
+  }
+  const thumbs = arr.map((url, idx) => `
+    <div class="multi-preview-item">
+      <img src="${url}" alt="Образ ${idx+1}">
+      <button type="button" class="multi-remove-btn" onclick="removeMultiPhoto(event,'${slot}',${idx},${maxCount})">×</button>
+    </div>
+  `).join("");
+  const hint = arr.length < maxCount
+    ? `Загружено ${arr.length} из ${maxCount} фото (нажмите, чтобы добавить ещё)`
+    : `Загружено максимум (${maxCount} из ${maxCount} фото) ✓`;
+  box.innerHTML = `<div class="multi-preview-grid">${thumbs}</div><span>${hint}</span>`;
 }
 
 function analyzePhotosHeuristic(photos, heightNum, clothSizeStr) {
   return new Promise((resolve) => {
-    const faceUrl = photos.pFace || photos.pLook;
+    const lookList = Array.isArray(photos.pLook) ? photos.pLook : (photos.pLook ? [photos.pLook] : []);
+    const faceUrl = photos.pFace || lookList[0];
     const sizeNum = parseInt(String(clothSizeStr).replace(/\D/g, "").slice(0, 2), 10) || 46;
 
     let detectedBody = "classic";
@@ -990,7 +1073,7 @@ function analyzePhotosHeuristic(photos, heightNum, clothSizeStr) {
       resolve({
         colorType: detectedColor,
         bodyType: detectedBody,
-        note: `Определено автоматически по фото (подтон RGB: ${Math.round(r)}/${Math.round(g)}/${Math.round(b)}, рост ${heightNum} см).`
+        note: `Определено автоматически по фото (подтон RGB: ${Math.round(r)}/${Math.round(g)}/${Math.round(b)}, фото образов: ${lookList.length} шт., рост ${heightNum} см).`
       });
     };
     img.onerror = () => resolve({ colorType: "soft_autumn", bodyType: detectedBody, note: "Автоопределение выполнено." });
@@ -1016,10 +1099,11 @@ async function createProfile() {
   btn.disabled = true;
 
   let analysis = await analyzePhotosHeuristic(state.tempPhotos, parseInt(height, 10) || 165, clothSize);
+  const lookList = Array.isArray(state.tempPhotos.pLook) ? state.tempPhotos.pLook : [];
 
-  if (state.ai.provider !== "builtin" && state.ai.key && (state.tempPhotos.pFace || state.tempPhotos.pFront)) {
-    const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}). Определи наиболее подходящий ключ цветотипа строго из списка: [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter] и ключ типажа Кибби строго из списка: [romantic, classic, natural, gamine, dramatic]. Ответь строго в формате JSON: {"colorType":"...","bodyType":"...","note":"краткий вывод по чертам лица и фигуре"}`;
-    const aiResp = await callExternalAi(diagPrompt, state.tempPhotos.pFace || state.tempPhotos.pFront);
+  if (state.ai.provider !== "builtin" && state.ai.key && (state.tempPhotos.pFace || state.tempPhotos.pFront || lookList.length)) {
+    const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}, загружено ${lookList.length} примеров повседневных образов). Определи наиболее подходящий ключ цветотипа строго из списка: [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter] и ключ типажа Кибби строго из списка: [romantic, classic, natural, gamine, dramatic]. Ответь строго в формате JSON: {"colorType":"...","bodyType":"...","note":"краткий вывод по чертам лица и фигуре"}`;
+    const aiResp = await callExternalAi(diagPrompt, state.tempPhotos.pFace || state.tempPhotos.pFront || lookList[0]);
     if (aiResp) {
       try {
         const jsonMatch = aiResp.match(/\{[\s\S]*\}/);
@@ -1044,7 +1128,7 @@ async function createProfile() {
     analysisNote: analysis.note,
     market,
     prefs,
-    photos: { ...state.tempPhotos },
+    photos: { ...state.tempPhotos, pLook: [...lookList] },
     wardrobe: [],
     pins: [],
     history: [{
@@ -1056,7 +1140,7 @@ async function createProfile() {
 
   state.profiles.push(profile);
   state.activeId = profile.id;
-  state.tempPhotos = {};
+  state.tempPhotos = { pLook: [] };
   btn.textContent = "Проанализировать фото и создать Паспорт";
   btn.disabled = false;
 
@@ -1541,7 +1625,7 @@ function selectProfile(id) {
 
 function startNewProfile() {
   state.activeId = null;
-  state.tempPhotos = {};
+  state.tempPhotos = { pLook: [] };
   closeModals();
   renderApp();
 }
