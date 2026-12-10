@@ -114,7 +114,7 @@
     color: var(--ink-muted);
     margin: 10px 0 4px;
   }
-  input[type="text"], input[type="number"], input[type="password"], select, textarea {
+  input[type="text"], input[type="url"], input[type="number"], input[type="password"], select, textarea {
     width: 100%;
     padding: 11px 12px;
     border: 1px solid var(--border);
@@ -282,6 +282,7 @@
   .badge.ok { background: #E3F1E6; color: #246334; }
   .badge.warn { background: #FDF0D5; color: #8A5A00; }
   .badge.bad { background: #FCE3E1; color: #9E2A22; }
+  .badge.mp { background: var(--accent-soft); color: var(--accent); }
 
   /* Palette swatches */
   .swatch-grid {
@@ -324,7 +325,7 @@
     border-color: var(--olive);
   }
 
-  /* Pinterest masonry */
+  /* Favorites masonry */
   .pin-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -336,6 +337,8 @@
     border-radius: 14px;
     overflow: hidden;
     cursor: pointer;
+    display: flex;
+    flex-direction: column;
   }
   .pin-card img {
     width: 100%;
@@ -343,7 +346,17 @@
     object-fit: cover;
     display: block;
   }
-  .pin-body { padding: 10px; }
+  .pin-illus {
+    height: 115px;
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    text-align: center;
+  }
+  .pin-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
   .pin-title { font-size: 12px; font-weight: 700; margin: 4px 0; }
 
   /* Marketplace links */
@@ -362,6 +375,12 @@
     background: var(--surface-soft);
     color: var(--ink);
     border: 1px solid var(--border);
+    display: inline-block;
+  }
+  .mp-link.accent {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(168, 91, 60, 0.25);
   }
 
   /* Modal */
@@ -406,6 +425,30 @@
     color: var(--ink);
     margin-top: 10px;
   }
+  .fav-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--surface-soft);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .fav-tab-btn {
+    border: none;
+    background: transparent;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .fav-tab-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
 </style>
 </head>
 <body>
@@ -423,11 +466,11 @@
 </header>
 
 <main>
-  <!-- 0. АНКЕТА СОЗДАНИЯ ПРОФИЛЯ -->
+  <!-- 0. АНКЕТА СОЗДАНИЯ И РЕДАКТИРОВАНИЯ ПРОФИЛЯ -->
   <section id="view-onboarding" class="view active">
     <div class="card">
-      <h2>Ваш персональный Стиль-Паспорт</h2>
-      <p class="muted">Укажите базовые параметры и загрузите фотографии при дневном свете — система сама проанализирует внешность, определит цветотип и типаж силуэта.</p>
+      <h2 id="formTitle">Ваш персональный Стиль-Паспорт</h2>
+      <p class="muted" id="formSubtitle">Укажите базовые параметры и загрузите фотографии при дневном свете — система сама проанализирует внешность, определит цветотип и типаж силуэта.</p>
 
       <div class="row-2">
         <div>
@@ -490,7 +533,8 @@
         💡 Система автоматически определит ваш цветотип и типаж по фото и росту. Если у вас подключён ключ нейросети (кнопка «ИИ» вверху), фото будут проанализированы глубоким ИИ-стилистом.
       </div>
 
-      <button class="btn" id="createProfileBtn" onclick="createProfile()">Проанализировать фото и создать Паспорт</button>
+      <button class="btn" id="createProfileBtn" onclick="saveProfileForm()">Проанализировать фото и создать Паспорт</button>
+      <button class="btn secondary" id="cancelEditBtn" style="display:none;" onclick="cancelProfileEdit()">Отмена</button>
     </div>
   </section>
 
@@ -512,7 +556,7 @@
 
       <label class="checkbox-row">
         <input type="checkbox" id="usePinsCheck" checked>
-        Учитывать мою доску вдохновения (пины)
+        Учитывать моё избранное (образы и сохранённые товары)
       </label>
 
       <button class="btn" onclick="generateEventOutfit()">Подобрать образ</button>
@@ -589,21 +633,65 @@
     </div>
   </section>
 
-  <!-- 4. ДОСКА ВДОХНОВЕНИЯ (ПИНЫ) -->
+  <!-- 4. ИЗБРАННОЕ (ПИНЫ + ССЫЛКИ С МАРКЕТПЛЕЙСОВ) -->
   <section id="view-pins" class="view">
     <div class="card">
-      <h2>Доска вдохновения (Пины)</h2>
-      <p class="muted">Сохраняйте понравившиеся образы. Система разберёт, почему стиль вам идёт или как адаптировать его под вашу внешность.</p>
+      <h2>Избранное</h2>
+      <p class="muted">Сохраняйте понравившиеся образы-вдохновения и ссылки на вещи с разных маркетплейсов с мини-иллюстрациями и разбором стилиста.</p>
 
-      <label class="photo-slot" style="min-height:110px;">
-        <input type="file" id="file-pPin" accept="image/*" onchange="handlePhoto(this,'pPin')">
-        <div id="prev-pPin">📌<span>Загрузить фото/скриншот понравившегося образа</span></div>
-      </label>
+      <div class="fav-tabs">
+        <button type="button" class="fav-tab-btn active" id="favTabLinkBtn" onclick="switchFavForm('link')">🔗 Ссылка с маркетплейса</button>
+        <button type="button" class="fav-tab-btn" id="favTabLookBtn" onclick="switchFavForm('look')">📌 Образ / идея (пин)</button>
+      </div>
 
-      <label class="field-label">Опишите стиль или что именно понравилось в образе</label>
-      <textarea id="pinDesc" placeholder="Например: монохромный бежевый образ с объёмным свитером и шёлковой юбкой миди"></textarea>
+      <!-- Форма добавления ссылки на товар -->
+      <div id="favFormLink">
+        <label class="field-label">Ссылка на товар (WB, Ozon, Яндекс Маркет, Lamoda и др.) *</label>
+        <input type="url" id="favUrl" placeholder="Вставьте ссылку, например: https://www.wildberries.ru/catalog/...">
 
-      <button class="btn" onclick="addPinItem()">Сохранить на доску и разобрать</button>
+        <div class="row-2">
+          <div>
+            <label class="field-label">Категория для мини-иллюстрации</label>
+            <select id="favItemType">
+              <option value="dress">👗 Платье / сарафан</option>
+              <option value="blouse">👚 Блуза / рубашка / топ</option>
+              <option value="sweater">🧶 Джемпер / кардиган</option>
+              <option value="jacket">🧥 Жакет / пальто / тренч</option>
+              <option value="pants">👖 Брюки / джинсы</option>
+              <option value="skirt">🩰 Юбка</option>
+              <option value="shoes">👠 Обувь</option>
+              <option value="bag">👜 Сумка / платок / украшение</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Оттенок и ткань</label>
+            <input type="text" id="favColor" placeholder="Напр: терракота вискоза">
+          </div>
+        </div>
+
+        <label class="field-label">Что именно по ссылке (название, фасон, заметка)</label>
+        <input type="text" id="favTitle" placeholder="Например: платье-миди на запах с V-вырезом">
+
+        <label class="photo-slot" style="min-height:92px; margin-top:8px;">
+          <input type="file" id="file-pFavLink" accept="image/*" onchange="handlePhoto(this,'pFavLink')">
+          <div id="prev-pFavLink">🖼️<span>Скриншот карточки товара (необязательно — если не загружать, создастся мини-иллюстрация)</span></div>
+        </label>
+
+        <button class="btn" onclick="addFavLinkItem()">Сохранить ссылку и разобрать вещь</button>
+      </div>
+
+      <!-- Форма добавления образа-вдохновения -->
+      <div id="favFormLook" style="display:none;">
+        <label class="photo-slot" style="min-height:110px;">
+          <input type="file" id="file-pPin" accept="image/*" onchange="handlePhoto(this,'pPin')">
+          <div id="prev-pPin">📌<span>Загрузить фото/скриншот понравившегося образа</span></div>
+        </label>
+
+        <label class="field-label">Опишите стиль или что именно понравилось в образе</label>
+        <textarea id="pinDesc" placeholder="Например: монохромный бежевый образ с объёмным свитером и шёлковой юбкой миди"></textarea>
+
+        <button class="btn" onclick="addPinItem()">Сохранить образ и разобрать</button>
+      </div>
     </div>
 
     <div class="pin-grid" id="pinsGrid"></div>
@@ -629,6 +717,12 @@
     </div>
 
     <div id="theoryContent"></div>
+
+    <div class="card">
+      <h3>Ваша анкета и диагностические фото</h3>
+      <p class="muted" id="passportSummaryLine"></p>
+      <button class="btn secondary" onclick="openEditProfile()">✏️ Редактировать анкету и заменить фото</button>
+    </div>
   </section>
 </main>
 
@@ -644,7 +738,7 @@
     <span class="nav-icon">👗</span>Шкаф
   </button>
   <button class="nav-item" data-tab="pins" onclick="switchTab('pins')">
-    <span class="nav-icon">📌</span>Пины
+    <span class="nav-icon">❤️</span>Избранное
   </button>
   <button class="nav-item" data-tab="history" onclick="switchTab('history')">
     <span class="nav-icon">🕘</span>История
@@ -658,8 +752,9 @@
 <div class="modal-backdrop" id="profileModal" onclick="if(event.target===this) closeModals()">
   <div class="modal-sheet">
     <h3>Профили пользователей</h3>
-    <p class="muted">Каждый профиль хранит свою анкету, гардероб, пины и историю отдельно.</p>
+    <p class="muted">Каждый профиль хранит свою анкету, гардероб, избранное и историю отдельно.</p>
     <div id="profilesList"></div>
+    <button class="btn secondary" id="modalEditCurrentBtn" onclick="closeModals(); openEditProfile();">✏️ Редактировать текущий профиль</button>
     <button class="btn" onclick="startNewProfile()">+ Создать новый профиль с нуля</button>
     <button class="btn secondary" onclick="exportProfileJson()">Скачать резервную копию профиля (.json)</button>
   </div>
@@ -691,7 +786,7 @@
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ПИНА -->
+<!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ИЗБРАННОГО -->
 <div class="modal-backdrop" id="pinDetailModal" onclick="if(event.target===this) closeModals()">
   <div class="modal-sheet" id="pinDetailBody"></div>
 </div>
@@ -860,9 +955,21 @@ const BODY_GUIDES = {
   }
 };
 
+const ITEM_ILLUSTRATIONS = {
+  dress: { label: "Платье / сарафан", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M24 12L20 22L14 52H50L44 22L40 12C37 16 27 16 24 12Z" fill="#A85B3C" fill-opacity="0.22" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M21 26H43" stroke="#A85B3C" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+  blouse: { label: "Блуза / топ", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M22 14L10 24L16 32L21 28V50H43V28L48 32L54 24L42 14C38 19 26 19 22 14Z" fill="#5E6642" fill-opacity="0.2" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/></svg>` },
+  sweater: { label: "Джемпер / кардиган", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M22 14L10 26L14 46H20V30V50H44V30V46H50L54 26L42 14C39 18 25 18 22 14Z" fill="#C39A6B" fill-opacity="0.28" stroke="#8C6239" stroke-width="2" stroke-linejoin="round"/></svg>` },
+  jacket: { label: "Жакет / пальто", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M22 12L11 22L14 48H20V52H44V48H50L53 22L42 12L32 26L22 12Z" fill="#6E6A3A" fill-opacity="0.22" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/><path d="M32 26V52" stroke="#5E6642" stroke-width="1.8"/></svg>` },
+  pants: { label: "Брюки / джинсы", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M20 12H44L47 52H36L32 28L28 52H17L20 12Z" fill="#A1876F" fill-opacity="0.25" stroke="#6E5A47" stroke-width="2" stroke-linejoin="round"/></svg>` },
+  skirt: { label: "Юбка", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M22 14H42L50 50H14L22 14Z" fill="#C68C84" fill-opacity="0.28" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/></svg>` },
+  shoes: { label: "Обувь", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M12 42C12 36 22 36 28 30L34 24L40 30C44 34 52 36 52 42V46H12V42Z" fill="#A85B3C" fill-opacity="0.22" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M14 46V51H20V46" stroke="#A85B3C" stroke-width="2"/></svg>` },
+  bag: { label: "Сумка / аксессуар", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="16" y="24" width="32" height="24" rx="6" fill="#C39A6B" fill-opacity="0.28" stroke="#8C6239" stroke-width="2"/><path d="M24 24V19C24 15 40 15 40 19V24" stroke="#8C6239" stroke-width="2"/></svg>` }
+};
+
 let state = {
   profiles: [],
   activeId: null,
+  isEditingProfile: false,
   ai: { provider: "builtin", endpoint: "", model: "", key: "" },
   tempPhotos: { pLook: [] }
 };
@@ -906,8 +1013,10 @@ function renderApp() {
   document.getElementById("aiBadgeBtn").textContent = aiLabel;
 
   if (!p) {
+    state.isEditingProfile = false;
     document.getElementById("headerName").textContent = "Стиль-Паспорт";
     document.getElementById("headerSub").textContent = "Создайте личный профиль";
+    setupOnboardingForm(null);
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById("view-onboarding").classList.add("active");
     return;
@@ -918,7 +1027,14 @@ function renderApp() {
   document.getElementById("headerName").textContent = p.name + " • " + ct.name;
   document.getElementById("headerSub").textContent = `${bt.name.split(" ")[0]} • р-р ${p.clothSize} • обувь ${p.shoeSize}`;
 
-  if (document.getElementById("view-onboarding").classList.contains("active")) {
+  const lookCount = Array.isArray(p.photos?.pLook) ? p.photos.pLook.length : (p.photos?.pLook ? 1 : 0);
+  const diagCount = ["pFace", "pFront", "pSide", "pBack"].filter(k => p.photos?.[k]).length + lookCount;
+  const summaryEl = document.getElementById("passportSummaryLine");
+  if (summaryEl) {
+    summaryEl.textContent = `${p.name}, рост ${p.height} см, одежда ${p.clothSize}, обувь ${p.shoeSize}. Загружено фото: ${diagCount} шт.${p.prefs ? " Пожелания: " + p.prefs : ""}`;
+  }
+
+  if (!state.isEditingProfile && document.getElementById("view-onboarding").classList.contains("active")) {
     switchTab("outfits");
   }
 
@@ -929,12 +1045,88 @@ function renderApp() {
   showTheoryTab("t-color", document.querySelector(".pill"));
 }
 
+function setupOnboardingForm(profile) {
+  if (!profile) {
+    document.getElementById("formTitle").textContent = "Ваш персональный Стиль-Паспорт";
+    document.getElementById("formSubtitle").textContent = "Укажите базовые параметры и загрузите фотографии при дневном свете — система сама проанализирует внешность, определит цветотип и типаж силуэта.";
+    document.getElementById("inName").value = "";
+    document.getElementById("inHeight").value = "";
+    document.getElementById("inClothSize").value = "";
+    document.getElementById("inShoeSize").value = "";
+    document.getElementById("inMarket").value = "wb_ozon";
+    document.getElementById("inPrefs").value = "";
+    document.getElementById("createProfileBtn").textContent = "Проанализировать фото и создать Паспорт";
+    document.getElementById("cancelEditBtn").style.display = "none";
+
+    state.tempPhotos = { pLook: [] };
+    document.getElementById("prev-pFace").innerHTML = `📷<span>Портрет у окна без макияжа</span>`;
+    document.getElementById("prev-pFront").innerHTML = `🧍‍♀️<span>Фигура спереди в облегающем</span>`;
+    document.getElementById("prev-pSide").innerHTML = `📐<span>Фигура в профиль</span>`;
+    document.getElementById("prev-pBack").innerHTML = `🔄<span>Фигура со спины</span>`;
+    renderMultiPhotoPreview("pLook", 4);
+  } else {
+    document.getElementById("formTitle").textContent = "Редактирование анкеты и фото";
+    document.getElementById("formSubtitle").textContent = "Обновите параметры, пожелания или замените фотографии — при сохранении система пересчитает паспорт и рекомендации под новые данные.";
+    document.getElementById("inName").value = profile.name || "";
+    document.getElementById("inHeight").value = profile.height || "";
+    document.getElementById("inClothSize").value = profile.clothSize || "";
+    document.getElementById("inShoeSize").value = profile.shoeSize || "";
+    document.getElementById("inMarket").value = profile.market || "wb_ozon";
+    document.getElementById("inPrefs").value = profile.prefs || "";
+    document.getElementById("createProfileBtn").textContent = "Сохранить изменения и пересчитать Паспорт";
+    document.getElementById("cancelEditBtn").style.display = "inline-flex";
+
+    const existingLooks = Array.isArray(profile.photos?.pLook)
+      ? [...profile.photos.pLook]
+      : (profile.photos?.pLook ? [profile.photos.pLook] : []);
+
+    state.tempPhotos = {
+      pFace: profile.photos?.pFace || null,
+      pFront: profile.photos?.pFront || null,
+      pSide: profile.photos?.pSide || null,
+      pBack: profile.photos?.pBack || null,
+      pLook: existingLooks
+    };
+
+    const slotDefaults = {
+      pFace: `📷<span>Портрет у окна без макияжа</span>`,
+      pFront: `🧍‍♀️<span>Фигура спереди в облегающем</span>`,
+      pSide: `📐<span>Фигура в профиль</span>`,
+      pBack: `🔄<span>Фигура со спины</span>`
+    };
+    ["pFace", "pFront", "pSide", "pBack"].forEach(slot => {
+      if (state.tempPhotos[slot]) {
+        document.getElementById("prev-" + slot).innerHTML = `<img src="${state.tempPhotos[slot]}" alt="Фото"><span>Загружено ✓ (нажмите, чтобы заменить)</span>`;
+      } else {
+        document.getElementById("prev-" + slot).innerHTML = slotDefaults[slot];
+      }
+    });
+    renderMultiPhotoPreview("pLook", 4);
+  }
+}
+
+function openEditProfile() {
+  const p = getActiveProfile();
+  if (!p) return;
+  state.isEditingProfile = true;
+  setupOnboardingForm(p);
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-onboarding").classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function cancelProfileEdit() {
+  state.isEditingProfile = false;
+  switchTab("passport");
+}
+
 function switchTab(tabName) {
   const p = getActiveProfile();
   if (!p && tabName !== "onboarding") {
     alert("Сначала заполните анкету и загрузите фото.");
     return;
   }
+  state.isEditingProfile = false;
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById("view-" + tabName).classList.add("active");
   document.querySelectorAll(".nav-item").forEach(b => {
@@ -1081,7 +1273,31 @@ function analyzePhotosHeuristic(photos, heightNum, clothSizeStr) {
   });
 }
 
-async function createProfile() {
+// Пересчёт оценок гардероба и избранного при изменении цветотипа/типажа
+function recalculateAllRecommendations(profile) {
+  profile.wardrobe.forEach(w => {
+    const evalRes = evaluateTextByRules(`${w.cat} ${w.title} ${w.color}`, profile);
+    const ct = ARCHETYPES[profile.colorType];
+    w.verdict = evalRes.verdict;
+    w.badge = evalRes.badge;
+    w.advice = `${evalRes.whyNo} Рекомендация: ${evalRes.howFix}`;
+    w.buyQuery = w.cat === "Верх" ? `юбка миди или брюки ${ct.palette[2].name.toLowerCase()}` : `блуза или джемпер ${ct.palette[0].name.toLowerCase()}`;
+  });
+
+  profile.pins.forEach(pin => {
+    const textForEval = pin.kind === "link"
+      ? `${pin.title} ${pin.color || ""} ${pin.note || ""}`
+      : pin.desc;
+    const evalRes = evaluateTextByRules(textForEval, profile);
+    pin.verdict = evalRes.verdict;
+    pin.badge = evalRes.badge;
+    pin.whyYes = evalRes.whyYes;
+    pin.whyNo = evalRes.whyNo;
+    pin.howFix = evalRes.howFix;
+  });
+}
+
+async function saveProfileForm() {
   const name = document.getElementById("inName").value.trim();
   const height = document.getElementById("inHeight").value.trim() || "165";
   const clothSize = document.getElementById("inClothSize").value.trim() || "46-48";
@@ -1095,14 +1311,15 @@ async function createProfile() {
   }
 
   const btn = document.getElementById("createProfileBtn");
-  btn.textContent = "Анализируем фотографии и пропорции...";
+  const prevBtnText = btn.textContent;
+  btn.textContent = "Анализируем данные и фотографии...";
   btn.disabled = true;
 
   let analysis = await analyzePhotosHeuristic(state.tempPhotos, parseInt(height, 10) || 165, clothSize);
   const lookList = Array.isArray(state.tempPhotos.pLook) ? state.tempPhotos.pLook : [];
 
   if (state.ai.provider !== "builtin" && state.ai.key && (state.tempPhotos.pFace || state.tempPhotos.pFront || lookList.length)) {
-    const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}, загружено ${lookList.length} примеров повседневных образов). Определи наиболее подходящий ключ цветотипа строго из списка: [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter] и ключ типажа Кибби строго из списка: [romantic, classic, natural, gamine, dramatic]. Ответь строго в формате JSON: {"colorType":"...","bodyType":"...","note":"краткий вывод по чертам лица и фигуре"}`;
+    const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}, пожелания: ${prefs}, загружено ${lookList.length} примеров повседневных образов). Определи наиболее подходящий ключ цветотипа строго из списка: [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter] и ключ типажа Кибби строго из списка: [romantic, classic, natural, gamine, dramatic]. Ответь строго в формате JSON: {"colorType":"...","bodyType":"...","note":"краткий вывод по чертам лица и фигуре"}`;
     const aiResp = await callExternalAi(diagPrompt, state.tempPhotos.pFace || state.tempPhotos.pFront || lookList[0]);
     if (aiResp) {
       try {
@@ -1117,6 +1334,60 @@ async function createProfile() {
     }
   }
 
+  if (state.isEditingProfile && getActiveProfile()) {
+    const existing = getActiveProfile();
+    const oldColor = existing.colorType;
+    const oldBody = existing.bodyType;
+    const oldSize = existing.clothSize;
+    const oldPrefs = existing.prefs;
+
+    const faceChanged = state.tempPhotos.pFace !== (existing.photos?.pFace || null);
+    const lookChanged = JSON.stringify(lookList) !== JSON.stringify(existing.photos?.pLook || []);
+    const proportionsChanged = existing.height !== height || existing.clothSize !== clothSize;
+
+    existing.name = name;
+    existing.height = height;
+    existing.clothSize = clothSize;
+    existing.shoeSize = shoeSize;
+    existing.market = market;
+    existing.prefs = prefs;
+    existing.photos = { ...state.tempPhotos, pLook: [...lookList] };
+
+    // Перегенерируем паспорт, если изменились фото, рост или размер (и не было жёсткой ручной блокировки без смены фото)
+    if (faceChanged || lookChanged || !existing.manualOverride) {
+      existing.colorType = analysis.colorType;
+    }
+    if (proportionsChanged || state.tempPhotos.pFront !== (existing.photos?.pFront || null) || !existing.manualOverride) {
+      existing.bodyType = analysis.bodyType;
+    }
+    existing.analysisNote = analysis.note;
+
+    const typeChanged = (oldColor !== existing.colorType) || (oldBody !== existing.bodyType);
+    const needsRecalc = typeChanged || (oldSize !== clothSize) || (oldPrefs !== prefs);
+
+    if (needsRecalc) {
+      recalculateAllRecommendations(existing);
+      document.getElementById("eventOutfitResult").innerHTML = "";
+    }
+
+    const changeSummary = typeChanged
+      ? `Паспорт пересчитан: ${ARCHETYPES[existing.colorType].name} • ${BODY_GUIDES[existing.bodyType].name}. Рекомендации обновлены.`
+      : (needsRecalc
+          ? `Параметры и пожелания обновлены (р-р ${clothSize}). Ссылки и рекомендации актуализированы.`
+          : `Анкета обновлена без изменения цветотипа и типажа.`);
+
+    addHistory(existing, "Обновлена анкета профиля", changeSummary);
+    state.isEditingProfile = false;
+    state.tempPhotos = { pLook: [] };
+    btn.textContent = prevBtnText;
+    btn.disabled = false;
+    saveState();
+    renderApp();
+    switchTab("passport");
+    alert(changeSummary);
+    return;
+  }
+
   const profile = {
     id: "prof_" + Date.now(),
     name,
@@ -1126,6 +1397,7 @@ async function createProfile() {
     colorType: analysis.colorType,
     bodyType: analysis.bodyType,
     analysisNote: analysis.note,
+    manualOverride: false,
     market,
     prefs,
     photos: { ...state.tempPhotos, pLook: [...lookList] },
@@ -1154,10 +1426,13 @@ function updateProfileTypeManual() {
   if (!p) return;
   p.colorType = document.getElementById("manualColorSelect").value;
   p.bodyType = document.getElementById("manualBodySelect").value;
+  p.manualOverride = true;
   p.analysisNote = "Уточнено пользователем вручную в разделе Паспорт.";
+  recalculateAllRecommendations(p);
+  addHistory(p, "Ручное уточнение Паспорта", `${ARCHETYPES[p.colorType].name} • ${BODY_GUIDES[p.bodyType].name}`);
   saveState();
   renderApp();
-  alert("Параметры паспорта обновлены!");
+  alert("Параметры паспорта и все рекомендации обновлены!");
 }
 
 function buildMarketplaceLinks(queryText, profile) {
@@ -1244,14 +1519,18 @@ async function generateEventOutfit() {
   let pinBlock = "";
   if (usePins && validPins.length > 0) {
     const lastPin = validPins[0];
-    pinBlock = `<p style="font-size:13px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;">📌 <strong>Учтено из вашей доски вдохновения:</strong> настроение пина «${escapeHtml(lastPin.desc)}» адаптировано под ваши линии (${bt.name.split(" ")[0]}) и оттенки палитры (${ct.palette[0].name}, ${ct.palette[4].name}).</p>`;
+    const favLabel = lastPin.kind === "link"
+      ? `сохранённая ссылка «${escapeHtml(lastPin.title)}» (${escapeHtml(lastPin.mpName || "маркетплейс")})`
+      : `идея «${escapeHtml(lastPin.desc)}»`;
+    pinBlock = `<p style="font-size:13px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;">❤️ <strong>Учтено из вашего Избранного:</strong> ${favLabel} — вписано в ваши линии (${bt.name.split(" ")[0]}) и оттенки палитры (${ct.palette[0].name}, ${ct.palette[4].name}).</p>`;
   }
 
   const cMain = ct.palette[1].name.toLowerCase();
   const cAccent = ct.palette[4].name.toLowerCase();
   const cBase = ct.palette[2].name.toLowerCase();
+  const prefsHint = p.prefs ? ` С учётом ваших пожеланий (${p.prefs}).` : "";
 
-  const summary = `Для события «${eventText}» выбираем гармоничную вертикаль в палитре «${ct.name}»: верх оттенка ${cMain}, низ оттенка ${cBase} и акцент у лица (${cAccent}). Рекомендуемые материалы: ${bt.yes.split(",").slice(0,2).join(", ").toLowerCase()}.`;
+  const summary = `Для события «${eventText}» выбираем гармоничную вертикаль в палитре «${ct.name}»: верх оттенка ${cMain}, низ оттенка ${cBase} и акцент у лица (${cAccent}). Рекомендуемые материалы: ${bt.yes.split(",").slice(0,2).join(", ").toLowerCase()}.${prefsHint}`;
 
   resBox.innerHTML = `
     <div class="card">
@@ -1409,6 +1688,69 @@ async function analyzeFitting() {
   addHistory(p, "Примерочная: " + (note || "Примерка по фото"), `${evalRes.badge}. ${evalRes.howFix}`);
 }
 
+// ИЗБРАННОЕ: переключение вкладок формы (Ссылка с маркетплейса / Образ-пин)
+function switchFavForm(mode) {
+  document.getElementById("favTabLinkBtn").classList.toggle("active", mode === "link");
+  document.getElementById("favTabLookBtn").classList.toggle("active", mode === "look");
+  document.getElementById("favFormLink").style.display = mode === "link" ? "block" : "none";
+  document.getElementById("favFormLook").style.display = mode === "look" ? "block" : "none";
+}
+
+function detectMarketplaceName(url) {
+  const low = url.toLowerCase();
+  if (low.includes("wildberries") || low.includes("wb.ru")) return "Wildberries";
+  if (low.includes("ozon.ru")) return "Ozon";
+  if (low.includes("market.yandex") || low.includes("ya.ru")) return "Яндекс Маркет";
+  if (low.includes("lamoda")) return "Lamoda";
+  return "Магазин";
+}
+
+function addFavLinkItem() {
+  const p = getActiveProfile();
+  let url = document.getElementById("favUrl").value.trim();
+  const itemType = document.getElementById("favItemType").value;
+  const color = document.getElementById("favColor").value.trim();
+  const title = document.getElementById("favTitle").value.trim();
+  const photo = state.tempPhotos["pFavLink"] || null;
+
+  if (!url) {
+    alert("Вставьте ссылку на понравившуюся вещь с маркетплейса.");
+    return;
+  }
+  if (!/^https?:\/\//i.test(url)) {
+    url = "https://" + url;
+  }
+
+  const illus = ITEM_ILLUSTRATIONS[itemType] || ITEM_ILLUSTRATIONS.dress;
+  const displayTitle = title || illus.label;
+  const mpName = detectMarketplaceName(url);
+  const evalRes = evaluateTextByRules(`${displayTitle} ${color}`, p);
+
+  const favItem = {
+    id: "fav_" + Date.now(),
+    kind: "link",
+    url,
+    mpName,
+    itemType,
+    title: displayTitle,
+    color,
+    desc: `${displayTitle}${color ? " (" + color + ")" : ""}`,
+    photo,
+    ...evalRes
+  };
+
+  p.pins.unshift(favItem);
+  state.tempPhotos["pFavLink"] = null;
+  document.getElementById("favUrl").value = "";
+  document.getElementById("favColor").value = "";
+  document.getElementById("favTitle").value = "";
+  document.getElementById("prev-pFavLink").innerHTML = `🖼️<span>Скриншот карточки товара (необязательно — если не загружать, создастся мини-иллюстрация)</span>`;
+
+  saveState();
+  renderPins(p);
+  addHistory(p, `Избранное (${mpName}): ${displayTitle}`, evalRes.badge);
+}
+
 function addPinItem() {
   const p = getActiveProfile();
   const desc = document.getElementById("pinDesc").value.trim();
@@ -1424,6 +1766,7 @@ function addPinItem() {
 
   const pin = {
     id: "pin_" + Date.now(),
+    kind: "look",
     desc: textForEval,
     photo,
     ...evalRes
@@ -1436,26 +1779,66 @@ function addPinItem() {
 
   saveState();
   renderPins(p);
-  addHistory(p, "Пин на доску: " + textForEval.slice(0, 50), evalRes.badge);
+  addHistory(p, "Избранное (образ): " + textForEval.slice(0, 50), evalRes.badge);
 }
 
 function renderPins(p) {
   const grid = document.getElementById("pinsGrid");
   if (p.pins.length === 0) {
-    grid.innerHTML = `<div class="card" style="grid-column:1/-1;"><p class="muted" style="margin:0;">На доске пока нет пинов. Добавьте понравившийся лук — система разберёт, подходит ли он вам и как его адаптировать.</p></div>`;
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1;"><p class="muted" style="margin:0;">В Избранном пока пусто. Сохраняйте ссылки на товары с маркетплейсов или понравившиеся образы — система покажет мини-иллюстрацию и разберёт сочетаемость.</p></div>`;
     return;
   }
 
-  grid.innerHTML = p.pins.map((pin, idx) => `
-    <div class="pin-card" onclick="openPinDetail(${idx})">
-      ${pin.photo ? `<img src="${pin.photo}" alt="Пин">` : `<div style="height:90px; background:var(--surface-soft); display:flex; align-items:center; justify-content:center; font-size:26px;">📌</div>`}
-      <div class="pin-body">
-        <span class="badge ${pin.verdict}">${pin.badge}</span>
-        <div class="pin-title">${escapeHtml(pin.desc.slice(0, 65))}</div>
-        <div style="font-size:11px; color:var(--accent); font-weight:600;">Нажмите для разбора →</div>
+  grid.innerHTML = p.pins.map((pin, idx) => {
+    if (pin.kind === "link") {
+      const illus = ITEM_ILLUSTRATIONS[pin.itemType] || ITEM_ILLUSTRATIONS.dress;
+      const visualBlock = pin.photo
+        ? `<img src="${pin.photo}" alt="Товар">`
+        : `<div class="pin-illus">${illus.svg}<span style="font-size:10px; color:var(--ink-muted); margin-top:2px;">${illus.label}</span></div>`;
+
+      return `
+        <div class="pin-card" onclick="openPinDetail(${idx})">
+          ${visualBlock}
+          <div class="pin-body">
+            <div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:4px;">
+                <span class="badge mp">${escapeHtml(pin.mpName || "Ссылка")}</span>
+                <span class="badge ${pin.verdict}">${pin.badge}</span>
+              </div>
+              <div class="pin-title">${escapeHtml(pin.title)}</div>
+              ${pin.color ? `<div style="font-size:11px; color:var(--ink-muted);">${escapeHtml(pin.color)}</div>` : ""}
+            </div>
+            <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+              <a class="mp-link accent" href="${escapeHtml(pin.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Открыть →</a>
+              <span style="font-size:11px; color:var(--ink-muted);">Разбор</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="pin-card" onclick="openPinDetail(${idx})">
+        ${pin.photo ? `<img src="${pin.photo}" alt="Образ">` : `<div class="pin-illus"><span style="font-size:28px;">📌</span><span style="font-size:10px; color:var(--ink-muted);">Идея образа</span></div>`}
+        <div class="pin-body">
+          <div>
+            <span class="badge ${pin.verdict}">${pin.badge}</span>
+            <div class="pin-title">${escapeHtml(pin.desc.slice(0, 65))}</div>
+          </div>
+          <div style="font-size:11px; color:var(--accent); font-weight:600; margin-top:6px;">Нажмите для разбора →</div>
+        </div>
       </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
+}
+
+function removeFavItem(idx) {
+  const p = getActiveProfile();
+  if (!p) return;
+  p.pins.splice(idx, 1);
+  saveState();
+  closeModals();
+  renderPins(p);
 }
 
 function openPinDetail(idx) {
@@ -1463,14 +1846,29 @@ function openPinDetail(idx) {
   const pin = p.pins[idx];
   if (!pin) return;
 
+  const isLink = pin.kind === "link";
+  const illus = isLink ? (ITEM_ILLUSTRATIONS[pin.itemType] || ITEM_ILLUSTRATIONS.dress) : null;
+  const visualHtml = pin.photo
+    ? `<img src="${pin.photo}" style="width:100%; max-height:260px; object-fit:cover; border-radius:12px; margin:8px 0;">`
+    : (isLink ? `<div class="pin-illus" style="border-radius:12px; margin:8px 0;">${illus.svg}<span style="font-size:11px; color:var(--ink-muted);">${illus.label}</span></div>` : "");
+
+  const linkButtonHtml = isLink
+    ? `<a class="btn" style="text-decoration:none;" href="${escapeHtml(pin.url)}" target="_blank" rel="noopener">Перейти в ${escapeHtml(pin.mpName || "магазин")} →</a>`
+    : "";
+
   document.getElementById("pinDetailBody").innerHTML = `
-    <span class="badge ${pin.verdict}">${pin.badge}</span>
-    <h3 style="margin-top:8px;">Разбор идеи с доски вдохновения</h3>
-    ${pin.photo ? `<img src="${pin.photo}" style="width:100%; max-height:260px; object-fit:cover; border-radius:12px; margin:8px 0;">` : ""}
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      ${isLink ? `<span class="badge mp">${escapeHtml(pin.mpName || "Ссылка")}</span>` : ""}
+      <span class="badge ${pin.verdict}">${pin.badge}</span>
+    </div>
+    <h3 style="margin-top:8px;">${isLink ? escapeHtml(pin.title) : "Разбор идеи из Избранного"}</h3>
+    ${visualHtml}
     <p style="font-size:13px;"><strong>Описание:</strong> ${escapeHtml(pin.desc)}</p>
     <p style="font-size:13px;"><strong>✅ Почему подходит:</strong> ${pin.whyYes}</p>
     <p style="font-size:13px;"><strong>⚠️ В чём нюанс / конфликт:</strong> ${pin.whyNo}</p>
-    <p style="font-size:13px; background:var(--olive-soft); padding:10px; border-radius:10px;"><strong>💡 Как адаптировать под вас:</strong> ${pin.howFix}</p>
+    <p style="font-size:13px; background:var(--olive-soft); padding:10px; border-radius:10px;"><strong>💡 Как адаптировать / с чем носить:</strong> ${pin.howFix}</p>
+    ${linkButtonHtml}
+    <button class="btn secondary" onclick="removeFavItem(${idx})">Удалить из Избранного</button>
     <button class="btn secondary" onclick="closeModals()">Закрыть</button>
   `;
   document.getElementById("pinDetailModal").classList.add("open");
@@ -1598,6 +1996,9 @@ function renderHistory(p) {
 
 function openProfileModal() {
   const list = document.getElementById("profilesList");
+  const editBtn = document.getElementById("modalEditCurrentBtn");
+  editBtn.style.display = getActiveProfile() ? "inline-flex" : "none";
+
   if (!state.profiles.length) {
     list.innerHTML = `<p class="muted">Пока нет сохранённых профилей.</p>`;
   } else {
@@ -1618,6 +2019,7 @@ function openProfileModal() {
 
 function selectProfile(id) {
   state.activeId = id;
+  state.isEditingProfile = false;
   saveState();
   closeModals();
   renderApp();
@@ -1625,6 +2027,7 @@ function selectProfile(id) {
 
 function startNewProfile() {
   state.activeId = null;
+  state.isEditingProfile = false;
   state.tempPhotos = { pLook: [] };
   closeModals();
   renderApp();
@@ -1657,7 +2060,7 @@ function buildFullPrompt(type, userText, mode = "mix", usePins = true) {
   const wardrobeStr = p.wardrobe.map(w => `${w.title} (${w.color})`).join(", ") || "пока пуст";
   const pinsStr = usePins ? (p.pins.filter(x => x.verdict !== "bad").map(x => x.desc).join("; ") || "нет") : "не учитывать";
 
-  return `Ты персональный стилист. Профиль клиента: ${p.name}, рост ${p.height} см, размер одежды ${p.clothSize}, обуви ${p.shoeSize}. Цветотип: ${ct.name}. Типаж: ${bt.name}. Пожелания: ${p.prefs || "комфорт и гармония"}. Вещи в шкафу: ${wardrobeStr}. Доска вдохновения: ${pinsStr}. Задача (${type}): ${userText}. Дай конкретный разбор, рекомендации по посадке и цветам, а также точные названия вещей для поиска на Wildberries и Ozon.`;
+  return `Ты персональный стилист. Профиль клиента: ${p.name}, рост ${p.height} см, размер одежды ${p.clothSize}, обуви ${p.shoeSize}. Цветотип: ${ct.name}. Типаж: ${bt.name}. Пожелания: ${p.prefs || "комфорт и гармония"}. Вещи в шкафу: ${wardrobeStr}. Избранное: ${pinsStr}. Задача (${type}): ${userText}. Дай конкретный разбор, рекомендации по посадке и цветам, а также точные названия вещей для поиска на Wildberries и Ozon.`;
 }
 
 function copyBridgePrompt(type) {
