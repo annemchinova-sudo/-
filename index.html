@@ -54,7 +54,21 @@
   .brand-sub {
     font-size: 11px;
     color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5E6642;
+    display: inline-block;
+  }
+  .sync-dot.syncing { background: #D98A2B; animation: pulse 1s infinite; }
+  .sync-dot.err { background: #C24136; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
   .header-actions {
     display: flex;
     gap: 6px;
@@ -124,7 +138,7 @@
     background: #FCFBF9;
     color: var(--ink);
   }
-  textarea { min-height: 70px; resize: vertical; }
+  textarea { min-height: 68px; resize: vertical; }
   .row-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -155,11 +169,34 @@
     color: #fff;
   }
   .btn.sm {
-    padding: 8px 12px;
+    padding: 7px 11px;
     font-size: 12px;
     margin-top: 6px;
     width: auto;
   }
+  .btn.xs {
+    padding: 5px 9px;
+    font-size: 11px;
+    margin-top: 0;
+    width: auto;
+    border-radius: 8px;
+  }
+
+  /* Cloud Sync Box */
+  .cloud-box {
+    background: #F4EFE6;
+    border: 1px solid #DFD3C3;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .cloud-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .cloud-row input { flex: 1; background: #fff; }
+  .cloud-row button { margin-top: 0; width: auto; white-space: nowrap; padding: 10px 14px; }
 
   /* Checkboxes pill group */
   .check-pills {
@@ -186,7 +223,7 @@
     margin: 0;
   }
 
-  /* Native clickable photo upload grid */
+  /* Gallery & Camera photo upload */
   .photo-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -246,7 +283,7 @@
   }
   .multi-preview-item img {
     width: 100%;
-    height: 62px;
+    height: 60px;
     object-fit: cover;
     border-radius: 8px;
     display: block;
@@ -354,16 +391,8 @@
     font-weight: 800;
     padding-bottom: 2px;
   }
-  .anti-box.bad::after {
-    content: "✕";
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-  }
-  .anti-box.good::after {
-    content: "✓";
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
-  }
+  .anti-box.bad::after { content: "✕"; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+  .anti-box.good::after { content: "✓"; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
 
   /* Theory quick pills */
   .pill-bar {
@@ -389,13 +418,64 @@
     border-color: var(--olive);
   }
 
-  /* Outfit item link cards */
+  /* Outfit capsule visual collage + piece cards */
+  .capsule-collage {
+    background: #F6F0E8;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    margin: 10px 0;
+  }
+  .capsule-collage-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .capsule-collage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .capsule-tile {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .capsule-tile img {
+    width: 100%;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  .capsule-tile span {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 4px;
+    line-height: 1.2;
+  }
+
   .outfit-piece {
     background: #FCFBF9;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px;
     margin-top: 8px;
+  }
+  .outfit-piece-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
   }
   .outfit-piece-title {
     font-size: 13px;
@@ -406,6 +486,62 @@
     font-size: 12px;
     color: var(--ink-muted);
     margin-top: 2px;
+  }
+
+  /* Garment cards with SVG illustrations */
+  .garment-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .garment-box {
+    background: #FCFBF9;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .garment-illus {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .garment-box strong {
+    display: block;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+  .garment-box span {
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  /* Borderline color-type chooser */
+  .borderline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .borderline-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    background: #FCFBF9;
+    cursor: pointer;
+  }
+  .borderline-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 
   /* Favorites masonry */
@@ -448,6 +584,7 @@
     flex-wrap: wrap;
     gap: 6px;
     margin-top: 6px;
+    align-items: center;
   }
   .mp-link {
     text-decoration: none;
@@ -464,6 +601,32 @@
     background: var(--accent-soft);
     color: var(--accent);
     border-color: rgba(168, 91, 60, 0.25);
+  }
+  .save-fav-mini {
+    border: 1px dashed var(--accent);
+    background: #fff;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* Wardrobe multi-angles thumbs */
+  .w-thumbs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-bottom: 6px;
+  }
+  .w-thumbs img {
+    width: 60px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
   }
 
   /* Modal */
@@ -532,28 +695,6 @@
     color: var(--ink);
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
-  .garment-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .garment-box {
-    background: #FCFBF9;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-  }
-  .garment-box strong {
-    display: block;
-    font-size: 13px;
-    color: var(--accent);
-    margin-bottom: 3px;
-  }
-  .garment-box span {
-    font-size: 12px;
-    color: var(--ink);
-  }
 </style>
 </head>
 <body>
@@ -561,7 +702,7 @@
 <header>
   <div>
     <div class="brand-title" id="headerName">Стиль-Паспорт</div>
-    <div class="brand-sub" id="headerSub">Создайте личный профиль</div>
+    <div class="brand-sub"><span class="sync-dot" id="syncDot"></span><span id="headerSub">Облако готово</span></div>
   </div>
   <div class="header-actions">
     <button class="chip-btn" onclick="openAiModal()" id="aiBadgeBtn">ИИ: Базовый</button>
@@ -573,9 +714,22 @@
 <main>
   <!-- 0. АНКЕТА СОЗДАНИЯ И РЕДАКТИРОВАНИЯ ПРОФИЛЯ -->
   <section id="view-onboarding" class="view active">
+    <!-- Вход по Имени проекта с другого устройства -->
+    <div class="cloud-box" id="cloudLoginBanner">
+      <div style="font-size:13px; font-weight:700;">☁️ Уже создавали паспорт на другом устройстве?</div>
+      <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;">Введите «Имя проекта» (код синхронизации), чтобы загрузить свой профиль, шкаф, избранное и историю:</div>
+      <div class="cloud-row">
+        <input type="text" id="loginProjectInput" placeholder="Например: anna-style-2026">
+        <button class="btn olive" type="button" onclick="loadProjectFromCloud()">Войти</button>
+      </div>
+    </div>
+
     <div class="card">
       <h2 id="formTitle">Ваш персональный Стиль-Паспорт</h2>
-      <p class="muted" id="formSubtitle">Укажите базовые параметры, особенности фигуры и загрузите фото — система автоматически определит цветотип, контрастность, типаж и идеальные фасоны одежды.</p>
+      <p class="muted" id="formSubtitle">Укажите имя проекта для облачной синхронизации между устройствами, базовые параметры и загрузите фото из галереи.</p>
+
+      <label class="field-label">Имя проекта (код для доступа с других устройств) *</label>
+      <input type="text" id="inProjectKey" placeholder="Например: anna-style-2026 (латиницей или кириллицей)">
 
       <div class="row-2">
         <div>
@@ -599,7 +753,7 @@
         </div>
       </div>
 
-      <!-- 1. Антропометрия и пропорции -->
+      <!-- Антропометрия и пропорции -->
       <div class="row-2">
         <div>
           <label class="field-label">Силуэт (распределение объёма)</label>
@@ -631,7 +785,6 @@
         <label class="check-pill"><input type="checkbox" id="featHips"> Широкие бёдра</label>
       </div>
 
-      <!-- 2. Окрашивание и повседневный макияж -->
       <div class="row-2">
         <div>
           <label class="field-label">Окрашивание волос сейчас</label>
@@ -662,7 +815,7 @@
       <label class="field-label">Пожелания по стилю, каблуку и комфорту</label>
       <textarea id="inPrefs" placeholder="Например: люблю удобную обувь без высокого каблука, мягкий трикотаж, натуральные ткани..."></textarea>
 
-      <label class="field-label">Диагностические фотографии (для цветотипа, пропорций и ракурса)</label>
+      <label class="field-label">Диагностические фото (выбор из всей галереи или с камеры)</label>
       <div class="photo-grid">
         <label class="photo-slot">
           <input type="file" id="file-pFace" accept="image/*" onchange="handlePhoto(this,'pFace')">
@@ -682,12 +835,12 @@
         </label>
         <label class="photo-slot" style="grid-column:1/-1; min-height:110px;">
           <input type="file" id="file-pLook" accept="image/*" multiple onchange="handleMultiPhoto(this,'pLook', 10)">
-          <div id="prev-pLook" style="width:100%;">👗<span>Примеры в повседневной одежде (опционально, от 2 до 10 фото в разных цветах)</span></div>
+          <div id="prev-pLook" style="width:100%;">👗<span>Примеры в повседневной одежде (опционально, от 2 до 10 фото из галереи)</span></div>
         </label>
       </div>
 
       <div class="info-banner">
-        💡 Система автоматически оценит цветотип, контрастность, пропорции фигуры, лучший ракурс для фото и подберёт фасоны одежды под ваши параметры.
+        ☁️ Все данные профиля, гардероб, избранное и история автоматически сохраняются в облако Firebase по вашему <strong>Имени проекта</strong>.
       </div>
 
       <button class="btn" id="createProfileBtn" onclick="saveProfileForm()">Проанализировать и создать Паспорт</button>
@@ -699,7 +852,7 @@
   <section id="view-outfits" class="view">
     <div class="card">
       <h2>Конструктор образов</h2>
-      <p class="muted">Опишите событие или задачу — система соберёт образ из вашего шкафа или подберёт каждую деталь гардероба с прямыми ссылками на маркетплейсы.</p>
+      <p class="muted">Опишите событие — система соберёт образ с визуальной капсулой и ссылками на каждую деталь. Любую вещь или весь образ можно перегенерировать.</p>
 
       <label class="field-label">Куда собираетесь? (событие, погода, настроение)</label>
       <textarea id="eventInput" placeholder="Например: встреча с подругами в кафе, прохладно, хочу выглядеть женственно и уютно без каблуков"></textarea>
@@ -716,32 +869,32 @@
         Учитывать моё избранное (образы и сохранённые товары)
       </label>
 
-      <button class="btn" onclick="generateEventOutfit()">Подобрать образ</button>
+      <button class="btn" onclick="generateEventOutfit(true)">Подобрать образ</button>
       <button class="btn secondary" onclick="copyBridgePrompt('outfit')">Скопировать промпт для любого ИИ</button>
     </div>
 
     <div id="eventOutfitResult"></div>
 
     <div class="card">
-      <h3>6 базовых формул под ваш типаж (со ссылками на детали)</h3>
-      <p class="muted">Готовые схемы сочетаний с подбором каждой вещи:</p>
+      <h3>6 базовых формул под ваш типаж (с капсулой и ссылками)</h3>
+      <p class="muted">Готовые схемы сочетаний с возможностью сохранить любую деталь в Избранное:</p>
       <div id="presetOutfitsList"></div>
     </div>
   </section>
 
-  <!-- 2. ПРИМЕРОЧНАЯ ПО ФОТО (ОТТЕНОК И ФАСОН НЕ ОБЯЗАТЕЛЬНЫ) -->
+  <!-- 2. ПРИМЕРОЧНАЯ ПО ФОТО -->
   <section id="view-fitting" class="view">
     <div class="card">
       <h2>Примерочная в магазине</h2>
-      <p class="muted">Достаточно сфотографировать вещь на себе — оттенок и описание фасона заполнять не обязательно.</p>
+      <p class="muted">Выберите фото из галереи или сфоткайте вещь на себе — оттенок и описание заполнять не обязательно.</p>
 
       <label class="photo-slot" style="min-height:160px;">
         <input type="file" id="file-pFitting" accept="image/*" onchange="handlePhoto(this,'pFitting')">
-        <div id="prev-pFitting">📸<span>Нажмите, чтобы сфоткать образ в примерочной или выбрать фото</span></div>
+        <div id="prev-pFitting">📸<span>Нажмите, чтобы выбрать фото из галереи или сделать снимок</span></div>
       </label>
 
       <label class="field-label">Оттенок, фасон или сомнения (необязательно)</label>
-      <textarea id="fittingNote" placeholder="Можно оставить пустым — система проанализирует само фото (или допишите нюансы, например: плотный трикотаж, сомневаюсь в длине)"></textarea>
+      <textarea id="fittingNote" placeholder="Можно оставить пустым — система проанализирует само фото"></textarea>
 
       <button class="btn" onclick="analyzeFitting()">Оценить вещь из примерочной</button>
       <button class="btn secondary" onclick="copyBridgePrompt('fitting')">Скопировать промпт для любого ИИ</button>
@@ -750,15 +903,15 @@
     <div id="fittingResult"></div>
   </section>
 
-  <!-- 3. МОЙ ГАРДЕРОБ (ОТТЕНОК И ФАСОН НЕ ОБЯЗАТЕЛЬНЫ) -->
+  <!-- 3. МОЙ ГАРДЕРОБ (НЕСКОЛЬКО РАКУРСОВ + РЕДАКТИРОВАНИЕ) -->
   <section id="view-wardrobe" class="view">
     <div class="card">
       <h2>Мой гардероб («Светофор»)</h2>
-      <p class="muted">Загрузите фото вещи из шкафа — оттенок и название можно не заполнять, система сама определит цвет по снимку.</p>
+      <p class="muted">Загрузите одно или несколько фото вещи (спереди, сзади, фактура ткани) из галереи — оттенок и описание опциональны.</p>
 
-      <label class="photo-slot" style="min-height:130px;">
-        <input type="file" id="file-pWardrobe" accept="image/*" onchange="handlePhoto(this,'pWardrobe')">
-        <div id="prev-pWardrobe">👕<span>Нажмите, чтобы сфоткать или загрузить вещь</span></div>
+      <label class="photo-slot" style="min-height:125px;">
+        <input type="file" id="file-pWardrobe" accept="image/*" multiple onchange="handleMultiPhoto(this,'pWardrobe', 5)">
+        <div id="prev-pWardrobe" style="width:100%;">👕<span>Нажмите, чтобы выбрать до 5 ракурсов вещи из галереи или камеры</span></div>
       </label>
 
       <div class="row-2">
@@ -795,7 +948,7 @@
   <section id="view-pins" class="view">
     <div class="card">
       <h2>Избранное</h2>
-      <p class="muted">Сохраняйте понравившиеся образы-вдохновения и ссылки на вещи с разных маркетплейсов с мини-иллюстрациями и разбором стилиста.</p>
+      <p class="muted">Сохраняйте ссылки на товары с маркетплейсов (вручную или прямо из подборок образов) и понравившиеся луки.</p>
 
       <div class="fav-tabs">
         <button type="button" class="fav-tab-btn active" id="favTabLinkBtn" onclick="switchFavForm('link')">🔗 Ссылка с маркетплейса</button>
@@ -804,7 +957,7 @@
 
       <div id="favFormLink">
         <label class="field-label">Ссылка на товар (WB, Ozon, Яндекс Маркет, Lamoda и др.) *</label>
-        <input type="url" id="favUrl" placeholder="Вставьте ссылку, например: https://www.wildberries.ru/catalog/...">
+        <input type="url" id="favUrl" placeholder="Вставьте ссылку: https://www.wildberries.ru/catalog/...">
 
         <div class="row-2">
           <div>
@@ -831,7 +984,7 @@
 
         <label class="photo-slot" style="min-height:92px; margin-top:8px;">
           <input type="file" id="file-pFavLink" accept="image/*" onchange="handlePhoto(this,'pFavLink')">
-          <div id="prev-pFavLink">🖼️<span>Скриншот карточки товара (необязательно — иначе создастся мини-иллюстрация)</span></div>
+          <div id="prev-pFavLink">🖼️<span>Фото/скриншот из галереи (необязательно — иначе создастся мини-иллюстрация)</span></div>
         </label>
 
         <button class="btn" onclick="addFavLinkItem()">Сохранить ссылку и разобрать вещь</button>
@@ -840,7 +993,7 @@
       <div id="favFormLook" style="display:none;">
         <label class="photo-slot" style="min-height:110px;">
           <input type="file" id="file-pPin" accept="image/*" onchange="handlePhoto(this,'pPin')">
-          <div id="prev-pPin">📌<span>Загрузить фото/скриншот понравившегося образа</span></div>
+          <div id="prev-pPin">📌<span>Выбрать фото/скриншот из галереи</span></div>
         </label>
 
         <label class="field-label">Опишите стиль или что именно понравилось (опционально)</label>
@@ -857,17 +1010,17 @@
   <section id="view-history" class="view">
     <div class="card">
       <h2>История подборов и примерок</h2>
-      <p class="muted">Система запоминает ваши запросы, удачные сочетания и корректировки, чтобы точнее советовать дальше.</p>
+      <p class="muted">Синхронизируется в облаке вместе с вашим профилем.</p>
       <div id="historyList"></div>
     </div>
   </section>
 
-  <!-- 6. ТЕОРЕТИЧЕСКИЙ ПАСПОРТ (В КОНЦЕ, С БЫСТРОЙ НАВИГАЦИЕЙ) -->
+  <!-- 6. ТЕОРЕТИЧЕСКИЙ ПАСПОРТ -->
   <section id="view-passport" class="view">
     <div class="pill-bar">
       <button class="pill active" onclick="showTheoryTab('t-color', this)">Цветотип и контраст</button>
       <button class="pill" onclick="showTheoryTab('t-anti', this)">Анти-палитра</button>
-      <button class="pill" onclick="showTheoryTab('t-body', this)">Пропорции и фасоны</button>
+      <button class="pill" onclick="showTheoryTab('t-body', this)">Фасоны (с рисунками)</button>
       <button class="pill" onclick="showTheoryTab('t-pose', this)">Ракурс для фото</button>
       <button class="pill" onclick="showTheoryTab('t-beauty', this)">Макияж и волосы</button>
       <button class="pill" onclick="showTheoryTab('t-shop', this)">Чек-лист шопинга</button>
@@ -876,7 +1029,7 @@
     <div id="theoryContent"></div>
 
     <div class="card">
-      <h3>Ваша анкета и диагностические фото</h3>
+      <h3>Облачный проект и анкета</h3>
       <p class="muted" id="passportSummaryLine"></p>
       <button class="btn secondary" onclick="openEditProfile()">✏️ Редактировать анкету и заменить фото</button>
     </div>
@@ -905,11 +1058,20 @@
   </button>
 </nav>
 
-<!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛИ -->
+<!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛИ И ВХОД ПО ИМЕНИ ПРОЕКТА -->
 <div class="modal-backdrop" id="profileModal" onclick="if(event.target===this) closeModals()">
   <div class="modal-sheet">
-    <h3>Профили пользователей</h3>
-    <p class="muted">Каждый профиль хранит свою анкету, гардероб, избранное и историю отдельно.</p>
+    <h3>Облачные профили и синхронизация</h3>
+    <p class="muted">Введите имя проекта, созданного на другом устройстве, или переключитесь между сохранёнными анкетами.</p>
+
+    <div class="cloud-box">
+      <div style="font-size:12px; font-weight:700;">☁️ Подключить проект с другого устройства:</div>
+      <div class="cloud-row">
+        <input type="text" id="modalProjectInput" placeholder="Введите имя проекта...">
+        <button class="btn olive" type="button" onclick="loadProjectFromModal()">Загрузить</button>
+      </div>
+    </div>
+
     <div id="profilesList"></div>
     <button class="btn secondary" id="modalEditCurrentBtn" onclick="closeModals(); openEditProfile();">✏️ Редактировать текущий профиль</button>
     <button class="btn" onclick="startNewProfile()">+ Создать новый профиль с нуля</button>
@@ -917,28 +1079,53 @@
   </div>
 </div>
 
+<!-- МОДАЛЬНОЕ ОКНО: РЕДАКТИРОВАНИЕ ВЕЩИ В ШКАФУ -->
+<div class="modal-backdrop" id="editWardrobeModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal-sheet">
+    <h3>Редактировать вещь в шкафу</h3>
+    <input type="hidden" id="editWIndex">
+    <label class="field-label">Категория</label>
+    <select id="editWCat">
+      <option value="Вещь из гардероба">Вещь из гардероба</option>
+      <option value="Верх">Верх (блуза, джемпер, топ)</option>
+      <option value="Низ">Низ (брюки, юбка, джинсы)</option>
+      <option value="Платье">Платье / комбинезон</option>
+      <option value="Второй слой">Жакет / кардиган / пальто</option>
+      <option value="Обувь и сумка">Обувь / сумка / платок</option>
+    </select>
+    <label class="field-label">Название и фасон</label>
+    <input type="text" id="editWTitle">
+    <label class="field-label">Оттенок и материал</label>
+    <input type="text" id="editWColor">
+    <label class="field-label">Добавить ещё фото / ракурс из галереи</label>
+    <label class="photo-slot" style="min-height:80px;">
+      <input type="file" accept="image/*" multiple onchange="addPhotosToExistingWardrobe(this)">
+      <span>➕ Нажмите, чтобы добавить ракурсы этой вещи</span>
+    </label>
+    <div class="w-thumbs" id="editWPhotosPreview" style="margin-top:8px;"></div>
+    <button class="btn" onclick="saveEditedWardrobeItem()">Сохранить и пересчитать разбор</button>
+    <button class="btn secondary" onclick="deleteWardrobeItem()">Удалить вещь из шкафа</button>
+    <button class="btn secondary" onclick="closeModals()">Отмена</button>
+  </div>
+</div>
+
 <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКА ЛЮБОГО ИИ -->
 <div class="modal-backdrop" id="aiModal" onclick="if(event.target===this) closeModals()">
   <div class="modal-sheet">
     <h3>Выбор нейросети (ИИ-стилиста)</h3>
-    <p class="muted">Приложение не привязано к одному сервису: используйте встроенный алгоритм, любой API-ключ или копируйте готовый промпт в ChatGPT / DeepSeek / Claude / Gemini / Алису.</p>
-
+    <p class="muted">Приложение работает через встроенный движок или любой подключённый ИИ.</p>
     <label class="field-label">Режим работы</label>
     <select id="aiProvider">
       <option value="builtin">Встроенный движок стилиста (работает сразу без ключей)</option>
       <option value="openai_compat">Свой API-ключ (OpenAI / DeepSeek / OpenRouter / Qwen)</option>
       <option value="gemini">Свой ключ Google Gemini API</option>
     </select>
-
     <label class="field-label">URL эндпоинта (для OpenAI-совместимых сервисов)</label>
     <input type="text" id="aiEndpoint" placeholder="https://api.openai.com/v1/chat/completions">
-
     <label class="field-label">Модель</label>
     <input type="text" id="aiModel" placeholder="gpt-4o-mini / deepseek-chat / gemini-2.5-flash">
-
-    <label class="field-label">API-ключ (хранится только в вашем телефоне)</label>
+    <label class="field-label">API-ключ</label>
     <input type="password" id="aiKey" placeholder="sk-...">
-
     <button class="btn" onclick="saveAiSettings()">Сохранить настройки ИИ</button>
   </div>
 </div>
@@ -948,10 +1135,94 @@
   <div class="modal-sheet" id="pinDetailBody"></div>
 </div>
 
+<!-- FIREBASE SDK & APP LOGIC -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCPpqE4WHk3ttMqKcZXBOmBalezcu_KsHo",
+    authDomain: "wardrobe-fe0e5.firebaseapp.com",
+    projectId: "wardrobe-fe0e5",
+    storageBucket: "wardrobe-fe0e5.firebasestorage.app",
+    messagingSenderId: "1022217223303",
+    appId: "1:1022217223303:web:7b28b68754b418118a0c22"
+  };
+
+  let db = null;
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+  } catch (e) {
+    console.error("Firebase init error:", e);
+  }
+
+  window.cloudSync = {
+    normalizeKey(rawKey) {
+      return String(rawKey || "").trim().toLowerCase().replace(/[^a-zа-яё0-9_-]/gi, "_");
+    },
+    setStatus(status, text) {
+      const dot = document.getElementById("syncDot");
+      const sub = document.getElementById("headerSub");
+      if (dot) {
+        dot.className = "sync-dot" + (status === "syncing" ? " syncing" : (status === "err" ? " err" : ""));
+      }
+      if (sub && text) {
+        sub.textContent = text;
+      }
+    },
+    async pushProfile(profile) {
+      if (!db || !profile || !profile.projectKey) return false;
+      const key = this.normalizeKey(profile.projectKey);
+      if (!key) return false;
+      this.setStatus("syncing", "Сохраняем в облако...");
+      try {
+        await setDoc(doc(db, "style_projects", key), {
+          ...profile,
+          projectKey: key,
+          updatedAt: Date.now()
+        });
+        this.setStatus("ok", `Облако: ${key}`);
+        return true;
+      } catch (e) {
+        console.error("Cloud push error:", e);
+        this.setStatus("err", "Локально (ошибка облака)");
+        return false;
+      }
+    },
+    async pullProfile(rawKey) {
+      if (!db) {
+        alert("Облачная база недоступна. Проверьте интернет-соединение.");
+        return null;
+      }
+      const key = this.normalizeKey(rawKey);
+      if (!key) return null;
+      this.setStatus("syncing", "Загружаем из облака...");
+      try {
+        const snap = await getDoc(doc(db, "style_projects", key));
+        if (snap.exists()) {
+          this.setStatus("ok", `Облако: ${key}`);
+          return snap.data();
+        } else {
+          this.setStatus("ok", "Проект не найден");
+          return null;
+        }
+      } catch (e) {
+        console.error("Cloud pull error:", e);
+        this.setStatus("err", "Ошибка доступа к облаку");
+        return null;
+      }
+    }
+  };
+
+  if (window.onCloudReady) window.onCloudReady();
+</script>
+
 <script>
 const ARCHETYPES = {
   soft_autumn: {
     name: "Мягкая осень",
+    shortDesc: "Тёплый золотисто-персиковый подтон, приглушённая мягкость, ореховые/зелёные глаза, тёплый русый или медный отлив волос. Идут оттенки терракоты, кэмел, оливы, крема и горького шоколада.",
     essence: "Тёплая основа, приглушённость, средняя глубина. Цвета словно присыпаны золотистой пыльцой.",
     palette: [
       { name: "Крем-айвори", hex: "#F2E6D3" },
@@ -979,6 +1250,7 @@ const ARCHETYPES = {
   },
   deep_autumn: {
     name: "Глубокая осень",
+    shortDesc: "Тёплая кожа с оливковым или золотистым подтоном, насыщенные карие или тёмно-ореховые глаза, тёмно-каштановые волосы. Идут эспрессо, бордо, баклажан, тёмная олива и карамель.",
     essence: "Тёплая, насыщенная, бархатистая глубина цвета без ледяного блеска.",
     palette: [
       { name: "Топлёное молоко", hex: "#EFE0C9" },
@@ -1004,6 +1276,7 @@ const ARCHETYPES = {
   },
   light_spring: {
     name: "Светлая весна",
+    shortDesc: "Светлая персиково-фарфоровая кожа, светлые глаза (голубые, зелёные, светло-ореховые), золотистый блонд или светло-русый. Идут сливочный, коралл, персик, светлый кэмел и мята.",
     essence: "Тёплая, свежая, акварельная палитра с лёгким солнечным сиянием.",
     palette: [
       { name: "Сливочный", hex: "#FAF0DC" },
@@ -1029,6 +1302,7 @@ const ARCHETYPES = {
   },
   soft_summer: {
     name: "Мягкое лето",
+    shortDesc: "Прохладный или нейтральный подтон кожи, серо-голубые, серо-зелёные или мягкие карие глаза, пепельно-русый тон волос. Идут пудровая роза, дымчато-серый, серо-голубой, какао и пыльная слива.",
     essence: "Прохладная дымчатая мягкость, приглушённые пудровые и серо-голубые тона.",
     palette: [
       { name: "Молочный", hex: "#F4F2EE" },
@@ -1054,6 +1328,7 @@ const ARCHETYPES = {
   },
   cool_winter: {
     name: "Холодная зима",
+    shortDesc: "Высокий контраст между кожей и тёмными волосами, яркие прохладные глаза. Идут чистый белый, графит, королевский синий, изумруд, рубин и фуксия.",
     essence: "Высокий контраст, чистые прохладные оттенки, благородная графичность.",
     palette: [
       { name: "Чистый белый", hex: "#FFFFFF" },
@@ -1079,6 +1354,26 @@ const ARCHETYPES = {
   }
 };
 
+const GARMENT_SVGS = {
+  neck_soft: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M16 14L24 14L32 30L40 14L48 14L54 28L46 32V52H18V32L10 28L16 14Z" fill="#A85B3C" fill-opacity="0.18" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M24 14C27 22 37 22 40 14" stroke="#5E6642" stroke-width="1.8" stroke-dasharray="3 2"/></svg>`,
+  neck_sharp: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M16 14H25L32 34L39 14H48L54 28L46 32V52H18V32L10 28L16 14Z" fill="#5E6642" fill-opacity="0.18" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  dress_wrap: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M23 12L19 22L13 52H51L45 22L41 12L32 25L23 12Z" fill="#A85B3C" fill-opacity="0.22" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M21 26L42 29M38 28L43 36" stroke="#A85B3C" stroke-width="2" stroke-linecap="round"/></svg>`,
+  dress_straight: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M22 12H42L45 52H19L22 12Z" fill="#5E6642" fill-opacity="0.2" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/><path d="M32 18V52" stroke="#5E6642" stroke-width="1.6" stroke-dasharray="3 3"/></svg>`,
+  skirt_bias: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M22 14H42L51 50C40 53 24 53 13 50L22 14Z" fill="#C68C84" fill-opacity="0.28" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M27 20C25 32 23 42 21 50M37 20C39 32 41 42 43 50" stroke="#A85B3C" stroke-width="1.4" stroke-opacity="0.6"/></svg>`,
+  skirt_pencil: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M21 14H43L45 50H19L21 14Z" fill="#5E6642" fill-opacity="0.2" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  pants_flow: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M20 12H44L49 52H36L32 27L28 52H15L20 12Z" fill="#A1876F" fill-opacity="0.25" stroke="#6E5A47" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  pants_straight: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M20 12H44L46 52H36L32 28L28 52H18L20 12Z" fill="#5E6642" fill-opacity="0.2" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/><path d="M24 18V48M40 18V48" stroke="#5E6642" stroke-width="1.4"/></svg>`,
+  top_soft: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M22 14C26 19 38 19 42 14L53 24L48 33L43 29V49H21V29L16 33L11 24L22 14Z" fill="#C39A6B" fill-opacity="0.28" stroke="#8C6239" stroke-width="2" stroke-linejoin="round"/><path d="M25 22C29 25 35 25 39 22" stroke="#8C6239" stroke-width="1.5"/></svg>`,
+  top_structured: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M21 12L11 21L14 48H20V52H44V48H50L53 21L43 12L32 27L21 12Z" fill="#6E6A3A" fill-opacity="0.22" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/><path d="M32 27V52" stroke="#5E6642" stroke-width="1.8"/></svg>`
+};
+
+const POSE_SVGS = {
+  camera_height: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><circle cx="22" cy="14" r="5" stroke="#A85B3C" stroke-width="2"/><path d="M22 21V38M22 25L15 33M22 25L29 33M22 38L17 54M22 38L27 54" stroke="#A85B3C" stroke-width="2" stroke-linecap="round"/><rect x="40" y="28" width="14" height="10" rx="2" fill="#5E6642" fill-opacity="0.25" stroke="#5E6642" stroke-width="2"/><path d="M38 33H28" stroke="#5E6642" stroke-width="1.8" stroke-dasharray="2 2"/></svg>`,
+  body_angle: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="52" rx="16" ry="4" fill="#A85B3C" fill-opacity="0.2"/><circle cx="32" cy="14" r="5" stroke="#A85B3C" stroke-width="2"/><path d="M32 21L29 37M29 24L22 32M29 24L37 31M29 37L24 51M29 37L37 52" stroke="#A85B3C" stroke-width="2" stroke-linecap="round"/><path d="M18 46C24 50 40 50 46 46" stroke="#5E6642" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  portrait_34: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><ellipse cx="30" cy="32" rx="13" ry="17" fill="#C39A6B" fill-opacity="0.22" stroke="#A85B3C" stroke-width="2"/><circle cx="26" cy="29" r="1.8" fill="#2C2520"/><circle cx="35" cy="29" r="1.8" fill="#2C2520"/><path d="M27 38C29 40 33 40 35 38" stroke="#A85B3C" stroke-width="1.8" stroke-linecap="round"/><path d="M48 16L54 12M49 24H56M48 32L54 36" stroke="#5E6642" stroke-width="2" stroke-linecap="round"/></svg>`,
+  hands_pose: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="14" r="5" stroke="#A85B3C" stroke-width="2"/><path d="M32 21V39M32 24L21 31L27 36M32 24L42 32L38 42M32 39L27 54M32 39L37 54" stroke="#A85B3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+
 const BODY_GUIDES = {
   romantic: {
     name: "Романтик (Мягкая пластика)",
@@ -1086,11 +1381,11 @@ const BODY_GUIDES = {
     yes: "Вискоза, шёлк, тонкий трикотаж, кашемир, юбки по косой, платья на запах, мягкие жакеты без подплечников.",
     no: "Прямой «мужской» крой, жёсткий стоячий хлопок и деним без эластана, квадратные плечи, острый нос обуви.",
     garments: {
-      neckline: "«Сердечко», мягкий V-вырез, лодочка, «качели», запах — всё, что повторяет округлые линии и открывает шею.",
-      dresses: "Платье-миди на запах из вискозы/шёлка, платье-комбинация по косой, мягкая драпировка в области талии.",
-      skirts: "Юбка-миди (до середины икры) по косой, мягкий тюльпан или годе. Избегать мини-трапеций и ровного среза по колено.",
-      pants: "Струящиеся брюки средней или высокой посадки из вискозы/крепа, мягкие палаццо из пластичной ткани.",
-      tops: "Блузы с мягкой драпировкой, джемперы из тонкого кашемира/мериноса со спущенным плечом или рукавом 3/4, кардиганы без жёстких плеч."
+      neckline: { text: "«Сердечко», мягкий V-вырез, лодочка, «качели», запах — всё, что повторяет округлые линии и открывает шею.", svg: GARMENT_SVGS.neck_soft },
+      dresses: { text: "Платье-миди на запах из вискозы/шёлка, платье-комбинация по косой, мягкая драпировка в области талии.", svg: GARMENT_SVGS.dress_wrap },
+      skirts: { text: "Юбка-миди (до середины икры) по косой, мягкий тюльпан или годе. Избегать мини-трапеций и ровного среза по колено.", svg: GARMENT_SVGS.skirt_bias },
+      pants: { text: "Струящиеся брюки средней или высокой посадки из вискозы/крепа, мягкие палаццо из пластичной ткани.", svg: GARMENT_SVGS.pants_flow },
+      tops: { text: "Блузы с мягкой драпировкой, джемперы из тонкого кашемира/мериноса со спущенным плечом или рукавом 3/4, кардиганы без жёстких плеч.", svg: GARMENT_SVGS.top_soft }
     },
     badFitWords: ["оверсайз", "прямой крой", "подплечник", "жёстк", "жестк", "косуха", "острый нос", "мешок", "квадрат"]
   },
@@ -1100,11 +1395,11 @@ const BODY_GUIDES = {
     yes: "Качественный трикотаж, шерсть-креп, брюки со стрелкой, кардиганы по фигуре, аккуратные лодочки.",
     no: "Бесформенный бохо-оверсайз, рваный деним, слишком массивная обувь.",
     garments: {
-      neckline: "Аккуратный V-вырез, классический круглый вырез средней глубины, рубашечный воротник.",
-      dresses: "Платье-футляр полуприлегающего кроя до середины колена или миди, платье-рубашка с мягким поясом.",
-      skirts: "Юбка-карандаш из пластичной костюмной ткани, А-силуэт средней длины.",
-      pants: "Прямые брюки со стрелкой, слегка зауженные брюки 7/8 со средней посадкой.",
-      tops: "Однотонные джемперы гладкой вязки, приталенные или полуприлегающие жакеты длиной до середины бедра."
+      neckline: { text: "Аккуратный V-вырез, классический круглый вырез средней глубины, рубашечный воротник.", svg: GARMENT_SVGS.neck_sharp },
+      dresses: { text: "Платье-футляр полуприлегающего кроя до середины колена или миди, платье-рубашка с мягким поясом.", svg: GARMENT_SVGS.dress_straight },
+      skirts: { text: "Юбка-карандаш из пластичной костюмной ткани, А-силуэт средней длины.", svg: GARMENT_SVGS.skirt_pencil },
+      pants: { text: "Прямые брюки со стрелкой, слегка зауженные брюки 7/8 со средней посадкой.", svg: GARMENT_SVGS.pants_straight },
+      tops: { text: "Однотонные джемперы гладкой вязки, приталенные или полуприлегающие жакеты длиной до середины бедра.", svg: GARMENT_SVGS.top_structured }
     },
     badFitWords: ["рван", "мешковат", "огромн", "балахон"]
   },
@@ -1114,11 +1409,11 @@ const BODY_GUIDES = {
     yes: "Лён, плотный трикотаж, замша, мягкий оверсайз-жакет, прямые брюки, свободные кардиганы.",
     no: "Мелкие рюши, тесные корсеты, лаковая мини-обувь.",
     garments: {
-      neckline: "Свободный V-вырез, расстёгнутая рубашка, мягкий хомут, широкая лодочка.",
-      dresses: "Платье-рубашка миди или макси, свободное трикотажное платье, сарафан из льна с вискозой.",
-      skirts: "Прямая юбка миди с разрезом, свободная юбка А-силуэта из замши или плотного хлопка.",
-      pants: "Широкие прямые брюки, палаццо, расслабленные джинсы с эластаном.",
-      tops: "Удлинённые кардиганы, объёмные джемперы фактурной вязки, жакеты свободного кроя."
+      neckline: { text: "Свободный V-вырез, расстёгнутая рубашка, мягкий хомут, широкая лодочка.", svg: GARMENT_SVGS.neck_soft },
+      dresses: { text: "Платье-рубашка миди или макси, свободное трикотажное платье, сарафан из льна с вискозой.", svg: GARMENT_SVGS.dress_wrap },
+      skirts: { text: "Прямая юбка миди с разрезом, свободная юбка А-силуэта из замши или плотного хлопка.", svg: GARMENT_SVGS.skirt_bias },
+      pants: { text: "Широкие прямые брюки, палаццо, расслабленные джинсы с эластаном.", svg: GARMENT_SVGS.pants_flow },
+      tops: { text: "Удлинённые кардиганы, объёмные джемперы фактурной вязки, жакеты свободного кроя.", svg: GARMENT_SVGS.top_soft }
     },
     badFitWords: ["рюш", "корсет", "в обтяжку", "страз"]
   },
@@ -1128,11 +1423,11 @@ const BODY_GUIDES = {
     yes: "Укороченные жакеты, брюки 7/8, трикотаж в рубчик, аккуратные лоферы, выразительные детали у лица.",
     no: "Длинные бесформенные балахоны, слишком тяжёлые макси-юбки.",
     garments: {
-      neckline: "Воротник-стойка, аккуратный отложной воротничок, лодочка, высокий круглый вырез.",
-      dresses: "Короткое или до колена платье прямого/А-силуэта, платье с контрастной отделкой.",
-      skirts: "Мини или до колена А-силуэта, плиссе средней длины.",
-      pants: "Укороченные брюки 7/8, чиносы, прямые джинсы с открытой щиколоткой.",
-      tops: "Укороченные жакеты до талии, джемперы в рубчик, рубашки с чёткой линией плеча."
+      neckline: { text: "Воротник-стойка, аккуратный отложной воротничок, лодочка, высокий круглый вырез.", svg: GARMENT_SVGS.neck_sharp },
+      dresses: { text: "Короткое или до колена платье прямого/А-силуэта, платье с контрастной отделкой.", svg: GARMENT_SVGS.dress_straight },
+      skirts: { text: "Мини или до колена А-силуэта, плиссе средней длины.", svg: GARMENT_SVGS.skirt_pencil },
+      pants: { text: "Укороченные брюки 7/8, чиносы, прямые джинсы с открытой щиколоткой.", svg: GARMENT_SVGS.pants_straight },
+      tops: { text: "Укороченные жакеты до талии, джемперы в рубчик, рубашки с чёткой линией плеча.", svg: GARMENT_SVGS.top_structured }
     },
     badFitWords: ["балахон", "в пол", "оверсайз"]
   },
@@ -1142,11 +1437,11 @@ const BODY_GUIDES = {
     yes: "Удлинённые жакеты, брюки палаццо в пол, V-образные вырезы, гладкие плотные ткани, заострённый мыс обуви.",
     no: "Мелкий цветочек, короткие пышные юбки, дробные горизонтальные полосы.",
     garments: {
-      neckline: "Глубокий острый V-вырез, асимметрия на одно плечо, высокий воротник-гольф.",
-      dresses: "Длинное платье-колонна, платье-пиджак миди/макси с чётким плечом.",
-      skirts: "Длинная прямая юбка в пол с высоким разрезом, строгая миди.",
-      pants: "Длинные палаццо в пол со стрелкой, прямые брюки высокой посадки.",
-      tops: "Удлинённые структурированные жакеты, водолазки из гладкого трикотажа, рубашки мужского кроя."
+      neckline: { text: "Глубокий острый V-вырез, асимметрия на одно плечо, высокий воротник-гольф.", svg: GARMENT_SVGS.neck_sharp },
+      dresses: { text: "Длинное платье-колонна, платье-пиджак миди/макси с чётким плечом.", svg: GARMENT_SVGS.dress_straight },
+      skirts: { text: "Длинная прямая юбка в пол с высоким разрезом, строгая миди.", svg: GARMENT_SVGS.skirt_pencil },
+      pants: { text: "Длинные палаццо в пол со стрелкой, прямые брюки высокой посадки.", svg: GARMENT_SVGS.pants_flow },
+      tops: { text: "Удлинённые структурированные жакеты, водолазки из гладкого трикотажа, рубашки мужского кроя.", svg: GARMENT_SVGS.top_structured }
     },
     badFitWords: ["мелкий цветоч", "обороч", "рюш", "пышн"]
   }
@@ -1161,27 +1456,29 @@ const SILHOUETTE_LABELS = {
 };
 
 const ITEM_ILLUSTRATIONS = {
-  dress: { label: "Платье / сарафан", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M24 12L20 22L14 52H50L44 22L40 12C37 16 27 16 24 12Z" fill="#A85B3C" fill-opacity="0.22" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M21 26H43" stroke="#A85B3C" stroke-width="1.8" stroke-linecap="round"/></svg>` },
-  blouse: { label: "Блуза / топ", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M22 14L10 24L16 32L21 28V50H43V28L48 32L54 24L42 14C38 19 26 19 22 14Z" fill="#5E6642" fill-opacity="0.2" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/></svg>` },
-  sweater: { label: "Джемпер / кардиган", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M22 14L10 26L14 46H20V30V50H44V30V46H50L54 26L42 14C39 18 25 18 22 14Z" fill="#C39A6B" fill-opacity="0.28" stroke="#8C6239" stroke-width="2" stroke-linejoin="round"/></svg>` },
-  jacket: { label: "Жакет / пальто", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M22 12L11 22L14 48H20V52H44V48H50L53 22L42 12L32 26L22 12Z" fill="#6E6A3A" fill-opacity="0.22" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/><path d="M32 26V52" stroke="#5E6642" stroke-width="1.8"/></svg>` },
-  pants: { label: "Брюки / джинсы", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M20 12H44L47 52H36L32 28L28 52H17L20 12Z" fill="#A1876F" fill-opacity="0.25" stroke="#6E5A47" stroke-width="2" stroke-linejoin="round"/></svg>` },
-  skirt: { label: "Юбка", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M22 14H42L50 50H14L22 14Z" fill="#C68C84" fill-opacity="0.28" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/></svg>` },
-  shoes: { label: "Обувь", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M12 42C12 36 22 36 28 30L34 24L40 30C44 34 52 36 52 42V46H12V42Z" fill="#A85B3C" fill-opacity="0.22" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M14 46V51H20V46" stroke="#A85B3C" stroke-width="2"/></svg>` },
-  bag: { label: "Сумка / аксессуар", svg: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="16" y="24" width="32" height="24" rx="6" fill="#C39A6B" fill-opacity="0.28" stroke="#8C6239" stroke-width="2"/><path d="M24 24V19C24 15 40 15 40 19V24" stroke="#8C6239" stroke-width="2"/></svg>` }
+  dress: { label: "Платье / сарафан", svg: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M24 12L20 22L14 52H50L44 22L40 12C37 16 27 16 24 12Z" fill="#A85B3C" fill-opacity="0.22" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M21 26H43" stroke="#A85B3C" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+  blouse: { label: "Блуза / топ", svg: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M22 14L10 24L16 32L21 28V50H43V28L48 32L54 24L42 14C38 19 26 19 22 14Z" fill="#5E6642" fill-opacity="0.2" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/></svg>` },
+  sweater: { label: "Джемпер / кардиган", svg: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M22 14L10 26L14 46H20V30V50H44V30V46H50L54 26L42 14C39 18 25 18 22 14Z" fill="#C39A6B" fill-opacity="0.28" stroke="#8C6239" stroke-width="2" stroke-linejoin="round"/></svg>` },
+  jacket: { label: "Жакет / пальто", svg: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M22 12L11 22L14 48H20V52H44V48H50L53 22L42 12L32 26L22 12Z" fill="#6E6A3A" fill-opacity="0.22" stroke="#5E6642" stroke-width="2" stroke-linejoin="round"/><path d="M32 26V52" stroke="#5E6642" stroke-width="1.8"/></svg>` },
+  pants: { label: "Брюки / джинсы", svg: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M20 12H44L47 52H36L32 28L28 52H17L20 12Z" fill="#A1876F" fill-opacity="0.25" stroke="#6E5A47" stroke-width="2" stroke-linejoin="round"/></svg>` },
+  skirt: { label: "Юбка", svg: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M22 14H42L50 50H14L22 14Z" fill="#C68C84" fill-opacity="0.28" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/></svg>` },
+  shoes: { label: "Обувь", svg: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><path d="M12 42C12 36 22 36 28 30L34 24L40 30C44 34 52 36 52 42V46H12V42Z" fill="#A85B3C" fill-opacity="0.22" stroke="#A85B3C" stroke-width="2" stroke-linejoin="round"/><path d="M14 46V51H20V46" stroke="#A85B3C" stroke-width="2"/></svg>` },
+  bag: { label: "Сумка / аксессуар", svg: `<svg width="56" height="56" viewBox="0 0 64 64" fill="none"><rect x="16" y="24" width="32" height="24" rx="6" fill="#C39A6B" fill-opacity="0.28" stroke="#8C6239" stroke-width="2"/><path d="M24 24V19C24 15 40 15 40 19V24" stroke="#8C6239" stroke-width="2"/></svg>` }
 };
 
 let state = {
   profiles: [],
   activeId: null,
   isEditingProfile: false,
+  outfitVariantSeed: 0,
+  currentGeneratedOutfit: null,
   ai: { provider: "builtin", endpoint: "", model: "", key: "" },
-  tempPhotos: { pLook: [] }
+  tempPhotos: { pLook: [], pWardrobe: [] }
 };
 
 function loadState() {
   try {
-    const raw = localStorage.getItem("style_passport_v4");
+    const raw = localStorage.getItem("style_passport_v5");
     if (raw) {
       const parsed = JSON.parse(raw);
       state.profiles = parsed.profiles || [];
@@ -1190,26 +1487,98 @@ function loadState() {
     }
   } catch(e) {}
 
-  if (location.search.includes("invite=1")) {
+  const urlParams = new URLSearchParams(location.search);
+  const projParam = urlParams.get("project");
+  if (urlParams.get("invite") === "1") {
     state.activeId = null;
+  } else if (projParam) {
+    // Если открыта ссылка с ?project=..., загрузим из облака при готовности SDK
+    state.pendingCloudProject = projParam;
   }
   renderApp();
 }
 
-function saveState() {
+window.onCloudReady = async function() {
+  const p = getActiveProfile();
+  if (state.pendingCloudProject) {
+    const key = state.pendingCloudProject;
+    state.pendingCloudProject = null;
+    await fetchAndActivateCloudProject(key, true);
+  } else if (p && p.projectKey && window.cloudSync) {
+    // Фоновая синхронизация свежего состояния из облака
+    const remote = await window.cloudSync.pullProfile(p.projectKey);
+    if (remote && remote.updatedAt && (!p.updatedAt || remote.updatedAt > p.updatedAt)) {
+      const idx = state.profiles.findIndex(x => x.id === p.id);
+      if (idx !== -1) state.profiles[idx] = remote;
+      saveStateLocal();
+      renderApp();
+    } else {
+      window.cloudSync.setStatus("ok", `Облако: ${p.projectKey}`);
+    }
+  }
+};
+
+function saveStateLocal() {
   try {
-    localStorage.setItem("style_passport_v4", JSON.stringify({
+    localStorage.setItem("style_passport_v5", JSON.stringify({
       profiles: state.profiles,
       activeId: state.activeId,
       ai: state.ai
     }));
-  } catch(e) {
-    alert("Память браузера переполнена фото. Удалите старые фото или скачайте резервную копию.");
+  } catch(e) {}
+}
+
+function saveState() {
+  const p = getActiveProfile();
+  if (p) p.updatedAt = Date.now();
+  saveStateLocal();
+  if (p && p.projectKey && window.cloudSync) {
+    window.cloudSync.pushProfile(p);
   }
 }
 
 function getActiveProfile() {
   return state.profiles.find(p => p.id === state.activeId) || null;
+}
+
+async function fetchAndActivateCloudProject(rawKey, silentIfMissing = false) {
+  if (!window.cloudSync) return;
+  const remote = await window.cloudSync.pullProfile(rawKey);
+  if (!remote) {
+    if (!silentIfMissing) {
+      alert("Проект с таким именем не найден в облаке. Проверьте написание или создайте новый паспорт.");
+    }
+    return;
+  }
+  const existingIdx = state.profiles.findIndex(x => x.projectKey === remote.projectKey || x.id === remote.id);
+  if (existingIdx !== -1) {
+    state.profiles[existingIdx] = remote;
+  } else {
+    state.profiles.push(remote);
+  }
+  state.activeId = remote.id;
+  saveStateLocal();
+  closeModals();
+  renderApp();
+  switchTab("outfits");
+}
+
+async function loadProjectFromCloud() {
+  const val = document.getElementById("loginProjectInput").value.trim();
+  if (!val) {
+    alert("Введите имя проекта, которое вы указывали при создании паспорта.");
+    return;
+  }
+  await fetchAndActivateCloudProject(val, false);
+}
+
+async function loadProjectFromModal() {
+  const val = document.getElementById("modalProjectInput").value.trim();
+  if (!val) {
+    alert("Введите имя проекта.");
+    return;
+  }
+  await fetchAndActivateCloudProject(val, false);
 }
 
 function renderApp() {
@@ -1220,7 +1589,7 @@ function renderApp() {
   if (!p) {
     state.isEditingProfile = false;
     document.getElementById("headerName").textContent = "Стиль-Паспорт";
-    document.getElementById("headerSub").textContent = "Создайте личный профиль";
+    document.getElementById("headerSub").textContent = "Облако готово";
     setupOnboardingForm(null);
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById("view-onboarding").classList.add("active");
@@ -1231,13 +1600,13 @@ function renderApp() {
   const bt = BODY_GUIDES[p.bodyType] || BODY_GUIDES.romantic;
   const silName = SILHOUETTE_LABELS[p.silhouette]?.name?.split(" ")[0] || "";
   document.getElementById("headerName").textContent = p.name + " • " + ct.name;
-  document.getElementById("headerSub").textContent = `${bt.name.split(" ")[0]}${silName ? " (" + silName + ")" : ""} • р-р ${p.clothSize} • обувь ${p.shoeSize}`;
+  document.getElementById("headerSub").textContent = `${bt.name.split(" ")[0]}${silName ? " (" + silName + ")" : ""} • Проект: ${p.projectKey || "локально"}`;
 
   const lookCount = Array.isArray(p.photos?.pLook) ? p.photos.pLook.length : (p.photos?.pLook ? 1 : 0);
   const diagCount = ["pFace", "pFront", "pSide", "pBack"].filter(k => p.photos?.[k]).length + lookCount;
   const summaryEl = document.getElementById("passportSummaryLine");
   if (summaryEl) {
-    summaryEl.textContent = `${p.name}, рост ${p.height} см, одежда ${p.clothSize}, обувь ${p.shoeSize}. Контрастность: ${p.contrast || "средняя"}. Загружено фото: ${diagCount} шт.${p.prefs ? " Пожелания: " + p.prefs : ""}`;
+    summaryEl.textContent = `Имя проекта: ${p.projectKey || "не задано"} • ${p.name}, рост ${p.height} см, одежда ${p.clothSize}, обувь ${p.shoeSize}. Контрастность: ${p.contrast || "средняя"}. Фото: ${diagCount} шт.`;
   }
 
   if (!state.isEditingProfile && document.getElementById("view-onboarding").classList.contains("active")) {
@@ -1252,9 +1621,12 @@ function renderApp() {
 }
 
 function setupOnboardingForm(profile) {
+  const cloudBanner = document.getElementById("cloudLoginBanner");
   if (!profile) {
+    cloudBanner.style.display = "block";
     document.getElementById("formTitle").textContent = "Ваш персональный Стиль-Паспорт";
-    document.getElementById("formSubtitle").textContent = "Укажите базовые параметры, особенности фигуры и загрузите фото — система автоматически определит цветотип, контрастность, типаж и идеальные фасоны одежды.";
+    document.getElementById("formSubtitle").textContent = "Придумайте уникальное «Имя проекта» — по нему вы сможете открыть свой паспорт и шкаф с любого телефона или компьютера.";
+    document.getElementById("inProjectKey").value = "";
     document.getElementById("inName").value = "";
     document.getElementById("inHeight").value = "";
     document.getElementById("inClothSize").value = "";
@@ -1269,18 +1641,20 @@ function setupOnboardingForm(profile) {
     document.getElementById("inDailyMakeup").value = "light";
     document.getElementById("inMarket").value = "wb_ozon";
     document.getElementById("inPrefs").value = "";
-    document.getElementById("createProfileBtn").textContent = "Проанализировать и создать Паспорт";
+    document.getElementById("createProfileBtn").textContent = "Проанализировать и сохранить в облако";
     document.getElementById("cancelEditBtn").style.display = "none";
 
-    state.tempPhotos = { pLook: [] };
+    state.tempPhotos = { pLook: [], pWardrobe: [] };
     document.getElementById("prev-pFace").innerHTML = `📷<span>Портрет у окна без макияжа</span>`;
     document.getElementById("prev-pFront").innerHTML = `🧍‍♀️<span>Фигура спереди в облегающем</span>`;
     document.getElementById("prev-pSide").innerHTML = `📐<span>Фигура в профиль</span>`;
     document.getElementById("prev-pBack").innerHTML = `🔄<span>Фигура со спины</span>`;
     renderMultiPhotoPreview("pLook", 10);
   } else {
+    cloudBanner.style.display = "none";
     document.getElementById("formTitle").textContent = "Редактирование анкеты и фото";
-    document.getElementById("formSubtitle").textContent = "Обновите параметры, особенности фигуры или замените фото — система пересчитает паспорт, фасоны, ракурсы и рекомендации.";
+    document.getElementById("formSubtitle").textContent = "Обновите данные или фото — изменения автоматически синхронизируются в облаке.";
+    document.getElementById("inProjectKey").value = profile.projectKey || "";
     document.getElementById("inName").value = profile.name || "";
     document.getElementById("inHeight").value = profile.height || "";
     document.getElementById("inClothSize").value = profile.clothSize || "";
@@ -1295,7 +1669,7 @@ function setupOnboardingForm(profile) {
     document.getElementById("inDailyMakeup").value = profile.dailyMakeup || "light";
     document.getElementById("inMarket").value = profile.market || "wb_ozon";
     document.getElementById("inPrefs").value = profile.prefs || "";
-    document.getElementById("createProfileBtn").textContent = "Сохранить изменения и пересчитать Паспорт";
+    document.getElementById("createProfileBtn").textContent = "Сохранить изменения и обновить облако";
     document.getElementById("cancelEditBtn").style.display = "inline-flex";
 
     const existingLooks = Array.isArray(profile.photos?.pLook)
@@ -1307,7 +1681,8 @@ function setupOnboardingForm(profile) {
       pFront: profile.photos?.pFront || null,
       pSide: profile.photos?.pSide || null,
       pBack: profile.photos?.pBack || null,
-      pLook: existingLooks
+      pLook: existingLooks,
+      pWardrobe: []
     };
 
     const slotDefaults = {
@@ -1345,7 +1720,7 @@ function cancelProfileEdit() {
 function switchTab(tabName) {
   const p = getActiveProfile();
   if (!p && tabName !== "onboarding") {
-    alert("Сначала заполните анкету и нажмите «Проанализировать и создать Паспорт».");
+    alert("Сначала заполните анкету или войдите по имени проекта.");
     return;
   }
   state.isEditingProfile = false;
@@ -1363,13 +1738,13 @@ function compressImageFile(file) {
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement("canvas");
-        const maxW = 460;
+        const maxW = 400; // Оптимально для быстрого сохранения в Firestore
         const scale = Math.min(1, maxW / img.width);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.7));
+        resolve(canvas.toDataURL("image/jpeg", 0.65));
       };
       img.src = e.target.result;
     };
@@ -1413,18 +1788,22 @@ function renderMultiPhotoPreview(slot, maxCount) {
   const arr = state.tempPhotos[slot] || [];
   const box = document.getElementById("prev-" + slot);
   if (!arr.length) {
-    box.innerHTML = `👗<span>Примеры в повседневной одежде (опционально, от 2 до ${maxCount} фото в разных цветах)</span>`;
+    if (slot === "pWardrobe") {
+      box.innerHTML = `👕<span>Нажмите, чтобы выбрать до ${maxCount} ракурсов вещи из галереи или камеры</span>`;
+    } else {
+      box.innerHTML = `👗<span>Примеры в повседневной одежде (опционально, от 2 до ${maxCount} фото из галереи)</span>`;
+    }
     return;
   }
   const thumbs = arr.map((url, idx) => `
     <div class="multi-preview-item">
-      <img src="${url}" alt="Образ ${idx+1}">
+      <img src="${url}" alt="Фото ${idx+1}">
       <button type="button" class="multi-remove-btn" onclick="removeMultiPhoto(event,'${slot}',${idx},${maxCount})">×</button>
     </div>
   `).join("");
   const hint = arr.length < maxCount
-    ? `Загружено ${arr.length} из ${maxCount} фото (минимум 2 рекомендовано, нажмите чтобы добавить ещё)`
-    : `Загружено максимум (${maxCount} из ${maxCount} фото) ✓`;
+    ? `Выбрано ${arr.length} из ${maxCount} фото (нажмите, чтобы добавить ещё из галереи)`
+    : `Выбрано ${maxCount} из ${maxCount} фото ✓`;
   box.innerHTML = `<div class="multi-preview-grid">${thumbs}</div><span>${hint}</span>`;
 }
 
@@ -1445,8 +1824,7 @@ function analyzeImagePixels(imageUrl) {
       const centerData = ctx.getImageData(18, 18, 24, 24).data;
       let rSum = 0, gSum = 0, bSum = 0, count = 0;
       for (let i = 0; i < centerData.length; i += 4) {
-        const r = centerData[i], g = centerData[i+1], b = centerData[i+2];
-        rSum += r; gSum += g; bSum += b; count++;
+        rSum += centerData[i]; gSum += centerData[i+1]; bSum += centerData[i+2]; count++;
       }
       const topData = ctx.getImageData(15, 2, 30, 12).data;
       let topLumSum = 0, topCount = 0;
@@ -1489,6 +1867,7 @@ function guessColorNameFromRgb(r, g, b) {
   return "сложный приглушённый оттенок";
 }
 
+// Определение цветотипа + пограничного второго варианта, если цветотип не однозначен
 async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInput, hairDye) {
   const lookList = Array.isArray(photos.pLook) ? photos.pLook : (photos.pLook ? [photos.pLook] : []);
   const faceUrl = photos.pFace || lookList[0];
@@ -1510,6 +1889,7 @@ async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInp
 
   const px = await analyzeImagePixels(faceUrl);
   let detectedColor = "soft_autumn";
+  let borderlinePair = null; // [option1, option2] если пограничный случай
   let contrast = "Средняя";
 
   if (px) {
@@ -1519,25 +1899,51 @@ async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInp
 
     if (hairDye === "warm_dye") {
       detectedColor = px.brightness > 168 ? "light_spring" : (px.brightness < 115 ? "deep_autumn" : "soft_autumn");
+      if (px.warmth <= 26) {
+        // Натуральный подтон прохладный/нейтральный, а волосы тёплые — пограничный случай!
+        borderlinePair = ["soft_autumn", "soft_summer"];
+      }
     } else if (hairDye === "cool_dye") {
       detectedColor = contrast === "Высокая" ? "cool_winter" : "soft_summer";
+      if (px.warmth > 26) {
+        borderlinePair = ["soft_summer", "soft_autumn"];
+      }
     } else if (px.warmth > 26) {
       detectedColor = px.brightness > 165 ? "light_spring" : (px.brightness < 115 ? "deep_autumn" : "soft_autumn");
+      // Если теплота на границе (26..36) или светлота на границе — предлагаем 2 варианта на выбор
+      if (px.warmth <= 36) {
+        borderlinePair = ["soft_autumn", "soft_summer"];
+      } else if (px.brightness >= 158 && px.brightness <= 174) {
+        borderlinePair = ["soft_autumn", "light_spring"];
+      } else if (px.brightness >= 108 && px.brightness <= 125) {
+        borderlinePair = ["soft_autumn", "deep_autumn"];
+      }
     } else {
       detectedColor = px.brightness < 125 ? "cool_winter" : "soft_summer";
+      if (px.warmth >= 16) {
+        borderlinePair = ["soft_summer", "soft_autumn"];
+      } else if (px.brightness >= 118 && px.brightness <= 136) {
+        borderlinePair = ["soft_summer", "cool_winter"];
+      }
     }
-  } else if (hairDye === "warm_dye") {
-    detectedColor = "soft_autumn";
-  } else if (hairDye === "cool_dye") {
-    detectedColor = "soft_summer";
+  } else {
+    // Без портретного фото цветотип всегда имеет пограничную неопределённость — даём 2 варианта на выбор
+    if (hairDye === "cool_dye") {
+      detectedColor = "soft_summer";
+      borderlinePair = ["soft_summer", "cool_winter"];
+    } else {
+      detectedColor = "soft_autumn";
+      borderlinePair = ["soft_autumn", "soft_summer"];
+    }
   }
 
   const note = px
     ? `Определено по фото: контрастность — ${contrast.toLowerCase()}, подтон кожи RGB (${Math.round(px.r)}/${Math.round(px.g)}/${Math.round(px.b)}), рост ${heightNum} см, р-р ${clothSizeStr}.`
-    : `Определено по росту (${heightNum} см), размеру (${clothSizeStr}) и оттенку волос.`;
+    : `Определено по параметрам (рост ${heightNum} см, р-р ${clothSizeStr}). Уточните цветотип из 2 ближайших вариантов во вкладке «Паспорт».`;
 
   return {
     colorType: detectedColor,
+    borderlinePair,
     bodyType: detectedBody,
     silhouette: detectedSilhouette,
     contrast,
@@ -1569,6 +1975,7 @@ function recalculateAllRecommendations(profile) {
 }
 
 async function saveProfileForm() {
+  const rawProjectKey = document.getElementById("inProjectKey").value.trim();
   const name = document.getElementById("inName").value.trim();
   const height = document.getElementById("inHeight").value.trim() || "165";
   const clothSize = document.getElementById("inClothSize").value.trim() || "48";
@@ -1591,15 +1998,15 @@ async function saveProfileForm() {
     return;
   }
 
+  const projectKey = window.cloudSync
+    ? window.cloudSync.normalizeKey(rawProjectKey || `${name}_${Date.now().toString().slice(-4)}`)
+    : (rawProjectKey || `${name}_${Date.now().toString().slice(-4)}`);
+
   const lookList = Array.isArray(state.tempPhotos.pLook) ? state.tempPhotos.pLook : [];
-  if (lookList.length > 0 && lookList.length < 2) {
-    const proceed = confirm("В графе «Примеры в повседневной одежде» загружено 1 фото (рекомендуется от 2 до 10 фото в разных цветах для точного сравнения). Продолжить с 1 фото?");
-    if (!proceed) return;
-  }
 
   const btn = document.getElementById("createProfileBtn");
   const prevBtnText = btn.textContent;
-  btn.textContent = "Анализируем антропометрию и фото...";
+  btn.textContent = "Анализируем и сохраняем в облако...";
   btn.disabled = true;
 
   let analysis = await analyzeFullProfile(state.tempPhotos, parseInt(height, 10) || 165, clothSize, silhouetteIn, hairDye);
@@ -1627,6 +2034,7 @@ async function saveProfileForm() {
     const oldColor = existing.colorType;
     const oldBody = existing.bodyType;
 
+    existing.projectKey = projectKey;
     existing.name = name;
     existing.height = height;
     existing.clothSize = clothSize;
@@ -1638,23 +2046,31 @@ async function saveProfileForm() {
     existing.dailyMakeup = dailyMakeup;
     existing.market = market;
     existing.prefs = prefs;
-    existing.photos = { ...state.tempPhotos, pLook: [...lookList] };
+    existing.photos = {
+      pFace: state.tempPhotos.pFace || null,
+      pFront: state.tempPhotos.pFront || null,
+      pSide: state.tempPhotos.pSide || null,
+      pBack: state.tempPhotos.pBack || null,
+      pLook: [...lookList]
+    };
     existing.colorType = analysis.colorType;
+    existing.borderlinePair = analysis.borderlinePair;
     existing.bodyType = analysis.bodyType;
     existing.contrast = analysis.contrast;
     existing.analysisNote = analysis.note;
 
     recalculateAllRecommendations(existing);
+    state.currentGeneratedOutfit = null;
     document.getElementById("eventOutfitResult").innerHTML = "";
 
     const typeChanged = (oldColor !== existing.colorType) || (oldBody !== existing.bodyType);
     const changeSummary = typeChanged
-      ? `Паспорт пересчитан: ${ARCHETYPES[existing.colorType].name} • ${BODY_GUIDES[existing.bodyType].name}. Все рекомендации и фасоны обновлены.`
-      : `Данные анкеты, пропорции и рекомендации обновлены.`;
+      ? `Паспорт пересчитан: ${ARCHETYPES[existing.colorType].name} • ${BODY_GUIDES[existing.bodyType].name}.`
+      : `Данные анкеты и облачный проект «${projectKey}» обновлены.`;
 
     addHistory(existing, "Обновлена анкета профиля", changeSummary);
     state.isEditingProfile = false;
-    state.tempPhotos = { pLook: [] };
+    state.tempPhotos = { pLook: [], pWardrobe: [] };
     btn.textContent = prevBtnText;
     btn.disabled = false;
     saveState();
@@ -1666,11 +2082,13 @@ async function saveProfileForm() {
 
   const profile = {
     id: "prof_" + Date.now(),
+    projectKey,
     name,
     height,
     clothSize,
     shoeSize,
     colorType: analysis.colorType,
+    borderlinePair: analysis.borderlinePair,
     bodyType: analysis.bodyType,
     silhouette: analysis.silhouette,
     proportions,
@@ -1681,25 +2099,45 @@ async function saveProfileForm() {
     analysisNote: analysis.note,
     market,
     prefs,
-    photos: { ...state.tempPhotos, pLook: [...lookList] },
+    photos: {
+      pFace: state.tempPhotos.pFace || null,
+      pFront: state.tempPhotos.pFront || null,
+      pSide: state.tempPhotos.pSide || null,
+      pBack: state.tempPhotos.pBack || null,
+      pLook: [...lookList]
+    },
     wardrobe: [],
     pins: [],
     history: [{
       date: new Date().toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
-      title: "Создан Паспорт стиля по фото",
-      detail: `${ARCHETYPES[analysis.colorType].name} • ${BODY_GUIDES[analysis.bodyType].name} • Силуэт ${analysis.silhouette}`
+      title: `Создан Паспорт (Проект: ${projectKey})`,
+      detail: `${ARCHETYPES[analysis.colorType].name} • ${BODY_GUIDES[analysis.bodyType].name}`
     }]
   };
 
   state.profiles.push(profile);
   state.activeId = profile.id;
-  state.tempPhotos = { pLook: [] };
+  state.tempPhotos = { pLook: [], pWardrobe: [] };
   btn.textContent = "Проанализировать и создать Паспорт";
   btn.disabled = false;
 
   saveState();
   renderApp();
   switchTab("outfits");
+  alert(`Паспорт готов и привязан к имени проекта: «${projectKey}».\nЗапомните это имя — по нему вы сможете войти с любого другого устройства.`);
+}
+
+function chooseBorderlineColorType(ctKey) {
+  const p = getActiveProfile();
+  if (!p || !ARCHETYPES[ctKey]) return;
+  p.colorType = ctKey;
+  p.analysisNote = `Выбран пользователем из пограничных вариантов: ${ARCHETYPES[ctKey].name}.`;
+  recalculateAllRecommendations(p);
+  state.currentGeneratedOutfit = null;
+  document.getElementById("eventOutfitResult").innerHTML = "";
+  addHistory(p, "Выбран цветотип", ARCHETYPES[ctKey].name);
+  saveState();
+  renderApp();
 }
 
 function updateProfileTypeManual() {
@@ -1709,31 +2147,75 @@ function updateProfileTypeManual() {
   p.bodyType = document.getElementById("manualBodySelect").value;
   p.analysisNote = "Уточнено пользователем вручную в разделе Паспорт.";
   recalculateAllRecommendations(p);
+  state.currentGeneratedOutfit = null;
+  document.getElementById("eventOutfitResult").innerHTML = "";
   addHistory(p, "Ручное уточнение Паспорта", `${ARCHETYPES[p.colorType].name} • ${BODY_GUIDES[p.bodyType].name}`);
   saveState();
   renderApp();
   alert("Параметры паспорта и все рекомендации обновлены!");
 }
 
-function buildMarketplaceLinks(queryText, profile, isShoes = false) {
+function buildMarketplaceLinks(queryText, profile, isShoes = false, saveMeta = null) {
   const sizeSuffix = isShoes ? `размер ${profile.shoeSize}` : `размер ${profile.clothSize}`;
   const fullQuery = `${queryText} женский ${sizeSuffix}`;
   const q = encodeURIComponent(fullQuery);
+  const wbUrl = `https://www.wildberries.ru/catalog/0/search.aspx?search=${q}`;
+  const ozonUrl = `https://www.ozon.ru/search/?text=${q}`;
+  const ymUrl = `https://market.yandex.ru/search?text=${q}`;
+  const lamodaUrl = `https://www.lamoda.ru/catalogsearch/result/?q=${q}`;
+
   const links = [];
   const m = profile.market;
+  let primaryUrl = wbUrl;
+  if (m === "ozon") primaryUrl = ozonUrl;
+
   if (m === "wb" || m === "wb_ozon" || m === "all") {
-    links.push(`<a class="mp-link" target="_blank" rel="noopener" href="https://www.wildberries.ru/catalog/0/search.aspx?search=${q}">Wildberries →</a>`);
+    links.push(`<a class="mp-link" target="_blank" rel="noopener" href="${wbUrl}">Wildberries →</a>`);
   }
   if (m === "ozon" || m === "wb_ozon" || m === "all") {
-    links.push(`<a class="mp-link" target="_blank" rel="noopener" href="https://www.ozon.ru/search/?text=${q}">Ozon →</a>`);
+    links.push(`<a class="mp-link" target="_blank" rel="noopener" href="${ozonUrl}">Ozon →</a>`);
   }
   if (m === "all") {
-    links.push(`<a class="mp-link" target="_blank" rel="noopener" href="https://market.yandex.ru/search?text=${q}">Яндекс Маркет →</a>`);
-    links.push(`<a class="mp-link" target="_blank" rel="noopener" href="https://www.lamoda.ru/catalogsearch/result/?q=${q}">Lamoda →</a>`);
+    links.push(`<a class="mp-link" target="_blank" rel="noopener" href="${ymUrl}">Яндекс Маркет →</a>`);
+    links.push(`<a class="mp-link" target="_blank" rel="noopener" href="${lamodaUrl}">Lamoda →</a>`);
   }
+
+  if (saveMeta) {
+    const safeTitle = escapeHtml(saveMeta.title).replace(/'/g, "");
+    const safeColor = escapeHtml(saveMeta.color || "").replace(/'/g, "");
+    const safeType = escapeHtml(saveMeta.itemType || "dress");
+    const safeUrl = escapeHtml(primaryUrl);
+    links.push(`<button type="button" class="save-fav-mini" onclick="quickSaveToFavorites('${safeUrl}','${safeTitle}','${safeColor}','${safeType}')">❤️ В избранное</button>`);
+  }
+
   return `<div class="mp-links">${links.join("")}</div>`;
 }
 
+// Быстрое сохранение ссылки из раздела "Образы" в "Избранное"
+function quickSaveToFavorites(url, title, color, itemType) {
+  const p = getActiveProfile();
+  if (!p) return;
+  const mpName = detectMarketplaceName(url);
+  const evalRes = evaluateTextByRules(`${title} ${color}`, p);
+  p.pins.unshift({
+    id: "fav_" + Date.now(),
+    kind: "link",
+    url,
+    mpName,
+    itemType: itemType || "dress",
+    title,
+    color,
+    desc: `${title}${color ? " (" + color + ")" : ""}`,
+    photo: null,
+    ...evalRes
+  });
+  saveState();
+  renderPins(p);
+  addHistory(p, `В Избранное из Образов: ${title}`, mpName);
+  alert(`«${title}» сохранено в раздел «Избранное»!`);
+}
+
+// 6 базовых формул с визуальным коллажем капсулы и кнопкой "В избранное" на каждой вещи
 function renderPresets(p) {
   const ct = ARCHETYPES[p.colorType];
   const c0 = ct.palette[0].name.toLowerCase();
@@ -1749,54 +2231,54 @@ function renderPresets(p) {
     {
       title: "1. Город и кафе",
       pieces: [
-        { name: `Мягкий джемпер (${c1})`, query: `джемпер женский мягкий трикотаж ${c1}` },
-        { name: `Струящиеся брюки (${c2})`, query: `брюки женские прямые мягкие ${c2}` },
-        { name: `Шёлковый платок у лица (${c5})`, query: `платок шейный шелковый ${c5}` },
-        { name: `Удобные лоферы / лодочки (${c2})`, query: `туфли или лоферы женские мягкие ${c2}`, isShoes: true }
+        { name: `Мягкий джемпер (${c1})`, color: c1, itemType: "sweater", query: `джемпер женский мягкий трикотаж ${c1}` },
+        { name: `Струящиеся брюки (${c2})`, color: c2, itemType: "pants", query: `брюки женские прямые мягкие ${c2}` },
+        { name: `Шёлковый платок у лица (${c5})`, color: c5, itemType: "bag", query: `платок шейный шелковый ${c5}` },
+        { name: `Удобные лоферы / лодочки (${c2})`, color: c2, itemType: "shoes", query: `туфли или лоферы женские мягкие ${c2}`, isShoes: true }
       ]
     },
     {
       title: "2. Деловая встреча",
       pieces: [
-        { name: `Мягкий жакет без подплечников (${c6})`, query: `жакет женский мягкий без подплечников ${c6}` },
-        { name: `Блуза с драпировкой (${c0})`, query: `блуза женская с драпировкой ${c0}` },
-        { name: `Брюки или юбка миди (${c2})`, query: `брюки женские классические мягкие ${c2}` },
-        { name: `Сумка мягкой формы (${c3})`, query: `сумка женская мягкая кожа ${c3}` }
+        { name: `Мягкий жакет без подплечников (${c6})`, color: c6, itemType: "jacket", query: `жакет женский мягкий без подплечников ${c6}` },
+        { name: `Блуза с драпировкой (${c0})`, color: c0, itemType: "blouse", query: `блуза женская с драпировкой ${c0}` },
+        { name: `Брюки или юбка миди (${c2})`, color: c2, itemType: "pants", query: `брюки женские классические мягкие ${c2}` },
+        { name: `Сумка мягкой формы (${c3})`, color: c3, itemType: "bag", query: `сумка женская мягкая кожа ${c3}` }
       ]
     },
     {
       title: "3. Вечер и театр",
       pieces: [
-        { name: `Платье миди по фигуре / комбинация (${c3})`, query: `платье миди вечернее шелк или вискоза ${c3}` },
-        { name: `Крупные серьги-капли (золото/янтарь)`, query: `серьги капли золотистые женские` },
-        { name: `Клатч или мини-сумка (${c2})`, query: `сумка клатч мягкая ${c2}` },
-        { name: `Туфли с округлым носом (${c2})`, query: `туфли женские на невысоком каблуке ${c2}`, isShoes: true }
+        { name: `Платье миди по фигуре / комбинация (${c3})`, color: c3, itemType: "dress", query: `платье миди вечернее шелк или вискоза ${c3}` },
+        { name: `Крупные серьги-капли`, color: "золото", itemType: "bag", query: `серьги капли золотистые женские` },
+        { name: `Клатч или мини-сумка (${c2})`, color: c2, itemType: "bag", query: `сумка клатч мягкая ${c2}` },
+        { name: `Туфли с округлым носом (${c2})`, color: c2, itemType: "shoes", query: `туфли женские на невысоком каблуке ${c2}`, isShoes: true }
       ]
     },
     {
       title: "4. Прогулка и природа",
       pieces: [
-        { name: `Уютный свитер (${c6})`, query: `свитер женский мягкий кашемир или шерсть ${c6}` },
-        { name: `Мягкие брюки (${c2})`, query: `брюки женские трикотажные или шерстяные ${c2}` },
-        { name: `Замшевые ботинки (${c3})`, query: `ботинки женские замшевые ${c3}`, isShoes: true },
-        { name: `Кашемировый шарф (${c0})`, query: `шарф палантин кашемир ${c0}` }
+        { name: `Уютный свитер (${c6})`, color: c6, itemType: "sweater", query: `свитер женский мягкий кашемир или шерсть ${c6}` },
+        { name: `Мягкие брюки (${c2})`, color: c2, itemType: "pants", query: `брюки женские трикотажные или шерстяные ${c2}` },
+        { name: `Замшевые ботинки (${c3})`, color: c3, itemType: "shoes", query: `ботинки женские замшевые ${c3}`, isShoes: true },
+        { name: `Кашемировый шарф (${c0})`, color: c0, itemType: "bag", query: `шарф палантин кашемир ${c0}` }
       ]
     },
     {
       title: "5. Поездка и отпуск",
       pieces: [
-        { name: `Платье миди на запах из вискозы (${c4})`, query: `платье на запах вискоза миди ${c4}` },
-        { name: `Лёгкий палантин (${c5})`, query: `палантин легкий шелк или вискоза ${c5}` },
-        { name: `Сумка кросс-боди (${c3})`, query: `сумка через плечо женская ${c3}` },
-        { name: `Сандалии с ремешками (${c1})`, query: `сандалии женские кожаные ${c1}`, isShoes: true }
+        { name: `Платье миди на запах из вискозы (${c4})`, color: c4, itemType: "dress", query: `платье на запах вискоза миди ${c4}` },
+        { name: `Лёгкий палантин (${c5})`, color: c5, itemType: "bag", query: `палантин легкий шелк или вискоза ${c5}` },
+        { name: `Сумка кросс-боди (${c3})`, color: c3, itemType: "bag", query: `сумка через плечо женская ${c3}` },
+        { name: `Сандалии с ремешками (${c1})`, color: c1, itemType: "shoes", query: `сандалии женские кожаные ${c1}`, isShoes: true }
       ]
     },
     {
       title: "6. Праздник",
       pieces: [
-        { name: `Платье из бархата или шёлка (${c8})`, query: `платье бархат или шелк миди ${c8}` },
-        { name: `Выразительная брошь или браслет`, query: `брошь женская винтажная золотистая` },
-        { name: `Нарядные туфли (${c2})`, query: `туфли женские вечерние удобный каблук ${c2}`, isShoes: true }
+        { name: `Платье из бархата или шёлка (${c8})`, color: c8, itemType: "dress", query: `платье бархат или шелк миди ${c8}` },
+        { name: `Выразительная брошь или браслет`, color: "золото", itemType: "bag", query: `брошь женская винтажная золотистая` },
+        { name: `Нарядные туфли (${c2})`, color: c2, itemType: "shoes", query: `туфли женские вечерние удобный каблук ${c2}`, isShoes: true }
       ]
     }
   ];
@@ -1804,17 +2286,151 @@ function renderPresets(p) {
   document.getElementById("presetOutfitsList").innerHTML = presets.map(item => `
     <div class="list-item">
       <strong style="font-size:15px;">${item.title}</strong>
+      <div class="capsule-collage">
+        <div class="capsule-collage-title">Фото-схема капсулы</div>
+        <div class="capsule-collage-grid">
+          ${item.pieces.map(pc => {
+            const ill = ITEM_ILLUSTRATIONS[pc.itemType] || ITEM_ILLUSTRATIONS.dress;
+            return `<div class="capsule-tile">${ill.svg}<span>${escapeHtml(pc.name)}</span></div>`;
+          }).join("")}
+        </div>
+      </div>
       ${item.pieces.map(piece => `
         <div class="outfit-piece">
           <div class="outfit-piece-title">• ${piece.name}</div>
-          ${buildMarketplaceLinks(piece.query, p, !!piece.isShoes)}
+          ${buildMarketplaceLinks(piece.query, p, !!piece.isShoes, { title: piece.name, color: piece.color, itemType: piece.itemType })}
         </div>
       `).join("")}
     </div>
   `).join("");
 }
 
-async function generateEventOutfit() {
+// Генератор детали образа по слоту и номеру варианта (seed)
+function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
+  const ct = ARCHETYPES[p.colorType];
+  const pal = ct.palette;
+  const pickColor = (offset) => pal[(seed + offset) % pal.length].name.toLowerCase();
+
+  const neckTip = p.features?.chest || p.proportions === "short_neck"
+    ? "с мягким V-вырезом или запахом"
+    : "с мягкой драпировкой или вырезом-лодочкой";
+  const waistTip = p.features?.tummy
+    ? "с мягкой посадкой и драпировкой по талии"
+    : "с акцентом на талию";
+  const sleeveTip = p.features?.arms
+    ? "со свободным рукавом 3/4"
+    : "";
+
+  if (slotIdx === 0) {
+    // Верх (или вещь из шкафа)
+    if (mode !== "shop" && goodWardrobe.length > 0) {
+      const wItem = goodWardrobe[seed % goodWardrobe.length];
+      const wPhoto = (wItem.photos && wItem.photos[0]) || wItem.photo || null;
+      return {
+        slotIdx: 0,
+        title: `1. Основа из вашего шкафа: ${wItem.title} (${wItem.color})`,
+        sub: "Вещь из вашего гардероба",
+        color: wItem.color,
+        itemType: "blouse",
+        photo: wPhoto,
+        query: null
+      };
+    }
+    const variants = [
+      { name: "Блуза с мягкой драпировкой", type: "blouse", q: "блуза женская с драпировкой" },
+      { name: "Джемпер из тонкого трикотажа", type: "sweater", q: "джемпер женский мягкий трикотаж" },
+      { name: "Топ с вырезом «сердечко» или V-вырезом", type: "blouse", q: "топ блуза женская v-вырез" }
+    ];
+    const v = variants[seed % variants.length];
+    const col = pickColor(1);
+    return {
+      slotIdx: 0,
+      title: `1. Верх: ${v.name} (${col})`,
+      sub: `Фасон ${neckTip} ${sleeveTip}`,
+      color: col,
+      itemType: v.type,
+      photo: null,
+      query: `${v.q} ${col}`
+    };
+  }
+
+  if (slotIdx === 1) {
+    const variants = [
+      { name: "Струящиеся брюки", type: "pants", q: "брюки женские прямые струящиеся" },
+      { name: "Юбка-миди по косой", type: "skirt", q: "юбка миди по косой женская" },
+      { name: "Платье-миди на запах (вместо низа)", type: "dress", q: "платье миди на запах вискоза" }
+    ];
+    const v = variants[seed % variants.length];
+    const col = pickColor(2);
+    return {
+      slotIdx: 1,
+      title: `2. Низ / основа: ${v.name} (${col})`,
+      sub: `Посадка ${waistTip}`,
+      color: col,
+      itemType: v.type,
+      photo: null,
+      query: `${v.q} ${col}`
+    };
+  }
+
+  if (slotIdx === 2) {
+    const variants = [
+      { name: "Мягкий жакет без подплечников", type: "jacket", q: "жакет женский мягкий без подплечников" },
+      { name: "Уютный кардиган на запах или пуговицах", type: "sweater", q: "кардиган женский мягкий трикотажный" },
+      { name: "Лёгкий тренч или струящийся плащ", type: "jacket", q: "тренч плащ женский мягкий" }
+    ];
+    const v = variants[seed % variants.length];
+    const col = pickColor(0);
+    return {
+      slotIdx: 2,
+      title: `3. Второй слой: ${v.name} (${col})`,
+      sub: "Создаёт вытягивающую вертикаль",
+      color: col,
+      itemType: v.type,
+      photo: null,
+      query: `${v.q} ${col}`
+    };
+  }
+
+  if (slotIdx === 3) {
+    const variants = [
+      { name: "Шёлковый платок или палантин у лица", type: "bag", q: "платок шейный шелковый женский" },
+      { name: "Крупные серьги-капли + мягкая сумка", type: "bag", q: "сумка женская мягкая кожаная" },
+      { name: "Кашемировый шарф + сумка кросс-боди", type: "bag", q: "шарф палантин женский" }
+    ];
+    const v = variants[seed % variants.length];
+    const col = pickColor(5);
+    return {
+      slotIdx: 3,
+      title: `4. Акцент и сумка: ${v.name} (${col})`,
+      sub: "Подсвечивает тон кожи и завершает образ",
+      color: col,
+      itemType: v.type,
+      photo: null,
+      query: `${v.q} ${col}`
+    };
+  }
+
+  const shoeVariants = [
+    { name: "Туфли-лодочки с округлым носом (каблук 3–4 см)", q: "туфли женские округлый нос невысокий каблук" },
+    { name: "Мягкие кожаные или замшевые лоферы", q: "лоферы женские мягкие замшевые" },
+    { name: "Аккуратные ботильоны / сандалии по сезону", q: "ботильоны женские мягкие" }
+  ];
+  const sv = shoeVariants[seed % shoeVariants.length];
+  const scol = pickColor(3);
+  return {
+    slotIdx: 4,
+    title: `5. Обувь: ${sv.name} (${scol})`,
+    sub: `Размер обуви ${p.shoeSize}`,
+    color: scol,
+    itemType: "shoes",
+    photo: null,
+    query: `${sv.q} ${scol}`,
+    isShoes: true
+  };
+}
+
+function generateEventOutfit(resetAll = true) {
   const p = getActiveProfile();
   const eventText = document.getElementById("eventInput").value.trim();
   const mode = document.getElementById("outfitMode").value;
@@ -1825,110 +2441,94 @@ async function generateEventOutfit() {
     return;
   }
 
+  if (resetAll) {
+    state.outfitVariantSeed += 1;
+    const goodWardrobe = p.wardrobe.filter(w => w.verdict !== "bad");
+    const pieces = [0, 1, 2, 3, 4].map(idx =>
+      buildSingleOutfitSlot(idx, state.outfitVariantSeed + idx, p, mode, goodWardrobe)
+    );
+    state.currentGeneratedOutfit = {
+      eventText,
+      mode,
+      usePins,
+      pieces,
+      seeds: [0, 1, 2, 3, 4].map(idx => state.outfitVariantSeed + idx)
+    };
+    addHistory(p, "Образ: " + eventText, pieces.map(x => x.title).join("; ").slice(0, 140));
+  }
+
+  renderCurrentGeneratedOutfit();
+}
+
+function regenerateOutfitSlot(slotIdx) {
+  const p = getActiveProfile();
+  const cur = state.currentGeneratedOutfit;
+  if (!p || !cur) return;
+  cur.seeds[slotIdx] = (cur.seeds[slotIdx] || 0) + 1;
+  const goodWardrobe = p.wardrobe.filter(w => w.verdict !== "bad");
+  cur.pieces[slotIdx] = buildSingleOutfitSlot(slotIdx, cur.seeds[slotIdx], p, cur.mode, goodWardrobe);
+  renderCurrentGeneratedOutfit();
+}
+
+function renderCurrentGeneratedOutfit() {
+  const p = getActiveProfile();
+  const cur = state.currentGeneratedOutfit;
+  if (!p || !cur) return;
+
   const ct = ARCHETYPES[p.colorType];
   const bt = BODY_GUIDES[p.bodyType];
-  const resBox = document.getElementById("eventOutfitResult");
-  resBox.innerHTML = `<div class="card"><p class="muted">Собираем персональный образ и подбираем ссылки на каждую деталь...</p></div>`;
-
-  if (state.ai.provider !== "builtin" && state.ai.key) {
-    const prompt = buildFullPrompt("outfit", eventText, mode, usePins);
-    const aiText = await callExternalAi(prompt);
-    if (aiText) {
-      resBox.innerHTML = `<div class="card"><h3>Рекомендация ИИ-стилиста</h3><div style="font-size:13px; white-space:pre-line;">${escapeHtml(aiText)}</div>${buildMarketplaceLinks(eventText, p)}</div>`;
-      addHistory(p, "Подбор образа: " + eventText, aiText.slice(0, 140) + "...");
-      return;
-    }
-  }
-
-  const goodWardrobe = p.wardrobe.filter(w => w.verdict !== "bad");
-  const validPins = usePins ? p.pins.filter(pin => pin.verdict !== "bad") : [];
-
-  const c0 = ct.palette[0].name.toLowerCase();
-  const c1 = ct.palette[1].name.toLowerCase();
-  const c2 = ct.palette[2].name.toLowerCase();
-  const c3 = ct.palette[3].name.toLowerCase();
-  const c4 = ct.palette[4].name.toLowerCase();
-  const c5 = ct.palette[5].name.toLowerCase();
-
-  const neckTip = p.features?.chest || p.proportions === "short_neck"
-    ? "с мягким V-вырезом или запахом (удлиняет шею и облегчает зону груди)"
-    : "с мягкой драпировкой или вырезом-лодочкой";
-  const waistTip = p.features?.tummy
-    ? "с мягкой посадкой и драпировкой по талии"
-    : "с акцентом на талию";
-  const sleeveTip = p.features?.arms
-    ? "со свободным рукавом 3/4 или мягким спущенным плечом"
-    : "";
-
-  let pieces = [];
-  if (mode !== "shop" && goodWardrobe.length > 0) {
-    goodWardrobe.slice(0, 2).forEach(w => {
-      pieces.push({
-        label: `Из вашего шкафа: ${w.title} (${w.color})`,
-        sub: "Уже есть в гардеробе — берём за основу образа",
-        query: null
-      });
-    });
-  }
-
-  pieces.push(
-    {
-      label: `1. Верх: блуза или джемпер оттенка «${c1}»`,
-      sub: `Фасон ${neckTip} ${sleeveTip}`,
-      query: `блуза или джемпер женский ${c1} ${p.features?.chest ? "v-вырез" : "мягкий"}`
-    },
-    {
-      label: `2. Низ: струящиеся брюки или юбка миди оттенка «${c2}»`,
-      sub: `Посадка ${waistTip}, пластичная матовая ткань`,
-      query: `брюки или юбка миди женские ${c2}`
-    },
-    {
-      label: `3. Второй слой (по погоде): мягкий кардиган или жакет без подплечников (${c0})`,
-      sub: "Создаёт вытягивающую вертикаль",
-      query: `кардиган или жакет женский мягкий ${c0}`
-    },
-    {
-      label: `4. Акцент у лица: шёлковый платок или палантин (${c4} / ${c5})`,
-      sub: "Подсвечивает тон кожи и делает образ завершённым",
-      query: `платок шелковый женский ${c5}`
-    },
-    {
-      label: `5. Обувь и сумка: удобная пара с округлым носом + мягкая сумка (${c3})`,
-      sub: `Размер обуви ${p.shoeSize}`,
-      query: `туфли или лоферы женские ${c3}`,
-      isShoes: true
-    }
-  );
+  const validPins = cur.usePins ? p.pins.filter(pin => pin.verdict !== "bad") : [];
 
   let pinBlock = "";
-  if (usePins && validPins.length > 0) {
+  if (cur.usePins && validPins.length > 0) {
     const lastPin = validPins[0];
     const favLabel = lastPin.kind === "link"
       ? `сохранённая вещь «${escapeHtml(lastPin.title)}»`
       : `идея «${escapeHtml(lastPin.desc)}»`;
-    pinBlock = `<p style="font-size:13px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;">❤️ <strong>Учтено из Избранного:</strong> ${favLabel} — адаптировано под ваши линии (${bt.name.split(" ")[0]}) и контрастность (${p.contrast || "средняя"}).</p>`;
+    pinBlock = `<p style="font-size:13px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;">❤️ <strong>Учтено из Избранного:</strong> ${favLabel} — адаптировано под ваши линии (${bt.name.split(" ")[0]}).</p>`;
   }
 
-  const summary = `Образ для события «${eventText}» собран в палитре «${ct.name}» с учётом силуэта ${SILHOUETTE_LABELS[p.silhouette]?.name || p.silhouette}.`;
+  // Фото-коллаж собранной капсулы (реальные фото из шкафа + мини-иллюстрации подобранных вещей)
+  const collageTiles = cur.pieces.map(pc => {
+    if (pc.photo) {
+      return `<div class="capsule-tile"><img src="${pc.photo}" alt="Вещь"><span>${escapeHtml(pc.title.replace(/^\d+\.\s*/, "").slice(0, 28))}</span></div>`;
+    }
+    const ill = ITEM_ILLUSTRATIONS[pc.itemType] || ITEM_ILLUSTRATIONS.dress;
+    return `<div class="capsule-tile">${ill.svg}<span>${escapeHtml(pc.title.replace(/^\d+\.\s*/, "").slice(0, 28))}</span></div>`;
+  }).join("");
 
+  const resBox = document.getElementById("eventOutfitResult");
   resBox.innerHTML = `
     <div class="card">
-      <span class="badge ok">Персональный комплект • р-р ${p.clothSize}</span>
-      <h3 style="margin-top:6px;">Образ под запрос: «${escapeHtml(eventText)}»</h3>
-      <p style="font-size:13px;">${summary}</p>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="badge ok">Капсула образа • р-р ${p.clothSize}</span>
+        <button type="button" class="btn secondary xs" onclick="generateEventOutfit(true)">🔄 Перегенерировать весь образ</button>
+      </div>
+      <h3 style="margin-top:8px;">Образ под запрос: «${escapeHtml(cur.eventText)}»</h3>
+      <p style="font-size:12px; color:var(--ink-muted);">Палитра: <strong>${ct.name}</strong> • Силуэт: <strong>${SILHOUETTE_LABELS[p.silhouette]?.name || p.silhouette}</strong></p>
+
+      <div class="capsule-collage">
+        <div class="capsule-collage-title">Фото / визуал данной капсулы</div>
+        <div class="capsule-collage-grid">${collageTiles}</div>
+      </div>
+
       ${pinBlock}
-      <div style="font-size:13px; font-weight:700; margin-top:8px;">Детали образа и ссылки на каждую вещь:</div>
-      ${pieces.map(pc => `
+
+      <div style="font-size:13px; font-weight:700; margin-top:8px;">Детали образа (можно заменить любую часть или сохранить в Избранное):</div>
+      ${cur.pieces.map(pc => `
         <div class="outfit-piece">
-          <div class="outfit-piece-title">${escapeHtml(pc.label)}</div>
-          <div class="outfit-piece-sub">${escapeHtml(pc.sub)}</div>
-          ${pc.query ? buildMarketplaceLinks(pc.query, p, !!pc.isShoes) : ""}
+          <div class="outfit-piece-head">
+            <div>
+              <div class="outfit-piece-title">${escapeHtml(pc.title)}</div>
+              <div class="outfit-piece-sub">${escapeHtml(pc.sub)}</div>
+            </div>
+            <button type="button" class="btn secondary xs" onclick="regenerateOutfitSlot(${pc.slotIdx})">🔄 Заменить</button>
+          </div>
+          ${pc.query ? buildMarketplaceLinks(pc.query, p, !!pc.isShoes, { title: pc.title.replace(/^\d+\.\s*/, ""), color: pc.color, itemType: pc.itemType }) : ""}
         </div>
       `).join("")}
     </div>
   `;
-
-  addHistory(p, "Образ: " + eventText, summary);
 }
 
 function evaluateTextByRules(text, p) {
@@ -1978,20 +2578,21 @@ function evaluateTextByRules(text, p) {
   };
 }
 
+// ШКАФ: несколько ракурсов в 1 вещь + редактирование
 async function addWardrobeItem() {
   const p = getActiveProfile();
   const cat = document.getElementById("wCat").value;
   let color = document.getElementById("wColor").value.trim();
   let title = document.getElementById("wTitle").value.trim();
-  const photo = state.tempPhotos["pWardrobe"] || null;
+  const photosArr = Array.isArray(state.tempPhotos["pWardrobe"]) ? [...state.tempPhotos["pWardrobe"]] : [];
 
-  if (!photo && !title && !color) {
-    alert("Загрузите фото вещи (остальные поля заполнять не обязательно).");
+  if (!photosArr.length && !title && !color) {
+    alert("Выберите хотя бы одно фото вещи из галереи или камеры.");
     return;
   }
 
-  if (!color && photo) {
-    const px = await analyzeImagePixels(photo);
+  if (!color && photosArr.length) {
+    const px = await analyzeImagePixels(photosArr[0]);
     color = px ? px.colorName : "определено по фото";
   } else if (!color) {
     color = "оттенок не указан";
@@ -2009,7 +2610,8 @@ async function addWardrobeItem() {
     cat,
     color,
     title,
-    photo,
+    photos: photosArr,
+    photo: photosArr[0] || null,
     verdict: evalRes.verdict,
     badge: evalRes.badge,
     advice: `${evalRes.whyNo} Рекомендация: ${evalRes.howFix}`,
@@ -2017,45 +2619,138 @@ async function addWardrobeItem() {
   };
 
   p.wardrobe.unshift(item);
-  state.tempPhotos["pWardrobe"] = null;
+  state.tempPhotos["pWardrobe"] = [];
   document.getElementById("wTitle").value = "";
   document.getElementById("wColor").value = "";
-  document.getElementById("prev-pWardrobe").innerHTML = `👕<span>Нажмите, чтобы сфоткать или загрузить вещь</span>`;
+  renderMultiPhotoPreview("pWardrobe", 5);
 
   saveState();
   renderWardrobe(p);
-  addHistory(p, `Шкаф: ${title} (${color})`, evalRes.badge);
+  addHistory(p, `Шкаф: ${title} (${color})`, `${evalRes.badge}, фото: ${photosArr.length} шт.`);
 }
 
 function renderWardrobe(p) {
   document.getElementById("wardrobeCount").textContent = p.wardrobe.length;
   const box = document.getElementById("wardrobeList");
   if (p.wardrobe.length === 0) {
-    box.innerHTML = `<p class="muted">Пока пусто. Просто сфоткайте вещь сверху — система сама определит оттенок и подскажет, с чем её носить.</p>`;
+    box.innerHTML = `<p class="muted">Пока пусто. Выберите 1–5 фото вещи из галереи — система определит оттенок и разберёт посадку.</p>`;
     return;
   }
 
-  box.innerHTML = p.wardrobe.map(w => `
-    <div class="list-item" style="display:flex; gap:10px; align-items:flex-start;">
-      ${w.photo ? `<img src="${w.photo}" style="width:68px; height:84px; object-fit:cover; border-radius:10px; flex-shrink:0;">` : ""}
-      <div style="flex:1;">
-        <span class="badge ${w.verdict}">${w.badge}</span>
-        <div style="font-weight:700; font-size:14px; margin-top:4px;">${escapeHtml(w.title)} <span style="font-weight:400; color:var(--ink-muted);">(${escapeHtml(w.color)})</span></div>
-        <div style="font-size:12px; color:var(--ink-muted); margin-top:3px;">${escapeHtml(w.advice)}</div>
+  box.innerHTML = p.wardrobe.map((w, idx) => {
+    const photosList = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
+    const thumbsHtml = photosList.length
+      ? `<div class="w-thumbs">${photosList.map(src => `<img src="${src}" alt="Ракурс">`).join("")}</div>`
+      : "";
+
+    return `
+      <div class="list-item">
+        ${thumbsHtml}
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <span class="badge ${w.verdict}">${w.badge}</span>
+            <div style="font-weight:700; font-size:14px; margin-top:4px;">${escapeHtml(w.title)} <span style="font-weight:400; color:var(--ink-muted);">(${escapeHtml(w.color)})</span></div>
+          </div>
+          <button type="button" class="btn secondary xs" onclick="openEditWardrobeModal(${idx})">✏️ Изменить</button>
+        </div>
+        <div style="font-size:12px; color:var(--ink-muted); margin-top:4px;">${escapeHtml(w.advice)}</div>
         <div style="font-size:11px; font-weight:700; margin-top:6px;">Что докупить в комплект:</div>
-        ${buildMarketplaceLinks(w.buyQuery, p)}
+        ${buildMarketplaceLinks(w.buyQuery, p, false, { title: w.buyQuery, color: "", itemType: "blouse" })}
       </div>
+    `;
+  }).join("");
+}
+
+function openEditWardrobeModal(idx) {
+  const p = getActiveProfile();
+  const w = p.wardrobe[idx];
+  if (!w) return;
+  document.getElementById("editWIndex").value = idx;
+  document.getElementById("editWCat").value = w.cat || "Вещь из гардероба";
+  document.getElementById("editWTitle").value = w.title || "";
+  document.getElementById("editWColor").value = w.color || "";
+  if (!Array.isArray(w.photos)) {
+    w.photos = w.photo ? [w.photo] : [];
+  }
+  renderEditWardrobeThumbs(w.photos);
+  document.getElementById("editWardrobeModal").classList.add("open");
+}
+
+function renderEditWardrobeThumbs(photos) {
+  const box = document.getElementById("editWPhotosPreview");
+  box.innerHTML = photos.map((src, pIdx) => `
+    <div style="position:relative; flex-shrink:0;">
+      <img src="${src}" alt="Ракурс ${pIdx+1}">
+      <button type="button" class="multi-remove-btn" onclick="removeExistingWardrobePhoto(${pIdx})">×</button>
     </div>
   `).join("");
 }
 
+async function addPhotosToExistingWardrobe(input) {
+  const idx = parseInt(document.getElementById("editWIndex").value, 10);
+  const p = getActiveProfile();
+  const w = p.wardrobe[idx];
+  if (!w) return;
+  const files = Array.from(input.files || []);
+  for (const f of files) {
+    if (w.photos.length >= 6) break;
+    const url = await compressImageFile(f);
+    w.photos.push(url);
+  }
+  w.photo = w.photos[0] || null;
+  input.value = "";
+  renderEditWardrobeThumbs(w.photos);
+}
+
+function removeExistingWardrobePhoto(pIdx) {
+  const idx = parseInt(document.getElementById("editWIndex").value, 10);
+  const p = getActiveProfile();
+  const w = p.wardrobe[idx];
+  if (!w) return;
+  w.photos.splice(pIdx, 1);
+  w.photo = w.photos[0] || null;
+  renderEditWardrobeThumbs(w.photos);
+}
+
+function saveEditedWardrobeItem() {
+  const idx = parseInt(document.getElementById("editWIndex").value, 10);
+  const p = getActiveProfile();
+  const w = p.wardrobe[idx];
+  if (!w) return;
+
+  w.cat = document.getElementById("editWCat").value;
+  w.title = document.getElementById("editWTitle").value.trim() || w.cat;
+  w.color = document.getElementById("editWColor").value.trim() || "оттенок не указан";
+
+  const evalRes = evaluateTextByRules(`${w.cat} ${w.title} ${w.color}`, p);
+  w.verdict = evalRes.verdict;
+  w.badge = evalRes.badge;
+  w.advice = `${evalRes.whyNo} Рекомендация: ${evalRes.howFix}`;
+
+  saveState();
+  closeModals();
+  renderWardrobe(p);
+  addHistory(p, `Изменена вещь в шкафу: ${w.title}`, w.badge);
+}
+
+function deleteWardrobeItem() {
+  const idx = parseInt(document.getElementById("editWIndex").value, 10);
+  const p = getActiveProfile();
+  if (!p) return;
+  p.wardrobe.splice(idx, 1);
+  saveState();
+  closeModals();
+  renderWardrobe(p);
+}
+
+// ПРИМЕРОЧНАЯ
 async function analyzeFitting() {
   const p = getActiveProfile();
   let note = document.getElementById("fittingNote").value.trim();
   const photo = state.tempPhotos["pFitting"] || null;
 
   if (!note && !photo) {
-    alert("Сфотографируйте вещь в примерочной (описывать текстом не обязательно).");
+    alert("Выберите фото из примерочной (описывать текстом не обязательно).");
     return;
   }
 
@@ -2063,7 +2758,7 @@ async function analyzeFitting() {
   resBox.innerHTML = `<div class="card"><p class="muted">Анализируем фото из примерочной, оттенок и посадку...</p></div>`;
 
   if (state.ai.provider !== "builtin" && state.ai.key) {
-    const prompt = buildFullPrompt("fitting", note || "Оценка вещи по фото из примерочной (цвет, фасон, посадка)");
+    const prompt = buildFullPrompt("fitting", note || "Оценка вещи по фото из примерочной");
     const aiText = await callExternalAi(prompt, photo);
     if (aiText) {
       resBox.innerHTML = `<div class="card"><h3>Вердикт примерочной (ИИ)</h3><div style="font-size:13px; white-space:pre-line;">${escapeHtml(aiText)}</div></div>`;
@@ -2081,6 +2776,7 @@ async function analyzeFitting() {
   const evalInput = note || detectedColorStr || "мягкий трикотаж";
   const evalRes = evaluateTextByRules(evalInput, p);
   const ct = ARCHETYPES[p.colorType];
+  const simQuery = `${note || "платье или блуза"} ${ct.palette[0].name.toLowerCase()}`;
 
   resBox.innerHTML = `
     <div class="card">
@@ -2091,7 +2787,7 @@ async function analyzeFitting() {
       <p style="font-size:13px;"><strong>На что обратить внимание:</strong> ${evalRes.whyNo}</p>
       <p style="font-size:13px;"><strong>Как стилизовать:</strong> ${evalRes.howFix}</p>
       <div style="font-size:12px; font-weight:700; margin-top:8px;">Похожие удачные модели в вашей палитре на маркетплейсах:</div>
-      ${buildMarketplaceLinks(`${note || "платье или блуза"} ${ct.palette[0].name.toLowerCase()}`, p)}
+      ${buildMarketplaceLinks(simQuery, p, false, { title: simQuery, color: ct.palette[0].name, itemType: "dress" })}
     </div>
   `;
 
@@ -2153,7 +2849,7 @@ function addFavLinkItem() {
   document.getElementById("favUrl").value = "";
   document.getElementById("favColor").value = "";
   document.getElementById("favTitle").value = "";
-  document.getElementById("prev-pFavLink").innerHTML = `🖼️<span>Скриншот карточки товара (необязательно — иначе создастся мини-иллюстрация)</span>`;
+  document.getElementById("prev-pFavLink").innerHTML = `🖼️<span>Фото/скриншот из галереи (необязательно — иначе создастся мини-иллюстрация)</span>`;
 
   saveState();
   renderPins(p);
@@ -2166,7 +2862,7 @@ function addPinItem() {
   const photo = state.tempPhotos["pPin"] || null;
 
   if (!desc && !photo) {
-    alert("Загрузите фото образа или опишите понравившийся стиль.");
+    alert("Выберите фото образа или опишите понравившийся стиль.");
     return;
   }
 
@@ -2184,7 +2880,7 @@ function addPinItem() {
   p.pins.unshift(pin);
   state.tempPhotos["pPin"] = null;
   document.getElementById("pinDesc").value = "";
-  document.getElementById("prev-pPin").innerHTML = `📌<span>Загрузить фото/скриншот понравившегося образа</span>`;
+  document.getElementById("prev-pPin").innerHTML = `📌<span>Выбрать фото/скриншот из галереи</span>`;
 
   saveState();
   renderPins(p);
@@ -2194,7 +2890,7 @@ function addPinItem() {
 function renderPins(p) {
   const grid = document.getElementById("pinsGrid");
   if (p.pins.length === 0) {
-    grid.innerHTML = `<div class="card" style="grid-column:1/-1;"><p class="muted" style="margin:0;">В Избранном пока пусто. Сохраняйте ссылки на товары с маркетплейсов или понравившиеся образы — система покажет мини-иллюстрацию и разберёт сочетаемость.</p></div>`;
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1;"><p class="muted" style="margin:0;">В Избранном пока пусто. Сохраняйте ссылки на товары (в том числе прямо из конструктора образов) или понравившиеся луки.</p></div>`;
     return;
   }
 
@@ -2291,26 +2987,30 @@ function getBestPhotoAngles(p) {
 
   return [
     {
-      title: "1. Высота камеры (главный секрет пропорций)",
+      title: "1. Высота камеры (точка съёмки)",
+      svg: POSE_SVGS.camera_height,
       desc: isPetite
-        ? `При росте ${p.height} см держите камеру на уровне солнечного сплетения или талии (чуть ниже груди) и просите снимать с расстояния 2–3 метров с лёгким зумом 1.5x–2x. Съёмка сверху вниз «съедает» рост и укорачивает ноги.`
+        ? `При росте ${p.height} см держите камеру на уровне талии или солнечного сплетения и снимайте с расстояния 2–3 м с лёгким зумом 1.5x–2x. Камера сверху «съедает» рост.`
         : `Держите камеру на уровне пояса или груди, оставляя немного воздуха над головой — так сохраняется естественная вертикаль роста ${p.height} см.`
     },
     {
       title: "2. Поворот корпуса и постановка ног",
+      svg: POSE_SVGS.body_angle,
       desc: hasChestOrTummy
-        ? "Встаньте вполоборота (30–45° к камере), перенесите вес на дальнюю ногу, а ближнюю чуть выдвиньте вперёд на носок. Это создаёт диагональ, визуально вытягивает талию и делает силуэт легче."
-        : "Лёгкий разворот плеч на 30° от камеры и одна нога на полшага вперёд добавляют динамики и убирают статичность «паспортного» кадра."
+        ? "Встаньте вполоборота (30–45° к камере), перенесите вес на дальнюю ногу, а ближнюю выдвиньте чуть вперёд на носок. Диагональ визуально вытягивает талию."
+        : "Лёгкий разворот плеч на 30° от камеры и одна нога на полшага вперёд добавляют живости и убирают статичность кадра."
     },
     {
-      title: "3. Портретный ракурс и положение головы",
+      title: "3. Портретный ракурс и свет",
+      svg: POSE_SVGS.portrait_34,
       desc: isRomantic
-        ? "Для мягких черт лица идеален поворот головы на три четверти (3/4) с лёгким наклоном подбородка вперёд и чуть вниз. Свет должен падать спереди-сбоку (от окна), чтобы подсветить глаза и смягчить овал."
-        : "Поворот 3/4 или прямой взгляд при мягком фронтальном свете от окна подчеркнёт скулы и линию шеи."
+        ? "Поверните голову на три четверти (3/4), чуть подав подбородок вперёд и вниз. Свет от окна должен падать спереди-сбоку, чтобы смягчить черты и подсветить глаза."
+        : "Поворот 3/4 или прямой взгляд при мягком свете от окна подчеркнёт овал лица и линию шеи."
     },
     {
-      title: "4. Положение рук",
-      desc: "Не прижимайте руки плотно к бокам: положите ладонь на талию, возьмите сумку, поправьте прядь волос или край жакета — зазор между рукой и корпусом мгновенно рисует стройную талию."
+      title: "4. Положение рук и акценты",
+      svg: POSE_SVGS.hands_pose,
+      desc: "Не прижимайте руки к телу: положите ладонь на талию, возьмите сумку или поправьте край жакета — зазор между рукой и корпусом делает силуэт стройнее."
     }
   ];
 }
@@ -2331,7 +3031,32 @@ function showTheoryTab(tabId, btnEl) {
       ? "Высокая контрастность: вам идут выразительные сочетания светлого и тёмного из вашей палитры (например, крем + горький шоколад)."
       : "Мягкая / средняя контрастность: избегайте резких перепадов, лучше собирать плавные монохромные и нюансные сочетания (кэмел + тауп, крем + олива).";
 
+    // Блок выбора из 2 вариантов, если цветотип пограничный
+    let borderlineHtml = "";
+    if (Array.isArray(p.borderlinePair) && p.borderlinePair.length === 2) {
+      const [k1, k2] = p.borderlinePair;
+      const a1 = ARCHETYPES[k1];
+      const a2 = ARCHETYPES[k2];
+      borderlineHtml = `
+        <div class="card" style="border-color: var(--accent);">
+          <h3>⚖️ Пограничный цветотип: выберите, что вам ближе</h3>
+          <p class="muted">По освещению на фото возможны два близких типажа. Нажмите на тот, чьё описание и оттенки точнее совпадают с вашей внешностью у окна:</p>
+          <div class="borderline-grid">
+            <div class="borderline-card ${p.colorType === k1 ? "selected" : ""}" onclick="chooseBorderlineColorType('${k1}')">
+              <strong>${a1.name} ${p.colorType === k1 ? "✓" : ""}</strong>
+              <p style="font-size:11px; color:var(--ink-muted); margin:6px 0 0;">${a1.shortDesc}</p>
+            </div>
+            <div class="borderline-card ${p.colorType === k2 ? "selected" : ""}" onclick="chooseBorderlineColorType('${k2}')">
+              <strong>${a2.name} ${p.colorType === k2 ? "✓" : ""}</strong>
+              <p style="font-size:11px; color:var(--ink-muted); margin:6px 0 0;">${a2.shortDesc}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     box.innerHTML = `
+      ${borderlineHtml}
       <div class="card">
         <h3>Цветотип: ${ct.name} • Контраст: ${p.contrast || "Средняя"}</h3>
         <p style="font-size:12px; color:var(--olive); margin-bottom:8px;">${escapeHtml(p.analysisNote || "")}</p>
@@ -2349,7 +3074,7 @@ function showTheoryTab(tabId, btnEl) {
       </div>
 
       <div class="card">
-        <h3>Ручная корректировка (если делали дрейп-тест у окна)</h3>
+        <h3>Ручная корректировка (все 5 цветотипов)</h3>
         <label class="field-label">Цветотип</label>
         <select id="manualColorSelect">
           <option value="soft_autumn" ${p.colorType==='soft_autumn'?'selected':''}>Мягкая осень</option>
@@ -2405,27 +3130,42 @@ function showTheoryTab(tabId, btnEl) {
       </div>
 
       <div class="card">
-        <h3>Рекомендуемые фасоны одежды под ваши параметры</h3>
+        <h3>Рекомендуемые фасоны одежды (с иллюстрациями)</h3>
         <div class="garment-grid">
           <div class="garment-box">
-            <strong>Тип выреза и горловины</strong>
-            <span>${g.neckline}${chestNote}</span>
+            <div class="garment-illus">${g.neckline.svg}</div>
+            <div>
+              <strong>Тип выреза и горловины</strong>
+              <span>${g.neckline.text}${chestNote}</span>
+            </div>
           </div>
           <div class="garment-box">
-            <strong>Платья (длина и крой)</strong>
-            <span>${g.dresses}${tummyNote}</span>
+            <div class="garment-illus">${g.dresses.svg}</div>
+            <div>
+              <strong>Платья (длина и крой)</strong>
+              <span>${g.dresses.text}${tummyNote}</span>
+            </div>
           </div>
           <div class="garment-box">
-            <strong>Юбки</strong>
-            <span>${g.skirts}</span>
+            <div class="garment-illus">${g.skirts.svg}</div>
+            <div>
+              <strong>Юбки</strong>
+              <span>${g.skirts.text}</span>
+            </div>
           </div>
           <div class="garment-box">
-            <strong>Брюки и джинсы</strong>
-            <span>${g.pants}</span>
+            <div class="garment-illus">${g.pants.svg}</div>
+            <div>
+              <strong>Брюки и джинсы</strong>
+              <span>${g.pants.text}</span>
+            </div>
           </div>
           <div class="garment-box">
-            <strong>Кофты, блузы, джемперы и жакеты</strong>
-            <span>${g.tops}${armsNote}</span>
+            <div class="garment-illus">${g.tops.svg}</div>
+            <div>
+              <strong>Кофты, блузы, джемперы и жакеты</strong>
+              <span>${g.tops.text}${armsNote}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -2434,14 +3174,19 @@ function showTheoryTab(tabId, btnEl) {
     const angles = getBestPhotoAngles(p);
     box.innerHTML = `
       <div class="card">
-        <h3>Лучший ракурс для фото (на основе ваших данных)</h3>
+        <h3>Лучший ракурс для фото (с примерами-схемами)</h3>
         <p class="muted">Персональные рекомендации по съёмке для роста ${p.height} см, типажа «${bt.name.split(" ")[0]}» и силуэта ${sil.name}:</p>
-        ${angles.map(a => `
-          <div class="list-item">
-            <strong style="font-size:14px; color:var(--accent);">${a.title}</strong>
-            <div style="font-size:13px; margin-top:4px;">${a.desc}</div>
-          </div>
-        `).join("")}
+        <div class="garment-grid">
+          ${angles.map(a => `
+            <div class="garment-box">
+              <div class="garment-illus">${a.svg}</div>
+              <div>
+                <strong>${a.title}</strong>
+                <span>${a.desc}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
       </div>
     `;
   } else if (tabId === "t-beauty") {
@@ -2499,12 +3244,12 @@ function openProfileModal() {
   editBtn.style.display = getActiveProfile() ? "inline-flex" : "none";
 
   if (!state.profiles.length) {
-    list.innerHTML = `<p class="muted">Пока нет сохранённых профилей.</p>`;
+    list.innerHTML = `<p class="muted">Пока нет локально открытых профилей.</p>`;
   } else {
     list.innerHTML = state.profiles.map(pr => `
       <div class="list-item" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <strong>${escapeHtml(pr.name)}</strong>
+          <strong>${escapeHtml(pr.name)}</strong> <span style="font-size:11px; color:var(--olive);">[${escapeHtml(pr.projectKey || "")}]</span>
           <div style="font-size:11px; color:var(--ink-muted);">${ARCHETYPES[pr.colorType].name} • р-р ${pr.clothSize}</div>
         </div>
         <button class="btn sm ${pr.id === state.activeId ? "olive" : "secondary"}" onclick="selectProfile('${pr.id}')">
@@ -2519,7 +3264,7 @@ function openProfileModal() {
 function selectProfile(id) {
   state.activeId = id;
   state.isEditingProfile = false;
-  saveState();
+  saveStateLocal();
   closeModals();
   renderApp();
 }
@@ -2527,7 +3272,7 @@ function selectProfile(id) {
 function startNewProfile() {
   state.activeId = null;
   state.isEditingProfile = false;
-  state.tempPhotos = { pLook: [] };
+  state.tempPhotos = { pLook: [], pWardrobe: [] };
   closeModals();
   renderApp();
 }
@@ -2547,7 +3292,7 @@ function saveAiSettings() {
     model: document.getElementById("aiModel").value.trim(),
     key: document.getElementById("aiKey").value.trim()
   };
-  saveState();
+  saveStateLocal();
   closeModals();
   renderApp();
 }
@@ -2570,7 +3315,7 @@ function copyBridgePrompt(type) {
   const prompt = buildFullPrompt(type, text);
   if (navigator.clipboard) {
     navigator.clipboard.writeText(prompt);
-    alert("Промпт с вашими параметрами скопирован! Вставьте его в любой удобный ИИ-чат (ChatGPT, DeepSeek, Claude, Gemini, Алису).");
+    alert("Промпт с вашими параметрами скопирован! Вставьте его в любой удобный ИИ-чат.");
   } else {
     prompt("Скопируйте промпт вручную:", prompt);
   }
@@ -2621,7 +3366,7 @@ function shareApp() {
     }).catch(() => {});
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(inviteUrl);
-    alert("Ссылка-приглашение скопирована! Когда подруга откроет её, у неё запустится чистая анкета без ваших личных данных:\n" + inviteUrl);
+    alert("Ссылка-приглашение для друзей скопирована (у друга откроется чистая анкета без ваших данных):\n" + inviteUrl);
   }
 }
 
