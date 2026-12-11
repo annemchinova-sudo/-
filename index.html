@@ -418,68 +418,6 @@
     border-color: var(--olive);
   }
 
-  /* Real Photo Capsule Grid */
-  .capsule-collage {
-    background: #F6F0E8;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px;
-    margin: 10px 0;
-  }
-  .capsule-collage-title {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--ink-muted);
-    margin-bottom: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .capsule-collage-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-  @media (min-width: 440px) {
-    .capsule-collage-grid { grid-template-columns: repeat(4, 1fr); }
-  }
-  .capsule-tile {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 5px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    position: relative;
-  }
-  .capsule-tile img {
-    width: 100%;
-    height: 110px;
-    object-fit: cover;
-    border-radius: 7px;
-    background: #F3ECE2;
-  }
-  .capsule-tile span {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-top: 5px;
-    line-height: 1.25;
-  }
-  .capsule-tag {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: rgba(44, 37, 32, 0.72);
-    color: #fff;
-    font-size: 9px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 6px;
-  }
-
   .outfit-piece {
     background: #FCFBF9;
     border: 1px solid var(--border);
@@ -914,7 +852,7 @@
   <section id="view-outfits" class="view">
     <div class="card">
       <h2>Конструктор образов</h2>
-      <p class="muted">Опишите событие — система соберёт капсулу из реальных фото вещей и ссылок. Вы можете перегенерировать весь образ целиком или заменить любую отдельную деталь.</p>
+      <p class="muted">Опишите событие — система соберёт комплект из вашего шкафа или подберёт вещи со ссылками. Вы можете перегенерировать весь образ целиком или заменить любую отдельную деталь.</p>
 
       <label class="field-label">Куда собираетесь? (событие, погода, настроение)</label>
       <textarea id="eventInput" placeholder="Например: встреча с подругами в кафе, прохладно, хочу выглядеть женственно и уютно без каблуков"></textarea>
@@ -923,7 +861,7 @@
       <select id="outfitMode">
         <option value="mix">Микс: вещи из моего шкафа + что докупить</option>
         <option value="wardrobe">Только из моих загруженных вещей</option>
-        <option value="shop">Собрать новый образ (с фото и ссылками на каждую деталь)</option>
+        <option value="shop">Собрать новый образ (со ссылками на каждую деталь)</option>
       </select>
 
       <label class="checkbox-row">
@@ -938,8 +876,8 @@
     <div id="eventOutfitResult"></div>
 
     <div class="card">
-      <h3>6 базовых формул под ваш типаж (с реальными фото капсулы)</h3>
-      <p class="muted">Нажмите «🔄 Обновить формулу» или замените отдельную вещь в любом из 6 образов:</p>
+      <h3>6 базовых формул под ваш типаж</h3>
+      <p class="muted">Нажмите «🔄 Обновить образ» или замените отдельную вещь в любом из 6 комплектов:</p>
       <div id="presetOutfitsList"></div>
     </div>
   </section>
@@ -1281,7 +1219,7 @@
 </script>
 
 <script>
-// Реалистичные фото-изображения категорий одежды для капсул (генерируются в чистые студийные фото-карточки в цвет вещи)
+// Студийные фото-карточки для раздела «Избранное» (когда не прикреплён скриншот карточки товара)
 function getRealGarmentPhotoUrl(itemType, hexColor) {
   const bg = "#F7F3EE";
   const c = hexColor || "#B65B3A";
@@ -1903,7 +1841,6 @@ function renderMultiPhotoPreview(slot, maxCount) {
   box.innerHTML = `<div class="multi-preview-grid">${thumbs}</div><span>${hint}</span>`;
 }
 
-// Расширенный колористический анализ пикселей (учитывает неон/кислотность, температуру, светлоту и контраст)
 function analyzeImagePixels(imageUrl) {
   return new Promise((resolve) => {
     if (!imageUrl) {
@@ -2310,7 +2247,7 @@ function quickSaveToFavorites(url, title, color, itemType, hexColor) {
   alert(`«${title}» сохранено в раздел «Избранное»!`);
 }
 
-// 6 БАЗОВЫХ ФОРМУЛ: реальные фото вещей + возможность перегенерировать весь образ или отдельную деталь
+// 6 БАЗОВЫХ ФОРМУЛ: без блока «Фото вещей капсулы», с перегенерацией всего образа и каждой детали
 function buildPresetOutfitData(presetIdx, p) {
   const ct = ARCHETYPES[p.colorType];
   const pal = ct.palette;
@@ -2419,30 +2356,17 @@ function renderPresets(p) {
           <strong style="font-size:15px;">${item.title}</strong>
           <button type="button" class="btn secondary xs" onclick="regeneratePresetAll(${presetIdx})">🔄 Обновить образ</button>
         </div>
-        <div class="capsule-collage">
-          <div class="capsule-collage-title">Фото вещей капсулы</div>
-          <div class="capsule-collage-grid">
-            ${item.pieces.map(pc => {
-              const imgUrl = getRealGarmentPhotoUrl(pc.itemType, pc.hex);
-              return `<div class="capsule-tile"><img src="${imgUrl}" alt="${escapeHtml(pc.name)}"><span>${escapeHtml(pc.name)}</span></div>`;
-            }).join("")}
-          </div>
-        </div>
-        ${item.pieces.map(piece => {
-          const thumbUrl = getRealGarmentPhotoUrl(piece.itemType, piece.hex);
-          return `
-            <div class="outfit-piece">
-              <img class="outfit-piece-thumb" src="${thumbUrl}" alt="${escapeHtml(piece.name)}">
-              <div class="outfit-piece-body">
-                <div class="outfit-piece-head">
-                  <div class="outfit-piece-title">${piece.name}</div>
-                  <button type="button" class="btn secondary xs" onclick="regeneratePresetSlot(${presetIdx}, ${piece.slotIdx})">🔄 Заменить</button>
-                </div>
-                ${buildMarketplaceLinks(piece.query, p, !!piece.isShoes, { title: piece.name, color: piece.color, itemType: piece.itemType, hex: piece.hex })}
+        ${item.pieces.map(piece => `
+          <div class="outfit-piece">
+            <div class="outfit-piece-body">
+              <div class="outfit-piece-head">
+                <div class="outfit-piece-title">${piece.name}</div>
+                <button type="button" class="btn secondary xs" onclick="regeneratePresetSlot(${presetIdx}, ${piece.slotIdx})">🔄 Заменить</button>
               </div>
+              ${buildMarketplaceLinks(piece.query, p, !!piece.isShoes, { title: piece.name, color: piece.color, itemType: piece.itemType, hex: piece.hex })}
             </div>
-          `;
-        }).join("")}
+          </div>
+        `).join("")}
       </div>
     `;
   }).join("");
@@ -2450,7 +2374,7 @@ function renderPresets(p) {
   document.getElementById("presetOutfitsList").innerHTML = html;
 }
 
-// Конструктор образов под событие с реальными фото капсулы и заменой любой детали
+// Конструктор образов под событие (без блока «Фото вещей капсулы», реальное фото показывается только у вещей из вашего шкафа)
 function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
   const ct = ARCHETYPES[p.colorType];
   const pal = ct.palette;
@@ -2469,7 +2393,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
   if (slotIdx === 0) {
     if (mode !== "shop" && goodWardrobe.length > 0) {
       const wItem = goodWardrobe[seed % goodWardrobe.length];
-      const wPhoto = (wItem.photos && wItem.photos[0]) || wItem.photo || getRealGarmentPhotoUrl("blouse", pal[1].hex);
+      const wPhoto = (wItem.photos && wItem.photos[0]) || wItem.photo || null;
       return {
         slotIdx: 0,
         title: `1. Из вашего шкафа: ${wItem.title} (${wItem.color})`,
@@ -2497,16 +2421,15 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
       color: col,
       hex: palItem.hex,
       itemType: v.type,
-      photo: getRealGarmentPhotoUrl(v.type, palItem.hex),
+      photo: null,
       query: `${v.q} ${col}`
     };
   }
 
   if (slotIdx === 1) {
-    // Если в шкафу есть вторая подходящая вещь (например, низ), в режиме mix можно подставлять и её
     if (mode === "wardrobe" && goodWardrobe.length > 1) {
       const wItem = goodWardrobe[(seed + 1) % goodWardrobe.length];
-      const wPhoto = (wItem.photos && wItem.photos[0]) || wItem.photo || getRealGarmentPhotoUrl("pants", pal[2].hex);
+      const wPhoto = (wItem.photos && wItem.photos[0]) || wItem.photo || null;
       return {
         slotIdx: 1,
         title: `2. Из вашего шкафа: ${wItem.title} (${wItem.color})`,
@@ -2534,7 +2457,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
       color: col,
       hex: palItem.hex,
       itemType: v.type,
-      photo: getRealGarmentPhotoUrl(v.type, palItem.hex),
+      photo: null,
       query: `${v.q} ${col}`
     };
   }
@@ -2555,7 +2478,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
       color: col,
       hex: palItem.hex,
       itemType: v.type,
-      photo: getRealGarmentPhotoUrl(v.type, palItem.hex),
+      photo: null,
       query: `${v.q} ${col}`
     };
   }
@@ -2576,7 +2499,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
       color: col,
       hex: palItem.hex,
       itemType: v.type,
-      photo: getRealGarmentPhotoUrl(v.type, palItem.hex),
+      photo: null,
       query: `${v.q} ${col}`
     };
   }
@@ -2596,7 +2519,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
     color: scol,
     hex: palItem.hex,
     itemType: "shoes",
-    photo: getRealGarmentPhotoUrl("shoes", palItem.hex),
+    photo: null,
     query: `${sv.q} ${scol}`,
     isShoes: true
   };
@@ -2660,38 +2583,22 @@ function renderCurrentGeneratedOutfit() {
     pinBlock = `<p style="font-size:13px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;">❤️ <strong>Учтено из Избранного:</strong> ${favLabel} — адаптировано под ваши линии (${bt.name.split(" ")[0]}).</p>`;
   }
 
-  const collageTiles = cur.pieces.map(pc => {
-    const tagHtml = pc.isFromWardrobe ? `<span class="capsule-tag">Мой шкаф</span>` : "";
-    return `
-      <div class="capsule-tile">
-        ${tagHtml}
-        <img src="${pc.photo}" alt="${escapeHtml(pc.title)}">
-        <span>${escapeHtml(pc.title.replace(/^\d+\.\s*/, "").slice(0, 32))}</span>
-      </div>
-    `;
-  }).join("");
-
   const resBox = document.getElementById("eventOutfitResult");
   resBox.innerHTML = `
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="badge ok">Капсула образа • р-р ${p.clothSize}</span>
+        <span class="badge ok">Комплект образа • р-р ${p.clothSize}</span>
         <button type="button" class="btn secondary xs" onclick="generateEventOutfit(true)">🔄 Перегенерировать весь образ</button>
       </div>
       <h3 style="margin-top:8px;">Образ под запрос: «${escapeHtml(cur.eventText)}»</h3>
       <p style="font-size:12px; color:var(--ink-muted);">Палитра: <strong>${ct.name}</strong> • Силуэт: <strong>${SILHOUETTE_LABELS[p.silhouette]?.name || p.silhouette}</strong></p>
-
-      <div class="capsule-collage">
-        <div class="capsule-collage-title">Фото вещей данной капсулы</div>
-        <div class="capsule-collage-grid">${collageTiles}</div>
-      </div>
 
       ${pinBlock}
 
       <div style="font-size:13px; font-weight:700; margin-top:8px;">Детали образа (можно заменить любую вещь отдельно):</div>
       ${cur.pieces.map(pc => `
         <div class="outfit-piece">
-          <img class="outfit-piece-thumb" src="${pc.photo}" alt="${escapeHtml(pc.title)}">
+          ${pc.photo ? `<img class="outfit-piece-thumb" src="${pc.photo}" alt="${escapeHtml(pc.title)}">` : ""}
           <div class="outfit-piece-body">
             <div class="outfit-piece-head">
               <div>
@@ -2708,13 +2615,12 @@ function renderCurrentGeneratedOutfit() {
   `;
 }
 
-// Усиленная проверка по расширенной анти-палитре + фото (честная оценка, без шаблонного "Подходит отлично")
+// Усиленная проверка по расширенной анти-палитре + фото
 function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
   const ct = ARCHETYPES[p.colorType];
   const bt = BODY_GUIDES[p.bodyType];
   const low = text.toLowerCase();
 
-  // Проверяем совпадение с расширенной анти-палитрой (и по словам, и по пунктам anti[])
   let matchedAnti = ct.anti.find(a => low.includes(a.bad.toLowerCase().split(" ")[0]));
   const hasBadColorWord = ct.badColorWords.some(w => low.includes(w));
   const hasGoodColorWord = ct.goodColorWords.some(w => low.includes(w));
@@ -2774,7 +2680,6 @@ function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
     };
   }
 
-  // Если загружено только фото без описания фасона и без внешнего ИИ — честно предупреждаем про проверку кроя
   if (hasPhoto && !hasGoodColorWord) {
     return {
       verdict: "warn",
@@ -2846,7 +2751,6 @@ async function addWardrobeItem() {
   addHistory(p, `Шкаф: ${title} (${color})`, `${evalRes.badge}, фото: ${photosArr.length} шт.`);
 }
 
-// Подбор сочетаний для конкретной вещи из других вещей в шкафу
 function getWardrobePairings(targetItem, allItems, profile) {
   const others = allItems.filter(x => x.id !== targetItem.id);
   if (!others.length) {
@@ -3018,7 +2922,7 @@ function deleteWardrobeItem() {
   renderWardrobe(p);
 }
 
-// ПРИМЕРОЧНАЯ: честная оценка по расширенной анти-палитре и пикселям
+// ПРИМЕРОЧНАЯ
 async function analyzeFitting() {
   const p = getActiveProfile();
   let note = document.getElementById("fittingNote").value.trim();
