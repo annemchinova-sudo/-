@@ -1669,6 +1669,7 @@ const POSE_SVGS = {
 const BODY_GUIDES = {
   romantic: {
     name: "Романтик (Мягкая пластика)",
+    shortDesc: "Округлые плавные линии, узкие покатые плечи, выраженная талия, мягкие черты лица. Идут струящиеся ткани, запах и драпировки.",
     formula: "Мягкая восьмёрка: обозначенная талия без жёсткого корсета, плавные вырезы, струящиеся и матовые ткани.",
     yes: "Вискоза, шёлк, тонкий трикотаж, кашемир, юбки по косой, платья на запах, мягкие жакеты без подплечников.",
     no: "Прямой «мужской» крой, жёсткий стоячий хлопок и деним без эластана, квадратные плечи, острый нос обуви.",
@@ -1683,6 +1684,7 @@ const BODY_GUIDES = {
   },
   classic: {
     name: "Классик (Гармония и баланс)",
+    shortDesc: "Симметричные, сбалансированные пропорции без резких углов и лишней пышности. Идут чистые лаконичные линии и гладкий трикотаж.",
     formula: "Чистые, сбалансированные линии средней плотности без лишнего объёма и кричащего декора.",
     yes: "Качественный трикотаж, шерсть-креп, брюки со стрелкой, кардиганы по фигуре, аккуратные лодочки.",
     no: "Бесформенный бохо-оверсайз, рваный деним, слишком массивная обувь.",
@@ -1697,6 +1699,7 @@ const BODY_GUIDES = {
   },
   natural: {
     name: "Натурал (Свобода и фактура)",
+    shortDesc: "Устойчивая костная основа, свободные прямые или мягко-расслабленные линии. Идут фактурный трикотаж, замша, лён и мягкий оверсайз.",
     formula: "Расслабленный прямой или полуприлегающий силуэт, удлинённые линии, выразительные природные фактуры.",
     yes: "Лён, плотный трикотаж, замша, мягкий оверсайз-жакет, прямые брюки, свободные кардиганы.",
     no: "Мелкие рюши, тесные корсеты, лаковая мини-обувь.",
@@ -1711,6 +1714,7 @@ const BODY_GUIDES = {
   },
   gamine: {
     name: "Гамин (Компактность и акцент)",
+    shortDesc: "Компактные, живые пропорции, аккуратные плечи. Идут укороченные жакеты, длина 7/8, воротнички и чёткая посадка.",
     formula: "Чёткая посадка по фигуре, укороченные длины, аккуратные воротнички и контрастные детали.",
     yes: "Укороченные жакеты, брюки 7/8, трикотаж в рубчик, аккуратные лоферы, выразительные детали у лица.",
     no: "Длинные бесформенные балахоны, слишком тяжёлые макси-юбки.",
@@ -1725,6 +1729,7 @@ const BODY_GUIDES = {
   },
   dramatic: {
     name: "Драматик (Вертикаль и архитектура)",
+    shortDesc: "Вытянутая вертикаль, чёткая линия плеч и скул. Идут длинные жакеты, брюки палаццо в пол и острые V-вырезы.",
     formula: "Длинная непрерывная вертикаль, чёткая линия плеча, монохромные вытянутые силуэты.",
     yes: "Удлинённые жакеты, брюки палаццо в пол, V-образные вырезы, гладкие плотные ткани, заострённый мыс обуви.",
     no: "Мелкий цветочек, короткие пышные юбки, дробные горизонтальные полосы.",
@@ -2212,129 +2217,6 @@ function renderMultiPhotoPreview(slot, maxCount) {
   box.innerHTML = `<div class="multi-preview-grid">${thumbs}</div><span>${hint}</span>`;
 }
 
-
-// Компьютерный анализ геометрии фигуры по фото спереди (pFront) и в профиль (pSide)
-function analyzeBodyPhotoGeometry(frontUrl, sideUrl) {
-  return new Promise((resolve) => {
-    if (!frontUrl) {
-      resolve(null);
-      return;
-    }
-    const img = new Image();
-    img.onload = function() {
-      const W = 80, H = 120;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, W, H);
-      const data = ctx.getImageData(0, 0, W, H).data;
-
-      const getPixel = (x, y) => {
-        const idx = (y * W + x) * 4;
-        return [data[idx], data[idx + 1], data[idx + 2]];
-      };
-      const colorDist = (c1, c2) => Math.hypot(c1[0] - c2[0], c1[1] - c2[1], c1[2] - c2[2]);
-
-      const rowWidths = [];
-      let topY = H, bottomY = 0;
-
-      for (let y = 6; y < H - 4; y++) {
-        const leftBg = getPixel(2, y);
-        const rightBg = getPixel(W - 3, y);
-        let minX = W, maxX = 0, fgCount = 0;
-        for (let x = 6; x < W - 6; x++) {
-          const px = getPixel(x, y);
-          const dLeft = colorDist(px, leftBg);
-          const dRight = colorDist(px, rightBg);
-          if (dLeft > 34 && dRight > 34) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            fgCount++;
-          }
-        }
-        const span = maxX > minX && fgCount >= 6 ? (maxX - minX) : 0;
-        rowWidths[y] = span;
-        if (span > 0) {
-          if (y < topY) topY = y;
-          if (y > bottomY) bottomY = y;
-        }
-      }
-
-      const bodyH = bottomY - topY;
-      if (bodyH < 45) {
-        resolve(null);
-        return;
-      }
-
-      const avgWidthInBand = (startFrac, endFrac) => {
-        const y1 = Math.max(0, Math.round(topY + bodyH * startFrac));
-        const y2 = Math.min(H - 1, Math.round(topY + bodyH * endFrac));
-        const vals = [];
-        for (let y = y1; y <= y2; y++) {
-          if (rowWidths[y] > 0) vals.push(rowWidths[y]);
-        }
-        if (!vals.length) return 0;
-        vals.sort((a, b) => a - b);
-        return vals[Math.floor(vals.length / 2)];
-      };
-
-      const shoulderW = avgWidthInBand(0.18, 0.28);
-      const waistW = avgWidthInBand(0.35, 0.45);
-      const hipW = avgWidthInBand(0.48, 0.58);
-
-      if (!shoulderW || !waistW || !hipW) {
-        resolve(null);
-        return;
-      }
-
-      let minWaistY = Math.round(topY + bodyH * 0.38);
-      let minWaistVal = 999;
-      for (let y = Math.round(topY + bodyH * 0.30); y <= Math.round(topY + bodyH * 0.48); y++) {
-        if (rowWidths[y] > 0 && rowWidths[y] < minWaistVal) {
-          minWaistVal = rowWidths[y];
-          minWaistY = y;
-        }
-      }
-
-      const torsoLen = minWaistY - topY;
-      const legsLen = bottomY - minWaistY;
-      const legToTorso = legsLen / Math.max(1, torsoLen);
-
-      let detectedProportions = "balanced";
-      if (legToTorso > 1.52) detectedProportions = "short_torso";
-      else if (legToTorso < 1.24) detectedProportions = "long_torso";
-
-      const shToHip = shoulderW / hipW;
-      const waistToMax = waistW / Math.max(shoulderW, hipW);
-
-      let detectedSilhouette = "X";
-      if (waistToMax > 0.91) {
-        detectedSilhouette = (waistW / bodyH > 0.32) ? "O" : "H";
-      } else if (shToHip < 0.89) {
-        detectedSilhouette = "A";
-      } else if (shToHip > 1.12) {
-        detectedSilhouette = "V";
-      } else {
-        detectedSilhouette = "X";
-      }
-
-      resolve({
-        silhouette: detectedSilhouette,
-        proportions: detectedProportions,
-        shoulderW: Math.round(shoulderW),
-        waistW: Math.round(waistW),
-        hipW: Math.round(hipW),
-        legToTorso: legToTorso.toFixed(2),
-        suggestHips: shToHip < 0.88,
-        suggestTummy: waistToMax > 0.92
-      });
-    };
-    img.onerror = () => resolve(null);
-    img.src = frontUrl;
-  });
-}
-
 function analyzeImagePixels(imageUrl) {
   return new Promise((resolve) => {
     if (!imageUrl) {
@@ -2407,35 +2289,127 @@ function guessColorNameFromRgb(r, g, b, saturation = 0) {
   return "сложный приглушённый оттенок";
 }
 
-async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInput, proportionsInput, hairDye) {
+
+// Визуальный анализ геометрии тела по фото в полный рост (pFront / pSide / pLook)
+function analyzeBodyPhotoGeometry(photos) {
+  return new Promise((resolve) => {
+    const lookList = Array.isArray(photos.pLook) ? photos.pLook : (photos.pLook ? [photos.pLook] : []);
+    const bodyUrl = photos.pFront || photos.pSide || lookList[0];
+    if (!bodyUrl) {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = function() {
+      const w = 80, h = 120;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+
+      const getPx = (x, y) => {
+        const idx = (y * w + x) * 4;
+        return [imgData[idx], imgData[idx+1], imgData[idx+2]];
+      };
+      const colorDist = (c1, c2) => Math.abs(c1[0]-c2[0]) + Math.abs(c1[1]-c2[1]) + Math.abs(c1[2]-c2[2]);
+
+      const measureBandWidth = (yStart, yEnd) => {
+        let totalSpan = 0, rows = 0;
+        for (let y = yStart; y < yEnd; y++) {
+          const bgL = getPx(2, y);
+          const bgR = getPx(w - 3, y);
+          let leftEdge = -1, rightEdge = -1;
+          for (let x = 6; x < w - 6; x++) {
+            const px = getPx(x, y);
+            if (colorDist(px, bgL) > 55 && colorDist(px, bgR) > 55) {
+              if (leftEdge === -1) leftEdge = x;
+              rightEdge = x;
+            }
+          }
+          if (leftEdge !== -1 && rightEdge > leftEdge + 6) {
+            totalSpan += (rightEdge - leftEdge);
+            rows++;
+          }
+        }
+        return rows > 0 ? (totalSpan / rows) : 0;
+      };
+
+      const shoulderW = measureBandWidth(26, 40);
+      const waistW = measureBandWidth(43, 56);
+      const hipW = measureBandWidth(58, 74);
+
+      if (shoulderW < 8 || hipW < 8 || waistW < 6) {
+        resolve(null);
+        return;
+      }
+
+      const shToHip = shoulderW / hipW;
+      const waistRatio = waistW / ((shoulderW + hipW) / 2);
+
+      let silhouette = "X";
+      if (waistRatio >= 0.93) {
+        silhouette = (waistW >= shoulderW * 0.96 && waistW >= hipW * 0.96) ? "O" : "H";
+      } else if (shToHip < 0.87) {
+        silhouette = "A";
+      } else if (shToHip > 1.14) {
+        silhouette = "V";
+      } else {
+        silhouette = "X";
+      }
+
+      resolve({
+        silhouette,
+        shoulderW: Math.round(shoulderW),
+        waistW: Math.round(waistW),
+        hipW: Math.round(hipW),
+        waistRatio: waistRatio.toFixed(2)
+      });
+    };
+    img.onerror = () => resolve(null);
+    img.src = bodyUrl;
+  });
+}
+
+async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInput, hairDye) {
   const lookList = Array.isArray(photos.pLook) ? photos.pLook : (photos.pLook ? [photos.pLook] : []);
   const faceUrl = photos.pFace || lookList[0];
   const sizeNum = parseInt(String(clothSizeStr).replace(/\D/g, "").slice(0, 2), 10) || 46;
 
-  let detectedBody = "classic";
-  if (heightNum <= 163 && sizeNum >= 48) detectedBody = "romantic";
-  else if (heightNum <= 162 && sizeNum <= 44) detectedBody = "gamine";
-  else if (heightNum >= 173 && sizeNum <= 46) detectedBody = "dramatic";
-  else if (heightNum >= 169 && sizeNum >= 48) detectedBody = "natural";
-  else if (heightNum <= 166) detectedBody = "romantic";
-
-  const geo = await analyzeBodyPhotoGeometry(photos.pFront || lookList[0], photos.pSide);
+  const bodyGeom = await analyzeBodyPhotoGeometry(photos);
   let detectedSilhouette = silhouetteInput;
-  let detectedProportions = proportionsInput;
-  let geoNote = "";
+  if (!detectedSilhouette || detectedSilhouette === "auto") {
+    if (bodyGeom && bodyGeom.silhouette) {
+      detectedSilhouette = bodyGeom.silhouette;
+    } else if (sizeNum >= 50 && heightNum <= 165) {
+      detectedSilhouette = "O";
+    } else if (sizeNum >= 48) {
+      detectedSilhouette = "X";
+    } else {
+      detectedSilhouette = "H";
+    }
+  }
 
-  if (geo) {
-    if (!detectedSilhouette || detectedSilhouette === "auto") {
-      detectedSilhouette = geo.silhouette;
-    }
-    if (!detectedProportions || detectedProportions === "balanced") {
-      detectedProportions = geo.proportions;
-    }
-    geoNote = ` Геометрия по фото: плечи/талия/бёдра (${geo.shoulderW}:${geo.waistW}:${geo.hipW}), индекс ног ${geo.legToTorso}.`;
-  } else if (!detectedSilhouette || detectedSilhouette === "auto") {
-    if (sizeNum >= 50 && heightNum <= 165) detectedSilhouette = "O";
-    else if (sizeNum >= 48) detectedSilhouette = "X";
-    else detectedSilhouette = "H";
+  let detectedBody = "classic";
+  let borderlineBodyPair = null;
+
+  if (heightNum >= 173) {
+    detectedBody = sizeNum >= 48 ? "natural" : "dramatic";
+    borderlineBodyPair = sizeNum >= 48 ? ["natural", "dramatic"] : ["dramatic", "classic"];
+  } else if (heightNum <= 162 && sizeNum <= 44) {
+    detectedBody = "gamine";
+    borderlineBodyPair = ["gamine", "classic"];
+  } else if (detectedSilhouette === "V" || detectedSilhouette === "H") {
+    detectedBody = heightNum >= 167 ? "natural" : "classic";
+    borderlineBodyPair = ["classic", "natural"];
+  } else if (detectedSilhouette === "A" || detectedSilhouette === "O") {
+    detectedBody = "natural";
+    borderlineBodyPair = ["natural", "romantic"];
+  } else {
+    // Силуэт X при среднем или невысоком росте — сбалансированный Классик или мягкий Романтик
+    detectedBody = "classic";
+    borderlineBodyPair = ["classic", "romantic"];
   }
 
   const px = await analyzeImagePixels(faceUrl);
@@ -2444,25 +2418,37 @@ async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInp
   let contrast = "Средняя";
 
   if (px) {
-    if (px.contrastDiff > 75) contrast = "Высокая";
-    else if (px.contrastDiff < 32) contrast = "Низкая (мягкая)";
+    if (px.contrastDiff > 108) contrast = "Высокая";
+    else if (px.contrastDiff < 34) contrast = "Низкая (мягкая)";
     else contrast = "Средняя";
 
     if (hairDye === "warm_dye") {
       detectedColor = px.brightness > 168 ? "light_spring" : (px.brightness < 115 ? "deep_autumn" : "soft_autumn");
-      if (px.warmth <= 26) borderlinePair = ["soft_autumn", "soft_summer"];
+      if (detectedColor === "soft_autumn" || px.warmth <= 48) borderlinePair = ["soft_autumn", "soft_summer"];
     } else if (hairDye === "cool_dye") {
       detectedColor = contrast === "Высокая" ? "cool_winter" : "soft_summer";
-      if (px.warmth > 26) borderlinePair = ["soft_summer", "soft_autumn"];
+      if (detectedColor === "soft_summer" || px.warmth > 22) borderlinePair = ["soft_summer", "soft_autumn"];
     } else if (px.warmth > 26) {
       detectedColor = px.brightness > 165 ? "light_spring" : (px.brightness < 115 ? "deep_autumn" : "soft_autumn");
-      if (px.warmth <= 36) borderlinePair = ["soft_autumn", "soft_summer"];
-      else if (px.brightness >= 158 && px.brightness <= 174) borderlinePair = ["soft_autumn", "light_spring"];
-      else if (px.brightness >= 108 && px.brightness <= 125) borderlinePair = ["soft_autumn", "deep_autumn"];
+      if (detectedColor === "soft_autumn") {
+        // Всегда предлагаем «Мягкое лето» как соседний вариант для «Мягкой осени» (или Весну при высокой светлоте)
+        borderlinePair = (px.brightness >= 160 && px.warmth > 52)
+          ? ["soft_autumn", "light_spring"]
+          : ["soft_autumn", "soft_summer"];
+      } else if (px.brightness >= 158 && px.brightness <= 174) {
+        borderlinePair = ["light_spring", "soft_autumn"];
+      } else if (px.brightness >= 108 && px.brightness <= 125) {
+        borderlinePair = ["deep_autumn", "soft_autumn"];
+      }
     } else {
       detectedColor = px.brightness < 125 ? "cool_winter" : "soft_summer";
-      if (px.warmth >= 16) borderlinePair = ["soft_summer", "soft_autumn"];
-      else if (px.brightness >= 118 && px.brightness <= 136) borderlinePair = ["soft_summer", "cool_winter"];
+      if (detectedColor === "soft_summer") {
+        borderlinePair = (px.brightness >= 118 && px.brightness <= 134 && px.warmth < 14)
+          ? ["soft_summer", "cool_winter"]
+          : ["soft_summer", "soft_autumn"];
+      } else if (px.brightness >= 118 && px.brightness <= 136) {
+        borderlinePair = ["cool_winter", "soft_summer"];
+      }
     }
   } else {
     if (hairDye === "cool_dye") {
@@ -2474,17 +2460,19 @@ async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInp
     }
   }
 
+  const geomText = bodyGeom
+    ? ` • геометрия по фото: силуэт ${detectedSilhouette} (индекс талии ${bodyGeom.waistRatio})`
+    : ` • силуэт: ${SILHOUETTE_LABELS[detectedSilhouette]?.name || detectedSilhouette}`;
   const note = px
-    ? `Определено по фото: контрастность — ${contrast.toLowerCase()}, подтон кожи RGB (${Math.round(px.r)}/${Math.round(px.g)}/${Math.round(px.b)}), рост ${heightNum} см.${geoNote}`
-    : `Определено по параметрам (рост ${heightNum} см, р-р ${clothSizeStr}).${geoNote}`;
+    ? `Определено по фото: контрастность — ${contrast.toLowerCase()}, подтон кожи RGB (${Math.round(px.r)}/${Math.round(px.g)}/${Math.round(px.b)}), рост ${heightNum} см, р-р ${clothSizeStr}${geomText}.`
+    : `Определено по параметрам (рост ${heightNum} см, р-р ${clothSizeStr}${geomText}). Уточните цветотип из 2 ближайших вариантов во вкладке «Паспорт».`;
 
   return {
     colorType: detectedColor,
     borderlinePair,
     bodyType: detectedBody,
+    borderlineBodyPair,
     silhouette: detectedSilhouette,
-    proportions: detectedProportions,
-    geo,
     contrast,
     note
   };
@@ -2548,12 +2536,7 @@ async function saveProfileForm() {
   btn.textContent = "Анализируем и сохраняем в облако...";
   btn.disabled = true;
 
-  let analysis = await analyzeFullProfile(state.tempPhotos, parseInt(height, 10) || 165, clothSize, silhouetteIn, proportions, hairDye);
-  const finalProportions = (proportions === "balanced" && analysis.proportions) ? analysis.proportions : proportions;
-  if (analysis.geo) {
-    if (analysis.geo.suggestHips && !features.hips) features.hips = true;
-    if (analysis.geo.suggestTummy && !features.tummy) features.tummy = true;
-  }
+  let analysis = await analyzeFullProfile(state.tempPhotos, parseInt(height, 10) || 165, clothSize, silhouetteIn, hairDye);
 
   if (state.ai.provider !== "builtin" && state.ai.key && (state.tempPhotos.pFace || state.tempPhotos.pFront || lookList.length)) {
     const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}, окрашивание: ${hairDye}, макияж: ${dailyMakeup}, пожелания: ${prefs}). Определи ключ цветотипа из [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter], ключ типажа Кибби из [romantic, classic, natural, gamine, dramatic], силуэт из [X, A, O, V, H] и контрастность (Низкая/Средняя/Высокая). Ответь строго JSON: {"colorType":"...","bodyType":"...","silhouette":"...","contrast":"...","note":"краткий вывод"}`;
@@ -2584,7 +2567,7 @@ async function saveProfileForm() {
     existing.clothSize = clothSize;
     existing.shoeSize = shoeSize;
     existing.silhouette = analysis.silhouette;
-    existing.proportions = finalProportions;
+    existing.proportions = proportions;
     existing.features = features;
     existing.hairDye = hairDye;
     existing.dailyMakeup = dailyMakeup;
@@ -2600,6 +2583,7 @@ async function saveProfileForm() {
     existing.colorType = analysis.colorType;
     existing.borderlinePair = analysis.borderlinePair;
     existing.bodyType = analysis.bodyType;
+    existing.borderlineBodyPair = analysis.borderlineBodyPair;
     existing.contrast = analysis.contrast;
     existing.analysisNote = analysis.note;
 
@@ -2634,8 +2618,9 @@ async function saveProfileForm() {
     colorType: analysis.colorType,
     borderlinePair: analysis.borderlinePair,
     bodyType: analysis.bodyType,
+    borderlineBodyPair: analysis.borderlineBodyPair,
     silhouette: analysis.silhouette,
-    proportions: finalProportions,
+    proportions,
     features,
     hairDye,
     dailyMakeup,
@@ -2671,6 +2656,19 @@ async function saveProfileForm() {
   alert(`Паспорт готов и привязан к имени проекта: «${projectKey}».\nЗапомните это имя — по нему вы сможете войти с любого другого устройства.`);
 }
 
+function chooseBorderlineBodyType(btKey) {
+  const p = getActiveProfile();
+  if (!p || !BODY_GUIDES[btKey]) return;
+  p.bodyType = btKey;
+  recalculateAllRecommendations(p);
+  state.currentGeneratedOutfit = null;
+  document.getElementById("eventOutfitResult").innerHTML = "";
+  addHistory(p, "Выбран типаж по Кибби", BODY_GUIDES[btKey].name);
+  saveState();
+  renderApp();
+  showTheoryTab("t-body", document.querySelectorAll(".pill")[2]);
+}
+
 function chooseBorderlineColorType(ctKey) {
   const p = getActiveProfile();
   if (!p || !ARCHETYPES[ctKey]) return;
@@ -2684,11 +2682,27 @@ function chooseBorderlineColorType(ctKey) {
   renderApp();
 }
 
+function updateSilhouetteManual() {
+  const p = getActiveProfile();
+  if (!p) return;
+  p.silhouette = document.getElementById("manualSilSelect").value;
+  recalculateAllRecommendations(p);
+  state.currentGeneratedOutfit = null;
+  document.getElementById("eventOutfitResult").innerHTML = "";
+  addHistory(p, "Уточнён силуэт", SILHOUETTE_LABELS[p.silhouette]?.name || p.silhouette);
+  saveState();
+  renderApp();
+  showTheoryTab("t-body", document.querySelectorAll(".pill")[2]);
+  alert("Силуэт и пояснения к фасонам обновлены!");
+}
+
 function updateProfileTypeManual() {
   const p = getActiveProfile();
   if (!p) return;
   p.colorType = document.getElementById("manualColorSelect").value;
   p.bodyType = document.getElementById("manualBodySelect").value;
+  const cSel = document.getElementById("manualContrastSelect");
+  if (cSel) p.contrast = cSel.value;
   p.analysisNote = "Уточнено пользователем вручную в разделе Паспорт.";
   recalculateAllRecommendations(p);
   state.currentGeneratedOutfit = null;
@@ -2842,63 +2856,6 @@ function quickSaveToFavorites(url, title, color, itemType, hexColor) {
 }
 
 // 6 БАЗОВЫХ ФОРМУЛ: без блока «Фото вещей капсулы», с перегенерацией всего образа и каждой детали
-
-// Персональное мини-пояснение для каждой вещи: что подчёркивает, что деликатно скрывает и почему подходит
-function buildItemFitExplanation(itemType, p) {
-  const ct = ARCHETYPES[p.colorType];
-  const sil = p.silhouette || "X";
-  const f = p.features || {};
-  const prop = p.proportions || "balanced";
-
-  if (itemType === "sweater" || itemType === "blouse") {
-    const emphasize = f.chest || prop === "short_neck"
-      ? "вырез открывает шею и зону ключиц, вытягивая верх"
-      : "мягкая линия плеча и пластика ткани подчёркивают женственность и освежают цвет лица";
-    const hide = f.tummy
-      ? "свободная драпировка мягко скрадывает область живота без лишнего объёма"
-      : (f.arms ? "свободный крой рукава деликатно маскирует полноту рук" : (sil === "A" ? "светлый оттенок вверху балансирует бёдра" : "не утяжеляет линию плеч"));
-    return `✨ Подчёркивает: ${emphasize}. 🛡️ Скрывает: ${hide}.`;
-  }
-
-  if (itemType === "pants" || itemType === "skirt") {
-    const emphasize = prop === "long_torso" || parseInt(p.height, 10) <= 164
-      ? "посадка на талии и вертикаль кроя визуально удлиняют ноги"
-      : "плавный силуэт подчёркивает линию талии и бёдра";
-    const hide = sil === "A" || f.hips
-      ? "струящаяся ткань без накладных карманов сглаживает объём бёдер"
-      : (f.tummy ? "мягкий пояс не пережимает талию и скрывает животик" : "убирает резкие горизонтали, вытягивая рост");
-    return `✨ Подчёркивает: ${emphasize}. 🛡️ Скрывает: ${hide}.`;
-  }
-
-  if (itemType === "dress") {
-    const emphasize = sil === "X" || sil === "H"
-      ? "диагональ запаха или покроя по косой рисует изящную талию"
-      : "V-образная линия декольте красиво оформляет грудь и шею";
-    const hide = f.tummy || sil === "O"
-      ? "драпировка на запах мягко маскирует зону живота и боков"
-      : (f.hips ? "А-образный низ свободно обтекает бёдра, не обтягивая их" : "вертикаль миди вытягивает силуэт");
-    return `✨ Подчёркивает: ${emphasize}. 🛡️ Скрывает: ${hide}.`;
-  }
-
-  if (itemType === "jacket") {
-    const emphasize = "расстёгнутые борта создают две вертикальные линии, стройнящие корпус";
-    const hide = f.arms || f.tummy
-      ? "мягкий крой без жёстких подплечников скрывает полноту рук и сглаживает переходы в области талии"
-      : "убирает лишнюю массивность в плечах и вытягивает пропорции";
-    return `✨ Подчёркивает: ${emphasize}. 🛡️ Скрывает: ${hide}.`;
-  }
-
-  if (itemType === "shoes") {
-    const emphasize = "округлый или миндалевидный мыс поддерживает плавные линии вашего типажа";
-    const hide = parseInt(p.height, 10) <= 164
-      ? "открытый подъём и спокойный тон в цвет низа визуально добавляют 3–5 см к длине ног"
-      : "устойчивая колодка сохраняет лёгкость походки без утяжеления щиколотки";
-    return `✨ Подчёркивает: ${emphasize}. 🛡️ Скрывает: ${hide}.`;
-  }
-
-  return `✨ Подчёркивает: оттенок из палитры «${ct.name}» подсвечивает тон кожи и цвет глаз. 🛡️ Скрывает: отвлекает внимание от нюансов посадки, собирая образ в единый стиль.`;
-}
-
 function buildPresetOutfitData(presetIdx, p) {
   const ct = ARCHETYPES[p.colorType];
   const pal = ct.palette;
@@ -2998,6 +2955,58 @@ function regeneratePresetSlot(presetIdx, slotIdx) {
   if (p) renderPresets(p);
 }
 
+
+// Персональное мини-пояснение, почему именно эта вещь подходит фигуре (что подчёркивает и что деликатно скрывает)
+function getPersonalFitReason(itemType, pieceTitle, p) {
+  const sil = p.silhouette || "X";
+  const prop = p.proportions || "balanced";
+  const feat = p.features || {};
+  const lowTitle = String(pieceTitle || "").toLowerCase();
+
+  let reasons = [];
+
+  if (itemType === "dress" || lowTitle.includes("платье")) {
+    if (lowTitle.includes("запах") || sil === "X" || sil === "O" || feat.tummy) {
+      reasons.push("V-образный запах вытягивает шею, красиво оформляет зону декольте и за счёт диагональной драпировки деликатно маскирует животик, рисуя стройную талию.");
+    } else if (sil === "A" || feat.hips) {
+      reasons.push("Лёгкий акцент на верхней части и свободно струящийся подол уравновешивают бёдра и не обтягивают нижнюю зону.");
+    } else {
+      reasons.push("Пластичная вертикаль миди вытягивает силуэт и сохраняет естественную пропорцию роста.");
+    }
+  } else if (itemType === "blouse" || itemType === "sweater" || lowTitle.includes("блуз") || lowTitle.includes("джемпер") || lowTitle.includes("свитер") || lowTitle.includes("топ")) {
+    if (feat.chest || prop === "short_neck") {
+      reasons.push("Открытая линия выреза (V-образный / мягкая драпировка) визуально удлиняет шею и облегчает зону груди, не создавая лишнего объёма сверху.");
+    } else if (sil === "A" || feat.hips) {
+      reasons.push("Светлый или акцентный верх притягивает взгляд к лицу и плечам, отвлекая внимание от объёма бёдер.");
+    } else {
+      reasons.push("Мягкая фактура без жёстких плеч деликатно облегает корпус, подчёркивая женственность линий.");
+    }
+    if (feat.arms) {
+      reasons.push("Свободный крой рукава мягко скрывает верхнюю часть рук.");
+    }
+  } else if (itemType === "pants" || itemType === "skirt" || lowTitle.includes("брюк") || lowTitle.includes("юбк")) {
+    if (prop === "long_torso" || (parseInt(p.height, 10) || 165) <= 164) {
+      reasons.push("Высокая или средняя посадка со струящейся вертикалью ткани визуально удлиняет ноги и добавляет роста.");
+    } else if (sil === "A" || feat.hips) {
+      reasons.push("Струящийся крой по косой или прямой силуэт без накладных карманов плавно скользит по бёдрам, не утяжеляя низ.");
+    } else {
+      reasons.push("Мягкий пояс не перерезает талию и создаёт плавный переход от верха к низу.");
+    }
+  } else if (itemType === "jacket" || lowTitle.includes("жакет") || lowTitle.includes("кардиган") || lowTitle.includes("тренч")) {
+    if (sil === "O" || feat.tummy || feat.hips) {
+      reasons.push("Две вертикальные полочки расстёгнутого второго слоя визуально «сужают» силуэт и деликатно прикрывают бока и линию бёдер.");
+    } else {
+      reasons.push("Мягкая линия плеча без жёстких подплечников собирает образ, не утяжеляя верх.");
+    }
+  } else if (itemType === "shoes" || lowTitle.includes("туфл") || lowTitle.includes("лофер") || lowTitle.includes("ботин") || lowTitle.includes("сандал")) {
+    reasons.push("Оттенок в тон кожи или брюк продолжает линию ноги и делает силуэт выше, а мягкая форма мыса поддерживает пластику типажа.");
+  } else {
+    reasons.push("Работает как цветовой акцент прямо у лица: освежает тон кожи и переводит внимание на глаза и улыбку.");
+  }
+
+  return reasons.join(" ");
+}
+
 function renderPresets(p) {
   const html = [0, 1, 2, 3, 4, 5].map(presetIdx => {
     const item = buildPresetOutfitData(presetIdx, p);
@@ -3008,18 +3017,20 @@ function renderPresets(p) {
           <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
             <button type="button" class="btn secondary xs" onclick="regeneratePresetAll(${presetIdx})">🔄 Обновить весь образ</button>
           </div>
-          ${item.pieces.map(piece => `
+          ${item.pieces.map(piece => {
+            const fitReason = getPersonalFitReason(piece.itemType, piece.name, p);
+            return `
             <div class="outfit-piece">
               <div class="outfit-piece-body">
                 <div class="outfit-piece-head">
                   <div class="outfit-piece-title">${piece.name}</div>
                   <button type="button" class="btn secondary xs" onclick="regeneratePresetSlot(${presetIdx}, ${piece.slotIdx})">🔄 Заменить</button>
                 </div>
-                <div class="outfit-piece-sub">${escapeHtml(buildItemFitExplanation(piece.itemType, p))}</div>
+                <div class="outfit-piece-sub" style="color:var(--olive); margin-top:4px;">💡 <strong>Почему вам подходит:</strong> ${escapeHtml(fitReason)}</div>
                 ${buildMarketplaceLinks(piece.query, p, !!piece.isShoes, { title: piece.name, color: piece.color, itemType: piece.itemType, hex: piece.hex })}
               </div>
             </div>
-          `).join("")}
+          `;}).join("")}
         </div>
       </details>
     `;
@@ -3071,7 +3082,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
     return {
       slotIdx: 0,
       title: `1. Верх: ${v.name} (${col})`,
-      sub: `Фасон ${neckTip} ${sleeveTip}. ${buildItemFitExplanation(v.type, p)}`,
+      sub: `Фасон ${neckTip} ${sleeveTip}`,
       color: col,
       hex: palItem.hex,
       itemType: v.type,
@@ -3107,7 +3118,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
     return {
       slotIdx: 1,
       title: `2. Низ / основа: ${v.name} (${col})`,
-      sub: `Посадка ${waistTip}. ${buildItemFitExplanation(v.type, p)}`,
+      sub: `Посадка ${waistTip}`,
       color: col,
       hex: palItem.hex,
       itemType: v.type,
@@ -3128,7 +3139,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
     return {
       slotIdx: 2,
       title: `3. Второй слой: ${v.name} (${col})`,
-      sub: buildItemFitExplanation(v.type, p),
+      sub: "Создаёт вытягивающую вертикаль",
       color: col,
       hex: palItem.hex,
       itemType: v.type,
@@ -3149,7 +3160,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
     return {
       slotIdx: 3,
       title: `4. Акцент и сумка: ${v.name} (${col})`,
-      sub: buildItemFitExplanation(v.type, p),
+      sub: "Подсвечивает тон кожи и завершает образ",
       color: col,
       hex: palItem.hex,
       itemType: v.type,
@@ -3169,7 +3180,7 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
   return {
     slotIdx: 4,
     title: `5. Обувь: ${sv.name} (${scol})`,
-    sub: `Размер обуви ${p.shoeSize}. ${buildItemFitExplanation("shoes", p)}`,
+    sub: `Размер обуви ${p.shoeSize}`,
     color: scol,
     hex: palItem.hex,
     itemType: "shoes",
@@ -3250,7 +3261,9 @@ function renderCurrentGeneratedOutfit() {
       ${pinBlock}
 
       <div style="font-size:13px; font-weight:700; margin-top:8px;">Детали образа (можно заменить любую вещь отдельно):</div>
-      ${cur.pieces.map(pc => `
+      ${cur.pieces.map(pc => {
+        const fitReason = getPersonalFitReason(pc.itemType, pc.title, p);
+        return `
         <div class="outfit-piece">
           ${pc.photo ? `<img class="outfit-piece-thumb" src="${pc.photo}" alt="${escapeHtml(pc.title)}">` : ""}
           <div class="outfit-piece-body">
@@ -3261,10 +3274,11 @@ function renderCurrentGeneratedOutfit() {
               </div>
               <button type="button" class="btn secondary xs" onclick="regenerateOutfitSlot(${pc.slotIdx})">🔄 Заменить</button>
             </div>
+            <div class="outfit-piece-sub" style="color:var(--olive); margin-top:4px;">💡 <strong>Почему вам подходит:</strong> ${escapeHtml(fitReason)}</div>
             ${pc.query ? buildMarketplaceLinks(pc.query, p, !!pc.isShoes, { title: pc.title.replace(/^\d+\.\s*/, ""), color: pc.color, itemType: pc.itemType, hex: pc.hex }) : ""}
           </div>
         </div>
-      `).join("")}
+      `;}).join("")}
     </div>
   `;
 }
@@ -3888,7 +3902,12 @@ function showTheoryTab(tabId, btnEl) {
     box.innerHTML = `
       ${borderlineHtml}
       <div class="card">
-        <h3>Цветотип: ${ct.name} • Контраст: ${p.contrast || "Средняя"}</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 style="margin:0;">Цветотип: ${ct.name} • Контраст: ${p.contrast || "Средняя"}</h3>
+          ${(p.colorType === "soft_autumn" || p.colorType === "soft_summer")
+            ? `<button type="button" class="btn secondary xs" onclick="chooseBorderlineColorType('${p.colorType === "soft_autumn" ? "soft_summer" : "soft_autumn"}')">🔄 Сравнить с «${p.colorType === "soft_autumn" ? "Мягким летом" : "Мягкой осенью"}»</button>`
+            : ""}
+        </div>
         <p style="font-size:12px; color:var(--olive); margin-bottom:8px;">${escapeHtml(p.analysisNote || "")}</p>
         <p style="font-size:13px;">${ct.essence}</p>
         <p style="font-size:12px; background:var(--surface-soft); padding:8px 10px; border-radius:10px;"><strong>Контрастность:</strong> ${contrastAdvice}</p>
@@ -3904,15 +3923,27 @@ function showTheoryTab(tabId, btnEl) {
       </div>
 
       <div class="card">
-        <h3>Ручная корректировка (все 5 цветотипов)</h3>
-        <label class="field-label">Цветотип</label>
-        <select id="manualColorSelect">
-          <option value="soft_autumn" ${p.colorType==='soft_autumn'?'selected':''}>Мягкая осень</option>
-          <option value="deep_autumn" ${p.colorType==='deep_autumn'?'selected':''}>Глубокая осень</option>
-          <option value="light_spring" ${p.colorType==='light_spring'?'selected':''}>Светлая весна</option>
-          <option value="soft_summer" ${p.colorType==='soft_summer'?'selected':''}>Мягкое лето</option>
-          <option value="cool_winter" ${p.colorType==='cool_winter'?'selected':''}>Холодная зима</option>
-        </select>
+        <h3>Ручная корректировка палитры, контраста и типажа</h3>
+        <div class="row-2">
+          <div>
+            <label class="field-label">Цветотип</label>
+            <select id="manualColorSelect">
+              <option value="soft_autumn" ${p.colorType==='soft_autumn'?'selected':''}>Мягкая осень</option>
+              <option value="deep_autumn" ${p.colorType==='deep_autumn'?'selected':''}>Глубокая осень</option>
+              <option value="light_spring" ${p.colorType==='light_spring'?'selected':''}>Светлая весна</option>
+              <option value="soft_summer" ${p.colorType==='soft_summer'?'selected':''}>Мягкое лето</option>
+              <option value="cool_winter" ${p.colorType==='cool_winter'?'selected':''}>Холодная зима</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Уровень контрастности</label>
+            <select id="manualContrastSelect">
+              <option value="Низкая (мягкая)" ${(p.contrast||"").includes("Низкая")?'selected':''}>Низкая (мягкая)</option>
+              <option value="Средняя" ${(!p.contrast || p.contrast==="Средняя")?'selected':''}>Средняя</option>
+              <option value="Высокая" ${p.contrast==="Высокая"?'selected':''}>Высокая</option>
+            </select>
+          </div>
+        </div>
         <label class="field-label">Типаж по Кибби</label>
         <select id="manualBodySelect">
           <option value="romantic" ${p.bodyType==='romantic'?'selected':''}>Романтик</option>
@@ -3946,18 +3977,53 @@ function showTheoryTab(tabId, btnEl) {
     `;
   } else if (tabId === "t-body") {
     const g = bt.garments;
+    let borderlineBodyHtml = "";
+    if (Array.isArray(p.borderlineBodyPair) && p.borderlineBodyPair.length === 2) {
+      const [b1, b2] = p.borderlineBodyPair;
+      const bg1 = BODY_GUIDES[b1];
+      const bg2 = BODY_GUIDES[b2];
+      borderlineBodyHtml = `
+        <div class="card" style="border-color: var(--accent);">
+          <h3>⚖️ Уточните ваш типаж по Кибби (2 ближайших варианта)</h3>
+          <p class="muted">Часто во внешности сочетаются черты двух соседних типажей. Выберите тот, чьё описание точнее отражает вашу костную структуру и линии:</p>
+          <div class="borderline-grid">
+            <div class="borderline-card ${p.bodyType === b1 ? "selected" : ""}" onclick="chooseBorderlineBodyType('${b1}')">
+              <strong>${bg1.name.split(" ")[0]} ${p.bodyType === b1 ? "✓" : ""}</strong>
+              <p style="font-size:11px; color:var(--ink-muted); margin:6px 0 0;">${bg1.shortDesc}</p>
+            </div>
+            <div class="borderline-card ${p.bodyType === b2 ? "selected" : ""}" onclick="chooseBorderlineBodyType('${b2}')">
+              <strong>${bg2.name.split(" ")[0]} ${p.bodyType === b2 ? "✓" : ""}</strong>
+              <p style="font-size:11px; color:var(--ink-muted); margin:6px 0 0;">${bg2.shortDesc}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
     const chestNote = p.features?.chest ? " (избегайте глухих воротников под горло и мелких пуговиц внатяг)" : "";
     const tummyNote = p.features?.tummy ? " (выбирайте модели с мягкой драпировкой, запахом или асимметрией)" : "";
     const armsNote = p.features?.arms ? " (оптимален свободный рукав 3/4, кимоно или мягкий фонарик ниже самой широкой точки руки)" : "";
 
     box.innerHTML = `
+      ${borderlineBodyHtml}
       <div class="card">
         <h3>Типаж: ${bt.name} • Силуэт: ${sil.name}</h3>
-        <p style="font-size:12px; color:var(--olive); margin-bottom:6px;">${escapeHtml(p.analysisNote || "")}</p>
         <p style="font-size:13px;"><strong>Главная формула (рост ${p.height} см, р-р ${p.clothSize}):</strong> ${bt.formula}</p>
         <p style="font-size:12px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;"><strong>Баланс силуэта (${sil.name}):</strong> ${sil.tip}</p>
         <p style="font-size:13px; color:var(--olive);"><strong>✅ Ваши ткани:</strong> ${bt.yes}</p>
         <p style="font-size:13px; color:#9E2A22;"><strong>❌ Ломающие вещи:</strong> ${bt.no}</p>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          <label class="field-label">Уточнить силуэт вручную (если нужно)</label>
+          <div style="display:flex; gap:8px;">
+            <select id="manualSilSelect">
+              <option value="X" ${p.silhouette==='X'?'selected':''}>Песочные часы (X)</option>
+              <option value="A" ${p.silhouette==='A'?'selected':''}>Груша (A — бёдра)</option>
+              <option value="O" ${p.silhouette==='O'?'selected':''}>Яблоко (O — талия/грудь)</option>
+              <option value="V" ${p.silhouette==='V'?'selected':''}>Перевёрнутый треугольник (V)</option>
+              <option value="H" ${p.silhouette==='H'?'selected':''}>Прямоугольник (H)</option>
+            </select>
+            <button type="button" class="btn secondary sm" style="margin-top:0;" onclick="updateSilhouetteManual()">Сохранить</button>
+          </div>
+        </div>
       </div>
 
       <div class="card">
