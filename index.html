@@ -2217,7 +2217,13 @@ function renderMultiPhotoPreview(slot, maxCount) {
   box.innerHTML = `<div class="multi-preview-grid">${thumbs}</div><span>${hint}</span>`;
 }
 
-function analyzeImagePixels(imageUrl) {
+
+// Продвинутый колористический анализатор вещи/фото:
+// 1) Вычитает цвет фона по краям кадра, чтобы фон (например, серый) не смешивался с вещью
+// 2) Компенсирует освещение/баланс белого (смягчает холодный свет тени или тёплый отсвет лампы)
+// 3) Отбрасывает глубокие тени и пересветы, ищет доминирующий кластер цвета самой вещи
+// 4) Отличает айвори/молочный/экрю от холодного серого и сравнивает с эталонной палитрой профиля
+function analyzeImagePixels(imageUrl, profileOrColorType = null) {
   return new Promise((resolve) => {
     if (!imageUrl) {
       resolve(null);
@@ -2225,33 +2231,102 @@ function analyzeImagePixels(imageUrl) {
     }
     const img = new Image();
     img.onload = function() {
+      const w = 80, h = 80;
       const canvas = document.createElement("canvas");
-      canvas.width = 60;
-      canvas.height = 60;
+      canvas.width = w;
+      canvas.height = h;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, 60, 60);
+      ctx.drawImage(img, 0, 0, w, h);
 
-      const centerData = ctx.getImageData(18, 18, 24, 24).data;
-      let rSum = 0, gSum = 0, bSum = 0, count = 0;
-      for (let i = 0; i < centerData.length; i += 4) {
-        rSum += centerData[i]; gSum += centerData[i+1]; bSum += centerData[i+2]; count++;
+      const allData = ctx.getImageData(0, 0, w, h).data;
+      const pxAt = (x, y) => {
+        const idx = (y * w + x) * 4;
+        return [allData[idx], allData[idx+1], allData[idx+2]];
+      };
+      const distRgb = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+
+      // 1. Оцениваем фон по периметру (границы кадра шириной 5 px)
+      const borderSamples = [];
+      for (let x = 0; x < w; x += 2) {
+        borderSamples.push(pxAt(x, 2), pxAt(x, h - 3));
       }
-      const topData = ctx.getImageData(15, 2, 30, 12).data;
+      for (let y = 4; y < h - 4; y += 2) {
+        borderSamples.push(pxAt(2, y), pxAt(w - 3, y));
+      }
+      const bgAvg = borderSamples.reduce((acc, c) => [acc[0]+c[0], acc[1]+c[1], acc[2]+c[2]], [0, 0, 0])
+        .map(v => v / Math.max(1, borderSamples.length));
+
+      // 2. Собираем пиксели центральной/основной зоны вещи (x: 14..66, y: 14..66),
+      //    исключая фон и слишком глубокие тени (lum < 28) или жёсткие блики (lum > 248)
+      const subjectSamples = [];
+      let fallbackCenterSamples = [];
+      for (let y = 14; y < h - 14; y++) {
+        for (let x = 14; x < w - 14; x++) {
+          const c = pxAt(x, y);
+          const lum = 0.299*c[0] + 0.587*c[1] + 0.114*c[2];
+          if (lum >= 26 && lum <= 248) {
+            fallbackCenterSamples.push(c);
+          }
+          // Считаем пиксель частью вещи, если он заметно отличается от фона (или если фон сам по себе пёстрый)
+          if (distRgb(c, bgAvg) > 34 && lum >= 32 && lum <= 245) {
+            subjectSamples.push(c);
+          }
+        }
+      }
+
+      const pool = subjectSamples.length >= 35 ? subjectSamples : (fallbackCenterSamples.length ? fallbackCenterSamples : [pxAt(40, 40)]);
+
+      // 3. Квантуем в корзины по 20 единиц на канал, чтобы найти ДОМИНИРУЮЩИЙ цвет вещи (а не среднее с тенью)
+      const buckets = new Map();
+      for (const c of pool) {
+        const bKey = `${Math.round(c[0]/20)*20}_${Math.round(c[1]/20)*20}_${Math.round(c[2]/20)*20}`;
+        const entry = buckets.get(bKey) || { count: 0, r: 0, g: 0, b: 0 };
+        entry.count++;
+        entry.r += c[0];
+        entry.g += c[1];
+        entry.b += c[2];
+        buckets.set(bKey, entry);
+      }
+
+      let bestBucket = null;
+      for (const entry of buckets.values()) {
+        if (!bestBucket || entry.count > bestBucket.count) {
+          bestBucket = entry;
+        }
+      }
+
+      const rawR = bestBucket ? bestBucket.r / bestBucket.count : pool[0][0];
+      const rawG = bestBucket ? bestBucket.g / bestBucket.count : pool[0][1];
+      const rawB = bestBucket ? bestBucket.b / bestBucket.count : pool[0][2];
+
+      // 4. Мягкая компенсация освещения (Gray World с коэффициентом 0.45, чтобы не убить тёплый подтон айвори/крем)
+      const avgLum = (rawR + rawG + rawB) / 3 || 1;
+      const gainR = 1 + (avgLum / Math.max(12, rawR) - 1) * 0.45;
+      const gainG = 1 + (avgLum / Math.max(12, rawG) - 1) * 0.45;
+      const gainB = 1 + (avgLum / Math.max(12, rawB) - 1) * 0.45;
+
+      const r = Math.min(255, Math.max(0, rawR * gainR));
+      const g = Math.min(255, Math.max(0, rawG * gainG));
+      const b = Math.min(255, Math.max(0, rawB * gainB));
+
+      // Верхняя полоса для оценки контраста портрета
+      const topData = ctx.getImageData(18, 4, 44, 14).data;
       let topLumSum = 0, topCount = 0;
       for (let i = 0; i < topData.length; i += 4) {
         topLumSum += 0.299*topData[i] + 0.587*topData[i+1] + 0.114*topData[i+2];
         topCount++;
       }
 
-      const r = rSum / count;
-      const g = gSum / count;
-      const b = bSum / count;
       const centerLum = 0.299*r + 0.587*g + 0.114*b;
-      const topLum = topLumSum / topCount;
+      const topLum = topLumSum / Math.max(1, topCount);
       const contrastDiff = Math.abs(centerLum - topLum);
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
       const saturation = maxC === 0 ? 0 : (maxC - minC) / maxC;
+
+      const colorTypeKey = typeof profileOrColorType === "string"
+        ? profileOrColorType
+        : (profileOrColorType && profileOrColorType.colorType ? profileOrColorType.colorType : null);
 
       resolve({
         r, g, b,
@@ -2259,8 +2334,8 @@ function analyzeImagePixels(imageUrl) {
         brightness: centerLum,
         contrastDiff,
         saturation,
-        isNeon: saturation > 0.72 && maxC > 210,
-        colorName: guessColorNameFromRgb(r, g, b, saturation)
+        isNeon: saturation > 0.78 && maxC > 220,
+        colorName: guessColorNameFromRgb(r, g, b, saturation, colorTypeKey)
       });
     };
     img.onerror = () => resolve(null);
@@ -2268,108 +2343,68 @@ function analyzeImagePixels(imageUrl) {
   });
 }
 
-function guessColorNameFromRgb(r, g, b, saturation = 0) {
+function hexToRgb(hex) {
+  const clean = String(hex || "").replace("#", "");
+  if (clean.length !== 6) return [180, 150, 130];
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16)
+  ];
+}
+
+function guessColorNameFromRgb(r, g, b, saturation = 0, colorTypeKey = null) {
   const lum = 0.299*r + 0.587*g + 0.114*b;
   const maxC = Math.max(r, g, b);
-  if (lum < 46) return "чёрный / глухой графит";
-  if (lum > 232 && Math.abs(r - b) < 14) return "белоснежный / ярко-белый";
-  if (lum > 212 && r >= b + 12) return "кремовый / айвори";
-  if (Math.abs(r - g) < 12 && Math.abs(g - b) < 12) return "холодный серый";
-  if (saturation > 0.72 && maxC > 210) {
+  const rbDiff = r - b; // > 0 теплее, < 0 холоднее
+
+  // Если задан цветотип пользователя — сначала проверяем близость к его эталонной палитре
+  if (colorTypeKey && ARCHETYPES[colorTypeKey] && ARCHETYPES[colorTypeKey].palette) {
+    let closestSwatch = null;
+    let minDist = Infinity;
+    for (const sw of ARCHETYPES[colorTypeKey].palette) {
+      const sRgb = hexToRgb(sw.hex);
+      const d = Math.hypot(r - sRgb[0], g - sRgb[1], b - sRgb[2]);
+      if (d < minDist) {
+        minDist = d;
+        closestSwatch = sw;
+      }
+    }
+    // Если оттенок достаточно близок к эталонному цвету палитры клиента, называем его понятным именем палитры
+    if (closestSwatch && minDist < 68) {
+      if (lum > 195 && rbDiff >= -2) return `айвори / ${closestSwatch.name.toLowerCase()}`;
+      return closestSwatch.name.toLowerCase();
+    }
+  }
+
+  if (lum < 48) return "чёрный / тёмный графит";
+  // Светлые тона: айвори / молочный / кремовый вместо ошибочного «холодного серого»!
+  if (lum > 192) {
+    if (rbDiff < -6 && saturation > 0.06) return "ледяной светлый / холодный тон";
+    return "айвори / молочный";
+  }
+  if (lum > 232 && Math.abs(rbDiff) < 14) return "белоснежный / ярко-белый";
+
+  if (saturation > 0.78 && maxC > 220) {
     if (r > g && r > b) return "неоновый оранжевый / кислотный коралл";
     if (g > r && g > b) return "кислотный лайм / неон";
     return "электрик / неоновый оттенок";
   }
+
+  // Нейтральные / серые / тауп тона средней яркости: различаем тёплый тауп/беж и холодный серый
+  if (saturation < 0.14 || (Math.abs(r - g) < 10 && Math.abs(g - b) < 10)) {
+    if (rbDiff >= 3) return "тёплый тауп / бежево-серый";
+    if (rbDiff <= -5 && lum < 175) return "холодный серый";
+    return "нейтральный мягкий оттенок";
+  }
+
   if (r > g + 35 && g > b + 15) return "терракота / тёплый рыжий";
-  if (r > g + 25 && b > g) return saturation > 0.5 ? "яркая фуксия / холодная малина" : "пыльная роза";
-  if (r > b + 28 && lum > 165) return "тёплый бежевый / песочный";
-  if (r > b + 25 && lum <= 165) return "коричневый / кэмел";
+  if (r > g + 25 && b > g) return saturation > 0.55 ? "яркая фуксия / холодная малина" : "пыльная роза";
+  if (rbDiff > 22 && lum > 155) return "тёплый бежевый / песочный";
+  if (rbDiff > 20 && lum <= 155) return "коричневый / кэмел";
   if (g > r && g > b) return "оливковый / зелёный";
   if (b > r + 15) return "холодный синий / голубой";
   return "сложный приглушённый оттенок";
-}
-
-
-// Визуальный анализ геометрии тела по фото в полный рост (pFront / pSide / pLook)
-function analyzeBodyPhotoGeometry(photos) {
-  return new Promise((resolve) => {
-    const lookList = Array.isArray(photos.pLook) ? photos.pLook : (photos.pLook ? [photos.pLook] : []);
-    const bodyUrl = photos.pFront || photos.pSide || lookList[0];
-    if (!bodyUrl) {
-      resolve(null);
-      return;
-    }
-    const img = new Image();
-    img.onload = function() {
-      const w = 80, h = 120;
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, w, h);
-      const imgData = ctx.getImageData(0, 0, w, h).data;
-
-      const getPx = (x, y) => {
-        const idx = (y * w + x) * 4;
-        return [imgData[idx], imgData[idx+1], imgData[idx+2]];
-      };
-      const colorDist = (c1, c2) => Math.abs(c1[0]-c2[0]) + Math.abs(c1[1]-c2[1]) + Math.abs(c1[2]-c2[2]);
-
-      const measureBandWidth = (yStart, yEnd) => {
-        let totalSpan = 0, rows = 0;
-        for (let y = yStart; y < yEnd; y++) {
-          const bgL = getPx(2, y);
-          const bgR = getPx(w - 3, y);
-          let leftEdge = -1, rightEdge = -1;
-          for (let x = 6; x < w - 6; x++) {
-            const px = getPx(x, y);
-            if (colorDist(px, bgL) > 55 && colorDist(px, bgR) > 55) {
-              if (leftEdge === -1) leftEdge = x;
-              rightEdge = x;
-            }
-          }
-          if (leftEdge !== -1 && rightEdge > leftEdge + 6) {
-            totalSpan += (rightEdge - leftEdge);
-            rows++;
-          }
-        }
-        return rows > 0 ? (totalSpan / rows) : 0;
-      };
-
-      const shoulderW = measureBandWidth(26, 40);
-      const waistW = measureBandWidth(43, 56);
-      const hipW = measureBandWidth(58, 74);
-
-      if (shoulderW < 8 || hipW < 8 || waistW < 6) {
-        resolve(null);
-        return;
-      }
-
-      const shToHip = shoulderW / hipW;
-      const waistRatio = waistW / ((shoulderW + hipW) / 2);
-
-      let silhouette = "X";
-      if (waistRatio >= 0.93) {
-        silhouette = (waistW >= shoulderW * 0.96 && waistW >= hipW * 0.96) ? "O" : "H";
-      } else if (shToHip < 0.87) {
-        silhouette = "A";
-      } else if (shToHip > 1.14) {
-        silhouette = "V";
-      } else {
-        silhouette = "X";
-      }
-
-      resolve({
-        silhouette,
-        shoulderW: Math.round(shoulderW),
-        waistW: Math.round(waistW),
-        hipW: Math.round(hipW),
-        waistRatio: waistRatio.toFixed(2)
-      });
-    };
-    img.onerror = () => resolve(null);
-    img.src = bodyUrl;
-  });
 }
 
 async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInput, hairDye) {
@@ -2412,7 +2447,7 @@ async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInp
     borderlineBodyPair = ["classic", "romantic"];
   }
 
-  const px = await analyzeImagePixels(faceUrl);
+  const px = await analyzeImagePixels(faceUrl, detectedColor);
   let detectedColor = "soft_autumn";
   let borderlinePair = null;
   let contrast = "Средняя";
@@ -3348,7 +3383,8 @@ function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
     };
   }
 
-  if (hasPhoto && !hasGoodColorWord) {
+  const isCreamyIvory = low.includes("айвори") || low.includes("молоч") || low.includes("крем");
+  if (hasPhoto && !hasGoodColorWord && !isCreamyIvory) {
     return {
       verdict: "warn",
       badge: "Цвет допустим • проверьте крой",
@@ -3382,7 +3418,7 @@ async function addWardrobeItem() {
 
   let px = null;
   if (photosArr.length) {
-    px = await analyzeImagePixels(photosArr[0]);
+    px = await analyzeImagePixels(photosArr[0], p);
   }
 
   if (!color) {
@@ -3568,7 +3604,7 @@ async function saveEditedWardrobeItem() {
   w.title = document.getElementById("editWTitle").value.trim() || w.cat;
   w.color = document.getElementById("editWColor").value.trim() || "оттенок не указан";
 
-  const px = w.photo ? await analyzeImagePixels(w.photo) : null;
+  const px = w.photo ? await analyzeImagePixels(w.photo, p) : null;
   const evalRes = evaluateTextByRules(`${w.cat} ${w.title} ${w.color}`, p, !!w.photo, px);
   w.verdict = evalRes.verdict;
   w.badge = evalRes.badge;
@@ -3617,7 +3653,7 @@ async function analyzeFitting() {
   let px = null;
   let detectedColorStr = "";
   if (photo) {
-    px = await analyzeImagePixels(photo);
+    px = await analyzeImagePixels(photo, p);
     detectedColorStr = px ? px.colorName : "вещь из примерочной";
   }
 
