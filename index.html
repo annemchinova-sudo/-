@@ -304,34 +304,139 @@
     padding: 0;
   }
 
-  /* Bottom Nav */
+  /* Bottom Nav - High Contrast & Clear Active Pill */
   nav.bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    border-top: 1.5px solid #D8CEC2;
+    box-shadow: 0 -4px 20px rgba(44, 37, 32, 0.08);
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    padding: 6px 4px 10px;
+    padding: 6px 6px 11px;
+    gap: 3px;
     z-index: 60;
   }
   .nav-item {
     border: none;
-    background: none;
+    background: transparent;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 3px;
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--ink-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #5C524A;
     cursor: pointer;
-    padding: 4px 2px;
+    padding: 6px 2px;
+    border-radius: 12px;
+    position: relative;
+    transition: background 0.15s ease, color 0.15s ease;
   }
-  .nav-item.active { color: var(--accent); }
-  .nav-icon { font-size: 18px; line-height: 1; }
+  .nav-item.active {
+    color: #fff;
+    background: var(--accent);
+  }
+  .nav-icon { font-size: 19px; line-height: 1; }
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    background: var(--olive);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+  }
+  .nav-item.active .nav-badge {
+    background: #fff;
+    color: var(--accent);
+  }
+
+  /* Hub Navigator Grid (Clear overview of all tools) */
+  .hub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .hub-tile {
+    background: #FCFBF9;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+  .hub-tile:active {
+    transform: scale(0.98);
+    border-color: var(--accent);
+  }
+  .hub-tile.highlight {
+    background: var(--accent-soft);
+    border-color: rgba(168, 91, 60, 0.35);
+  }
+  .hub-tile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .hub-tile-desc {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.3;
+  }
+
+  /* Compact Accordion for 6 Presets */
+  details.preset-acc {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    background: #FCFBF9;
+    overflow: hidden;
+  }
+  details.preset-acc summary {
+    padding: 11px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink);
+  }
+  details.preset-acc summary::-webkit-details-marker { display: none; }
+  details.preset-acc summary::after {
+    content: "Раскрыть ▾";
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  details.preset-acc[open] summary::after {
+    content: "Свернуть ▴";
+  }
+  details.preset-acc[open] summary {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-soft);
+  }
+  .preset-acc-body {
+    padding: 10px 12px;
+  }
 
   /* Tags & Badges */
   .badge {
@@ -707,7 +812,8 @@
     <div class="brand-sub"><span class="sync-dot" id="syncDot"></span><span id="headerSub">Облако готово</span></div>
   </div>
   <div class="header-actions">
-    <button class="chip-btn" onclick="openAiModal()" id="aiBadgeBtn">ИИ: Базовый</button>
+    <button class="chip-btn" onclick="openTourModal()">🧭 Гид</button>
+    <button class="chip-btn" onclick="openAiModal()" id="aiBadgeBtn">ИИ</button>
     <button class="chip-btn" onclick="openProfileModal()">Профили</button>
     <button class="chip-btn primary" onclick="shareApp()">Поделиться</button>
   </div>
@@ -850,6 +956,32 @@
 
   <!-- 1. КОНСТРУКТОР ОБРАЗОВ -->
   <section id="view-outfits" class="view">
+    <!-- Навигатор по всем 6 разделам приложения -->
+    <div class="card" style="padding:12px 14px; background:#F7F1E8;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; font-weight:700; color:var(--ink);">🧭 Все инструменты приложения:</span>
+        <button type="button" class="btn secondary xs" onclick="openTourModal()">Как пользоваться?</button>
+      </div>
+      <div class="hub-grid">
+        <div class="hub-tile highlight" onclick="switchTab('passport')">
+          <div class="hub-tile-head"><span>📖 Мой Паспорт</span><span>→</span></div>
+          <div class="hub-tile-desc">Ваша палитра, анти-палитра, фасоны с рисунками и ракурс фото</div>
+        </div>
+        <div class="hub-tile" onclick="switchTab('fitting')">
+          <div class="hub-tile-head"><span>📸 Примерочная</span><span>→</span></div>
+          <div class="hub-tile-desc">Сфоткайте вещь в магазине — скажу, брать или нет</div>
+        </div>
+        <div class="hub-tile" onclick="switchTab('wardrobe')">
+          <div class="hub-tile-head"><span>👗 Мой Шкаф</span><span id="hubWardrobeCount">0</span></div>
+          <div class="hub-tile-desc">Проверка ваших вещей и с чем их носить</div>
+        </div>
+        <div class="hub-tile" onclick="switchTab('pins')">
+          <div class="hub-tile-head"><span>❤️ Избранное</span><span id="hubPinsCount">0</span></div>
+          <div class="hub-tile-desc">Ссылки на вещи с WB/Ozon и идеи образов</div>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <h2>Конструктор образов</h2>
       <p class="muted">Опишите событие — система соберёт комплект из вашего шкафа или подберёт вещи со ссылками. Вы можете перегенерировать весь образ целиком или заменить любую отдельную деталь.</p>
@@ -1017,6 +1149,29 @@
 
   <!-- 6. ТЕОРЕТИЧЕСКИЙ ПАСПОРТ -->
   <section id="view-passport" class="view">
+    <div class="card" style="background:var(--olive-soft); border-color:#C7D1B4; padding:12px 14px;">
+      <div style="font-size:13px; font-weight:700; color:var(--ink);">✨ Ваш персональный Паспорт готов!</div>
+      <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;">Изучите свою палитру и фасоны ниже, а затем переходите в практические разделы:</div>
+      <div class="hub-grid">
+        <div class="hub-tile" style="background:#fff;" onclick="switchTab('fitting')">
+          <div class="hub-tile-head"><span>📸 Примерочная</span><span>→</span></div>
+          <div class="hub-tile-desc">Оценка вещи по фото</div>
+        </div>
+        <div class="hub-tile" style="background:#fff;" onclick="switchTab('wardrobe')">
+          <div class="hub-tile-head"><span>👗 Мой Шкаф</span><span>→</span></div>
+          <div class="hub-tile-desc">Разбор гардероба</div>
+        </div>
+        <div class="hub-tile" style="background:#fff;" onclick="switchTab('outfits')">
+          <div class="hub-tile-head"><span>✨ Образы</span><span>→</span></div>
+          <div class="hub-tile-desc">Собрать лук + ссылки</div>
+        </div>
+        <div class="hub-tile" style="background:#fff;" onclick="switchTab('pins')">
+          <div class="hub-tile-head"><span>❤️ Избранное</span><span>→</span></div>
+          <div class="hub-tile-desc">Ссылки и сохранение</div>
+        </div>
+      </div>
+    </div>
+
     <div class="pill-bar">
       <button class="pill active" onclick="showTheoryTab('t-color', this)">Цветотип и контраст</button>
       <button class="pill" onclick="showTheoryTab('t-anti', this)">Анти-палитра (расширенная)</button>
@@ -1038,23 +1193,23 @@
 
 <!-- НИЖНЯЯ ПАНЕЛЬ БЫСТРОГО ДОСТУПА -->
 <nav class="bottom-nav">
+  <button class="nav-item" data-tab="passport" onclick="switchTab('passport')">
+    <span class="nav-icon">📖</span>Паспорт
+  </button>
   <button class="nav-item active" data-tab="outfits" onclick="switchTab('outfits')">
     <span class="nav-icon">✨</span>Образы
   </button>
   <button class="nav-item" data-tab="fitting" onclick="switchTab('fitting')">
-    <span class="nav-icon">📸</span>Примерочная
+    <span class="nav-icon">📸</span>Примерка
   </button>
   <button class="nav-item" data-tab="wardrobe" onclick="switchTab('wardrobe')">
-    <span class="nav-icon">👗</span>Шкаф
+    <span class="nav-icon">👗</span>Шкаф<span class="nav-badge" id="navWardrobeBadge" style="display:none;">0</span>
   </button>
   <button class="nav-item" data-tab="pins" onclick="switchTab('pins')">
-    <span class="nav-icon">❤️</span>Избранное
+    <span class="nav-icon">❤️</span>Избранное<span class="nav-badge" id="navPinsBadge" style="display:none;">0</span>
   </button>
   <button class="nav-item" data-tab="history" onclick="switchTab('history')">
     <span class="nav-icon">🕘</span>История
-  </button>
-  <button class="nav-item" data-tab="passport" onclick="switchTab('passport')">
-    <span class="nav-icon">📖</span>Паспорт
   </button>
 </nav>
 
@@ -1133,6 +1288,39 @@
 <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ИЗБРАННОГО -->
 <div class="modal-backdrop" id="pinDetailModal" onclick="if(event.target===this) closeModals()">
   <div class="modal-sheet" id="pinDetailBody"></div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ГИД ПО ПРИЛОЖЕНИЮ -->
+<div class="modal-backdrop" id="tourModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal-sheet">
+    <h3>🧭 Как пользоваться приложением (6 разделов)</h3>
+    <p class="muted">Переключайтесь между разделами в нижней панели экрана или по карточкам:</p>
+    <div class="list-item" onclick="closeModals(); switchTab('passport');" style="cursor:pointer;">
+      <strong>1. 📖 Паспорт (ваша база)</strong>
+      <div style="font-size:12px; color:var(--ink-muted);">Ваш цветотип, 10 лучших оттенков, анти-палитра с заменами, рисунки подходящих фасонов, макияж и лучший ракурс для фото.</div>
+    </div>
+    <div class="list-item" onclick="closeModals(); switchTab('outfits');" style="cursor:pointer;">
+      <strong>2. ✨ Образы (конструктор луков)</strong>
+      <div style="font-size:12px; color:var(--ink-muted);">Подбор комплекта под любое событие и 6 готовых формул со ссылками на Wildberries и Ozon.</div>
+    </div>
+    <div class="list-item" onclick="closeModals(); switchTab('fitting');" style="cursor:pointer;">
+      <strong>3. 📸 Примерка (помощник в магазине)</strong>
+      <div style="font-size:12px; color:var(--ink-muted);">Загрузите фото вещи на себе — система проверит оттенок и подскажет, стоит ли покупать.</div>
+    </div>
+    <div class="list-item" onclick="closeModals(); switchTab('wardrobe');" style="cursor:pointer;">
+      <strong>4. 👗 Шкаф («Светофор»)</strong>
+      <div style="font-size:12px; color:var(--ink-muted);">Добавляйте свои вещи из галереи — система оценит каждую и покажет, с чем из вашего шкафа её носить.</div>
+    </div>
+    <div class="list-item" onclick="closeModals(); switchTab('pins');" style="cursor:pointer;">
+      <strong>5. ❤️ Избранное</strong>
+      <div style="font-size:12px; color:var(--ink-muted);">Сохраняйте ссылки на понравившиеся товары с маркетплейсов и идеи образов.</div>
+    </div>
+    <div class="list-item" onclick="closeModals(); switchTab('history');" style="cursor:pointer;">
+      <strong>6. 🕘 История</strong>
+      <div style="font-size:12px; color:var(--ink-muted);">Все ваши прошлые подборки и примерки, синхронизированные в облаке.</div>
+    </div>
+    <button class="btn" onclick="closeModals()">Понятно, начать!</button>
+  </div>
 </div>
 
 <!-- FIREBASE SDK -->
@@ -1815,11 +2003,26 @@ function renderApp() {
     switchTab("outfits");
   }
 
+  const wCount = (p.wardrobe || []).length;
+  const pCount = (p.pins || []).length;
+  const navW = document.getElementById("navWardrobeBadge");
+  const navP = document.getElementById("navPinsBadge");
+  const hubW = document.getElementById("hubWardrobeCount");
+  const hubP = document.getElementById("hubPinsCount");
+  if (navW) { navW.textContent = wCount; navW.style.display = wCount > 0 ? "inline-block" : "none"; }
+  if (navP) { navP.textContent = pCount; navP.style.display = pCount > 0 ? "inline-block" : "none"; }
+  if (hubW) hubW.textContent = wCount + " шт.";
+  if (hubP) hubP.textContent = pCount + " шт.";
+
   renderPresets(p);
   renderWardrobe(p);
   renderPins(p);
   renderHistory(p);
   showTheoryTab("t-color", document.querySelector(".pill"));
+}
+
+function openTourModal() {
+  document.getElementById("tourModal").classList.add("open");
 }
 
 function setupOnboardingForm(profile) {
@@ -2322,7 +2525,7 @@ async function saveProfileForm() {
 
   saveState();
   renderApp();
-  switchTab("outfits");
+  switchTab("passport");
   alert(`Паспорт готов и привязан к имени проекта: «${projectKey}».\nЗапомните это имя — по нему вы сможете войти с любого другого устройства.`);
 }
 
@@ -2600,23 +2803,25 @@ function renderPresets(p) {
   const html = [0, 1, 2, 3, 4, 5].map(presetIdx => {
     const item = buildPresetOutfitData(presetIdx, p);
     return `
-      <div class="list-item">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <strong style="font-size:15px;">${item.title}</strong>
-          <button type="button" class="btn secondary xs" onclick="regeneratePresetAll(${presetIdx})">🔄 Обновить образ</button>
-        </div>
-        ${item.pieces.map(piece => `
-          <div class="outfit-piece">
-            <div class="outfit-piece-body">
-              <div class="outfit-piece-head">
-                <div class="outfit-piece-title">${piece.name}</div>
-                <button type="button" class="btn secondary xs" onclick="regeneratePresetSlot(${presetIdx}, ${piece.slotIdx})">🔄 Заменить</button>
-              </div>
-              ${buildMarketplaceLinks(piece.query, p, !!piece.isShoes, { title: piece.name, color: piece.color, itemType: piece.itemType, hex: piece.hex })}
-            </div>
+      <details class="preset-acc" ${presetIdx === 0 ? "open" : ""}>
+        <summary>${item.title}</summary>
+        <div class="preset-acc-body">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+            <button type="button" class="btn secondary xs" onclick="regeneratePresetAll(${presetIdx})">🔄 Обновить весь образ</button>
           </div>
-        `).join("")}
-      </div>
+          ${item.pieces.map(piece => `
+            <div class="outfit-piece">
+              <div class="outfit-piece-body">
+                <div class="outfit-piece-head">
+                  <div class="outfit-piece-title">${piece.name}</div>
+                  <button type="button" class="btn secondary xs" onclick="regeneratePresetSlot(${presetIdx}, ${piece.slotIdx})">🔄 Заменить</button>
+                </div>
+                ${buildMarketplaceLinks(piece.query, p, !!piece.isShoes, { title: piece.name, color: piece.color, itemType: piece.itemType, hex: piece.hex })}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </details>
     `;
   }).join("");
 
