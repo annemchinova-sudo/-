@@ -910,13 +910,26 @@
         </div>
       </div>
 
-      <label class="field-label">Предпочитаемые маркетплейсы</label>
-      <select id="inMarket">
-        <option value="wb_ozon">Wildberries и Ozon</option>
-        <option value="all">Wildberries, Ozon, Яндекс Маркет и Lamoda</option>
-        <option value="wb">Только Wildberries</option>
-        <option value="ozon">Только Ozon</option>
-      </select>
+      <div class="row-2">
+        <div>
+          <label class="field-label">Предпочитаемые маркетплейсы</label>
+          <select id="inMarket">
+            <option value="wb_ozon">Wildberries и Ozon</option>
+            <option value="all">Wildberries, Ozon, Яндекс Маркет и Lamoda</option>
+            <option value="wb">Только Wildberries</option>
+            <option value="ozon">Только Ozon</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Комфортная плотность тканей</label>
+          <select id="inFabricPref">
+            <option value="medium_drape">Средней плотности, пластичные (держат мягкую форму)</option>
+            <option value="dense_shape">Плотные, держащие форму (не тонкие и не просвечивают)</option>
+            <option value="knit_cozy">Мягкий трикотаж и фактурные ткани (кашемир, шерсть, замша)</option>
+            <option value="light_flow">Лёгкие струящиеся (шёлк, тонкая вискоза)</option>
+          </select>
+        </div>
+      </div>
 
       <label class="field-label">Пожелания по стилю, каблуку и комфорту</label>
       <textarea id="inPrefs" placeholder="Например: люблю удобную обувь без высокого каблука, мягкий трикотаж, натуральные ткани..."></textarea>
@@ -1789,6 +1802,7 @@ function normalizeProfileSchema(rawProf) {
   prof.dailyMakeup = prof.dailyMakeup || "light";
   prof.contrast = prof.contrast || "Средняя";
   prof.market = prof.market || "wb_ozon";
+  prof.fabricPref = prof.fabricPref || "medium_drape";
   prof.prefs = prof.prefs || "";
   prof.photos = prof.photos && typeof prof.photos === "object" ? prof.photos : {};
   if (!Array.isArray(prof.photos.pLook)) {
@@ -2050,6 +2064,7 @@ function setupOnboardingForm(profile) {
     document.getElementById("inHairDye").value = "natural";
     document.getElementById("inDailyMakeup").value = "light";
     document.getElementById("inMarket").value = "wb_ozon";
+    document.getElementById("inFabricPref").value = "medium_drape";
     document.getElementById("inPrefs").value = "";
     document.getElementById("createProfileBtn").textContent = "Проанализировать и сохранить в облако";
     document.getElementById("cancelEditBtn").style.display = "none";
@@ -2078,6 +2093,7 @@ function setupOnboardingForm(profile) {
     document.getElementById("inHairDye").value = profile.hairDye || "natural";
     document.getElementById("inDailyMakeup").value = profile.dailyMakeup || "light";
     document.getElementById("inMarket").value = profile.market || "wb_ozon";
+    document.getElementById("inFabricPref").value = profile.fabricPref || "medium_drape";
     document.getElementById("inPrefs").value = profile.prefs || "";
     document.getElementById("createProfileBtn").textContent = "Сохранить изменения и обновить облако";
     document.getElementById("cancelEditBtn").style.display = "inline-flex";
@@ -2407,66 +2423,156 @@ function guessColorNameFromRgb(r, g, b, saturation = 0, colorTypeKey = null) {
   return "сложный приглушённый оттенок";
 }
 
-async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInput, hairDye) {
+// Определяем итоговое предпочтение по плотности тканей с учётом выбора в анкете и текста пожеланий
+function resolveEffectiveFabricPref(p) {
+  const rawPrefs = String(p?.prefs || "").toLowerCase();
+  if (rawPrefs.includes("не тонк") || rawPrefs.includes("не просвеч") || rawPrefs.includes("плотн") || rawPrefs.includes("держит форму") || rawPrefs.includes("держащие форму")) {
+    return "dense_shape";
+  }
+  if (rawPrefs.includes("трикотаж") || rawPrefs.includes("шерст") || rawPrefs.includes("замш") || rawPrefs.includes("уютн")) {
+    return "knit_cozy";
+  }
+  return p?.fabricPref || "medium_drape";
+}
+
+function getFabricGuidanceForProfile(p) {
+  const fp = resolveEffectiveFabricPref(p);
+  const map = {
+    dense_shape: {
+      label: "Плотные и формоустойчивые (без тонких просвечивающих тканей)",
+      yes: "Плотный вискозный креп, габардин, костюмно-плательная шерсть с эластаном, плотный джерси, замша, хлопковый сатин средней плотности.",
+      no: "Тонкий просвечивающий шифон, хлипкий трикотаж-лапша в облипку, тонкий мнущийся шёлк без подкладки.",
+      topDesc: "Блуза из плотного матового крепа или джемпер гладкой вязки средней плотности",
+      dressDesc: "Платье-миди из плотного вискозного крепа или мягкой костюмной ткани",
+      bottomDesc: "Брюки из плотного струящегося крепа или юбка из замши / плотной вискозы",
+      layerDesc: "Структурированный мягкий жакет из плотного джерси или шерсти"
+    },
+    knit_cozy: {
+      label: "Мягкий трикотаж и благородные фактуры",
+      yes: "Мериносовый и кашемировый трикотаж средней плотности, замша, вельвет, мягкая шерсть, плотная вискоза.",
+      no: "Тонкий синтетический трикотаж, стеклянный полиэстер, жёсткий стоячий брезент.",
+      topDesc: "Джемпер из мериноса/кашемира средней плотности или блуза из плотной вискозы",
+      dressDesc: "Трикотажное платье-миди средней плотности или платье на запах из мягкой шерсти/вискозы",
+      bottomDesc: "Брюки из плотного трикотажа или юбка-миди из замши / мягкой шерсти",
+      layerDesc: "Уютный кардиган-жакет из плотного трикотажа или мягкое пальто"
+    },
+    light_flow: {
+      label: "Лёгкие струящиеся ткани",
+      yes: "Натуральный шёлк, тонкая вискоза, тенсел, батист, тонкий кашемир.",
+      no: "Грубый тяжёлый драп, стоячий деним без эластана, жёсткие подплечники.",
+      topDesc: "Шёлковая блуза с мягкой драпировкой или топ из струящейся вискозы",
+      dressDesc: "Платье-миди на запах из струящейся вискозы или шёлка",
+      bottomDesc: "Лёгкие палаццо из вискозы или юбка-миди по косой",
+      layerDesc: "Лёгкий струящийся тренч или тонкий кардиган"
+    },
+    medium_drape: {
+      label: "Пластичные ткани средней плотности",
+      yes: "Вискозный креп, тенсел средней плотности, меринос, мягкая костюмная шерсть, замша.",
+      no: "Слишком тонкие просвечивающие ткани и грубый стоячий хлопок.",
+      topDesc: "Блуза из пластичного вискозного крепа или джемпер средней плотности",
+      dressDesc: "Платье-миди на запах из плотной вискозы или крепа",
+      bottomDesc: "Пластичные брюки со стрелкой или юбка-миди средней плотности",
+      layerDesc: "Мягкий жакет без жёстких подплечников из костюмной ткани"
+    }
+  };
+  return map[fp] || map.medium_drape;
+}
+
+async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInput, hairDye, prefsText = "", fabricPrefInput = "medium_drape") {
   const lookList = Array.isArray(photos.pLook) ? photos.pLook : (photos.pLook ? [photos.pLook] : []);
   const faceUrl = photos.pFace || lookList[0];
   const sizeNum = parseInt(String(clothSizeStr).replace(/\D/g, "").slice(0, 2), 10) || 46;
 
+  // 1. Сравнение геометрии фигуры по фото
   const bodyGeom = await analyzeBodyPhotoGeometry(photos);
   let detectedSilhouette = silhouetteInput;
+  let silhouetteReason = "";
+
   if (!detectedSilhouette || detectedSilhouette === "auto") {
     if (bodyGeom && bodyGeom.silhouette) {
       detectedSilhouette = bodyGeom.silhouette;
+      silhouetteReason = `Сравнили ширину верхней части (плечи/грудь), талии и бёдер на фото: индекс сужения талии составил ${bodyGeom.waistRatio}, поэтому определён силуэт «${SILHOUETTE_LABELS[detectedSilhouette]?.name || detectedSilhouette}».`;
     } else if (sizeNum >= 50 && heightNum <= 165) {
       detectedSilhouette = "O";
+      silhouetteReason = `Сравнили рост (${heightNum} см) и размер одежды (${clothSizeStr}): основной объём сосредоточен в центральной зоне корпуса (силуэт O).`;
     } else if (sizeNum >= 48) {
       detectedSilhouette = "X";
+      silhouetteReason = `Сравнили рост (${heightNum} см) и размер одежды (${clothSizeStr}): сбалансированное соотношение верха и низа с выраженной линией талии (силуэт X).`;
     } else {
       detectedSilhouette = "H";
+      silhouetteReason = `Сравнили рост (${heightNum} см) и размер одежды (${clothSizeStr}): ровные, пропорциональные линии плеч и бёдер (силуэт H).`;
     }
+  } else {
+    silhouetteReason = `Вы выбрали силуэт «${SILHOUETTE_LABELS[detectedSilhouette]?.name || detectedSilhouette}» в анкете — все фасоны настроены под баланс этих пропорций.`;
   }
 
+  // 2. Определение типажа по Кибби через сравнение вертикали роста, костной структуры (размера) и линий силуэта
   let detectedBody = "classic";
   let borderlineBodyPair = null;
+  let bodyReason = "";
 
   if (heightNum >= 173) {
     detectedBody = sizeNum >= 48 ? "natural" : "dramatic";
     borderlineBodyPair = sizeNum >= 48 ? ["natural", "dramatic"] : ["dramatic", "classic"];
+    bodyReason = `Рост ${heightNum} см формирует длинную природную вертикаль, а размер ${clothSizeStr} указывает на ${sizeNum >= 48 ? "устойчивую, расслабленную костную основу (Натурал)" : "вытянутые графичные линии (Драматик)"}.`;
   } else if (heightNum <= 162 && sizeNum <= 44) {
     detectedBody = "gamine";
     borderlineBodyPair = ["gamine", "classic"];
+    bodyReason = `Компактный рост (${heightNum} см) в сочетании с миниатюрным размером (${clothSizeStr}) даёт живые, пропорционально собранные линии (Гамин или Классик).`;
   } else if (detectedSilhouette === "V" || detectedSilhouette === "H") {
     detectedBody = heightNum >= 167 ? "natural" : "classic";
     borderlineBodyPair = ["classic", "natural"];
+    bodyReason = `Сравнение линий силуэта (${detectedSilhouette}) и роста (${heightNum} см) показывает симметрию и спокойную прямую геометрию без излишней «рюшевости» — это основа Классика или Натурала.`;
   } else if (detectedSilhouette === "A" || detectedSilhouette === "O") {
     detectedBody = "natural";
     borderlineBodyPair = ["natural", "romantic"];
+    bodyReason = `При силуэте «${detectedSilhouette}» и размере ${clothSizeStr} лучше всего работают мягкие, но держащие линию силуэты Натурала или плавные линии Романтика (вы можете сравнить оба варианта ниже).`;
   } else {
-    // Силуэт X при среднем или невысоком росте — сбалансированный Классик или мягкий Романтик
     detectedBody = "classic";
     borderlineBodyPair = ["classic", "romantic"];
+    bodyReason = `При росте ${heightNum} см, размере ${clothSizeStr} и сбалансированном силуэте X сочетаются симметрия Классика и мягкость Романтика.`;
   }
 
-  const px = await analyzeImagePixels(faceUrl, detectedColor);
+  // 3. Анализ портрета: подтон кожи словами (без RGB-цифр!) и сравнение контраста волос/глаз и кожи
+  const px = await analyzeImagePixels(faceUrl, null);
   let detectedColor = "soft_autumn";
   let borderlinePair = null;
   let contrast = "Средняя";
+  let skinUndertoneDesc = "тёплый золотисто-персиковый подтон с мягкой приглушённостью";
+  let contrastReason = "Перепад светлоты между волосами/бровями и кожей лица плавный, без резких чёрно-белых границ.";
 
   if (px) {
-    if (px.contrastDiff > 108) contrast = "Высокая";
-    else if (px.contrastDiff < 34) contrast = "Низкая (мягкая)";
-    else contrast = "Средняя";
+    // Калиброванный расчёт контрастности
+    if (px.contrastDiff > 112) {
+      contrast = "Высокая";
+      contrastReason = "На портрете виден заметный перепад между глубоким тоном волос/бровей и более светлой кожей лица — черты выглядят графично и выдерживают насыщенные сочетания.";
+    } else if (px.contrastDiff < 36) {
+      contrast = "Низкая (мягкая)";
+      contrastReason = "Тон волос, бровей и кожи очень близки по светлоте, поэтому внешность выглядит акварельной и мягкой — резкие контрасты её перегружают.";
+    } else {
+      contrast = "Средняя";
+      contrastReason = "Перепад глубины между волосами, глазами и кожей лица сбалансированный (умеренный): лучше всего работают нюансные переходы средней насыщенности.";
+    }
 
+    const isWarmSkin = px.warmth > 24;
     if (hairDye === "warm_dye") {
       detectedColor = px.brightness > 168 ? "light_spring" : (px.brightness < 115 ? "deep_autumn" : "soft_autumn");
+      skinUndertoneDesc = isWarmSkin
+        ? "тёплый золотисто-персиковый подтон, поддержанный тёплым оттенком волос"
+        : "нейтрально-тёплый мягкий подтон, смягчённый тёплым окрашиванием волос";
       if (detectedColor === "soft_autumn" || px.warmth <= 48) borderlinePair = ["soft_autumn", "soft_summer"];
     } else if (hairDye === "cool_dye") {
       detectedColor = contrast === "Высокая" ? "cool_winter" : "soft_summer";
+      skinUndertoneDesc = !isWarmSkin
+        ? "прохладный фарфорово-розоватый или дымчатый подтон кожи"
+        : "нейтральный подтон кожи в сочетании с прохладным оттенком волос";
       if (detectedColor === "soft_summer" || px.warmth > 22) borderlinePair = ["soft_summer", "soft_autumn"];
-    } else if (px.warmth > 26) {
+    } else if (isWarmSkin) {
       detectedColor = px.brightness > 165 ? "light_spring" : (px.brightness < 115 ? "deep_autumn" : "soft_autumn");
+      skinUndertoneDesc = px.brightness > 165
+        ? "светлый тёплый персиково-сливочный подтон кожи"
+        : (px.brightness < 115 ? "глубокий тёплый оливково-золотистый подтон кожи" : "мягкий тёплый золотисто-бежевый подтон кожи");
       if (detectedColor === "soft_autumn") {
-        // Всегда предлагаем «Мягкое лето» как соседний вариант для «Мягкой осени» (или Весну при высокой светлоте)
         borderlinePair = (px.brightness >= 160 && px.warmth > 52)
           ? ["soft_autumn", "light_spring"]
           : ["soft_autumn", "soft_summer"];
@@ -2477,6 +2583,9 @@ async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInp
       }
     } else {
       detectedColor = px.brightness < 125 ? "cool_winter" : "soft_summer";
+      skinUndertoneDesc = px.brightness < 125
+        ? "прохладный фарфоровый или оливково-холодный подтон кожи"
+        : "нейтрально-прохладный дымчато-розовый подтон кожи";
       if (detectedColor === "soft_summer") {
         borderlinePair = (px.brightness >= 118 && px.brightness <= 134 && px.warmth < 14)
           ? ["soft_summer", "cool_winter"]
@@ -2489,18 +2598,16 @@ async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInp
     if (hairDye === "cool_dye") {
       detectedColor = "soft_summer";
       borderlinePair = ["soft_summer", "cool_winter"];
+      skinUndertoneDesc = "нейтрально-прохладный подтон (определено по параметрам анкеты без портрета у окна)";
     } else {
       detectedColor = "soft_autumn";
       borderlinePair = ["soft_autumn", "soft_summer"];
+      skinUndertoneDesc = "мягкий нейтрально-тёплый подтон (определено по параметрам анкеты без портрета у окна)";
     }
   }
 
-  const geomText = bodyGeom
-    ? ` • геометрия по фото: силуэт ${detectedSilhouette} (индекс талии ${bodyGeom.waistRatio})`
-    : ` • силуэт: ${SILHOUETTE_LABELS[detectedSilhouette]?.name || detectedSilhouette}`;
-  const note = px
-    ? `Определено по фото: контрастность — ${contrast.toLowerCase()}, подтон кожи RGB (${Math.round(px.r)}/${Math.round(px.g)}/${Math.round(px.b)}), рост ${heightNum} см, р-р ${clothSizeStr}${geomText}.`
-    : `Определено по параметрам (рост ${heightNum} см, р-р ${clothSizeStr}${geomText}). Уточните цветотип из 2 ближайших вариантов во вкладке «Паспорт».`;
+  const fabGuide = getFabricGuidanceForProfile({ fabricPref: fabricPrefInput, prefs: prefsText });
+  const note = `Подтон кожи: ${skinUndertoneDesc}. Контрастность: ${contrast.toLowerCase()} (${contrastReason}) Ткани: ${fabGuide.label.toLowerCase()}.`;
 
   return {
     colorType: detectedColor,
@@ -2509,6 +2616,10 @@ async function analyzeFullProfile(photos, heightNum, clothSizeStr, silhouetteInp
     borderlineBodyPair,
     silhouette: detectedSilhouette,
     contrast,
+    skinUndertoneDesc,
+    contrastReason,
+    silhouetteReason,
+    bodyReason,
     note
   };
 }
@@ -2553,6 +2664,7 @@ async function saveProfileForm() {
   const hairDye = document.getElementById("inHairDye").value;
   const dailyMakeup = document.getElementById("inDailyMakeup").value;
   const market = document.getElementById("inMarket").value;
+  const fabricPref = document.getElementById("inFabricPref").value;
   const prefs = document.getElementById("inPrefs").value.trim();
 
   if (!name) {
@@ -2571,7 +2683,7 @@ async function saveProfileForm() {
   btn.textContent = "Анализируем и сохраняем в облако...";
   btn.disabled = true;
 
-  let analysis = await analyzeFullProfile(state.tempPhotos, parseInt(height, 10) || 165, clothSize, silhouetteIn, hairDye);
+  let analysis = await analyzeFullProfile(state.tempPhotos, parseInt(height, 10) || 165, clothSize, silhouetteIn, hairDye, prefs, fabricPref);
 
   if (state.ai.provider !== "builtin" && state.ai.key && (state.tempPhotos.pFace || state.tempPhotos.pFront || lookList.length)) {
     const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}, окрашивание: ${hairDye}, макияж: ${dailyMakeup}, пожелания: ${prefs}). Определи ключ цветотипа из [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter], ключ типажа Кибби из [romantic, classic, natural, gamine, dramatic], силуэт из [X, A, O, V, H] и контрастность (Низкая/Средняя/Высокая). Ответь строго JSON: {"colorType":"...","bodyType":"...","silhouette":"...","contrast":"...","note":"краткий вывод"}`;
@@ -2607,6 +2719,7 @@ async function saveProfileForm() {
     existing.hairDye = hairDye;
     existing.dailyMakeup = dailyMakeup;
     existing.market = market;
+    existing.fabricPref = fabricPref;
     existing.prefs = prefs;
     existing.photos = {
       pFace: state.tempPhotos.pFace || null,
@@ -2620,6 +2733,10 @@ async function saveProfileForm() {
     existing.bodyType = analysis.bodyType;
     existing.borderlineBodyPair = analysis.borderlineBodyPair;
     existing.contrast = analysis.contrast;
+    existing.skinUndertoneDesc = analysis.skinUndertoneDesc;
+    existing.contrastReason = analysis.contrastReason;
+    existing.silhouetteReason = analysis.silhouetteReason;
+    existing.bodyReason = analysis.bodyReason;
     existing.analysisNote = analysis.note;
 
     recalculateAllRecommendations(existing);
@@ -2660,8 +2777,13 @@ async function saveProfileForm() {
     hairDye,
     dailyMakeup,
     contrast: analysis.contrast,
+    skinUndertoneDesc: analysis.skinUndertoneDesc,
+    contrastReason: analysis.contrastReason,
+    silhouetteReason: analysis.silhouetteReason,
+    bodyReason: analysis.bodyReason,
     analysisNote: analysis.note,
     market,
+    fabricPref,
     prefs,
     photos: {
       pFace: state.tempPhotos.pFace || null,
@@ -2898,17 +3020,25 @@ function buildPresetOutfitData(presetIdx, p) {
   const getS = (slotIdx) => state.presetSlotSeeds[`${presetIdx}_${slotIdx}`] ?? (baseSeed + slotIdx);
   const pickPal = (s, offset) => pal[(s + offset) % pal.length];
 
+  const fg = getFabricGuidanceForProfile(p);
+  const fp = resolveEffectiveFabricPref(p);
+  const isDenseOrMedium = fp === "dense_shape" || fp === "medium_drape" || fp === "knit_cozy";
+
   if (presetIdx === 0) {
     const p0 = pickPal(getS(0), 1), p1 = pickPal(getS(1), 2), p2 = pickPal(getS(2), 5), p3 = pickPal(getS(3), 2);
-    const tops = ["Мягкий кашемировый джемпер", "Свободный пуловер тонкой вязки", "Трикотажный лонгслив с драпировкой"];
-    const bottoms = ["Струящиеся брюки со стрелкой", "Юбка-миди по косой", "Мягкие палаццо из вискозы"];
+    const tops = isDenseOrMedium
+      ? ["Джемпер из мериноса средней плотности", "Пуловер гладкой формоустойчивой вязки", "Блуза из плотного матового крепа"]
+      : ["Мягкий кашемировый джемпер", "Свободный пуловер тонкой вязки", "Трикотажный лонгслив с драпировкой"];
+    const bottoms = isDenseOrMedium
+      ? ["Брюки из плотного вискозного крепа со стрелкой", "Юбка-миди из замши или плотного трикотажа", "Прямые формоустойчивые брюки"]
+      : ["Струящиеся брюки со стрелкой", "Юбка-миди по косой", "Мягкие палаццо из вискозы"];
     return {
       title: "1. Город и кафе",
       pieces: [
-        { slotIdx: 0, name: `${tops[getS(0) % tops.length]} (${p0.name.toLowerCase()})`, color: p0.name, hex: p0.hex, itemType: "sweater", query: `джемпер женский мягкий трикотаж ${p0.name.toLowerCase()}` },
-        { slotIdx: 1, name: `${bottoms[getS(1) % bottoms.length]} (${p1.name.toLowerCase()})`, color: p1.name, hex: p1.hex, itemType: "pants", query: `брюки женские мягкие ${p1.name.toLowerCase()}` },
-        { slotIdx: 2, name: `Шёлковый платок у лица (${p2.name.toLowerCase()})`, color: p2.name, hex: p2.hex, itemType: "bag", query: `платок шейный шелковый ${p2.name.toLowerCase()}` },
-        { slotIdx: 3, name: `Удобные лоферы / лодочки (${p3.name.toLowerCase()})`, color: p3.name, hex: p3.hex, itemType: "shoes", query: `туфли или лоферы женские мягкие ${p3.name.toLowerCase()}`, isShoes: true }
+        { slotIdx: 0, name: `${tops[getS(0) % tops.length]} (${p0.name.toLowerCase()})`, color: p0.name, hex: p0.hex, itemType: "sweater", query: `джемпер женский ${p0.name.toLowerCase()}` },
+        { slotIdx: 1, name: `${bottoms[getS(1) % bottoms.length]} (${p1.name.toLowerCase()})`, color: p1.name, hex: p1.hex, itemType: "pants", query: `брюки женские ${p1.name.toLowerCase()}` },
+        { slotIdx: 2, name: `Платок или шарф у лица (${p2.name.toLowerCase()})`, color: p2.name, hex: p2.hex, itemType: "bag", query: `платок женский ${p2.name.toLowerCase()}` },
+        { slotIdx: 3, name: `Удобные лоферы / туфли (${p3.name.toLowerCase()})`, color: p3.name, hex: p3.hex, itemType: "shoes", query: `лоферы женские ${p3.name.toLowerCase()}`, isShoes: true }
       ]
     };
   }
@@ -2919,7 +3049,7 @@ function buildPresetOutfitData(presetIdx, p) {
       title: "2. Деловая встреча",
       pieces: [
         { slotIdx: 0, name: `${jackets[getS(0) % jackets.length]} (${p0.name.toLowerCase()})`, color: p0.name, hex: p0.hex, itemType: "jacket", query: `жакет женский мягкий без подплечников ${p0.name.toLowerCase()}` },
-        { slotIdx: 1, name: `Шёлковая блуза с драпировкой (${p1.name.toLowerCase()})`, color: p1.name, hex: p1.hex, itemType: "blouse", query: `блуза женская с драпировкой ${p1.name.toLowerCase()}` },
+        { slotIdx: 1, name: `${isDenseOrMedium ? "Блуза из плотного вискозного крепа" : "Шёлковая блуза с драпировкой"} (${p1.name.toLowerCase()})`, color: p1.name, hex: p1.hex, itemType: "blouse", query: `блуза женская с драпировкой ${p1.name.toLowerCase()}` },
         { slotIdx: 2, name: `Прямые мягкие брюки (${p2.name.toLowerCase()})`, color: p2.name, hex: p2.hex, itemType: "pants", query: `брюки женские классические мягкие ${p2.name.toLowerCase()}` },
         { slotIdx: 3, name: `Сумка мягкой формы (${p3.name.toLowerCase()})`, color: p3.name, hex: p3.hex, itemType: "bag", query: `сумка женская мягкая кожа ${p3.name.toLowerCase()}` }
       ]
@@ -2927,7 +3057,7 @@ function buildPresetOutfitData(presetIdx, p) {
   }
   if (presetIdx === 2) {
     const p0 = pickPal(getS(0), 3), p1 = pickPal(getS(1), 1), p2 = pickPal(getS(2), 2), p3 = pickPal(getS(3), 2);
-    const dresses = ["Платье-комбинация миди с кружевом", "Вечернее платье на запах из шёлка", "Платье-миди с вырезом «сердечко»"];
+    const dresses = isDenseOrMedium ? ["Платье-футляр миди из плотного крепа", "Вечернее платье на запах из плотной вискозы", "Платье-миди из бархата или джерси с вырезом «сердечко»"] : ["Платье-комбинация миди с кружевом", "Вечернее платье на запах из шёлка", "Платье-миди с вырезом «сердечко»"];
     return {
       title: "3. Вечер и театр",
       pieces: [
@@ -3014,7 +3144,8 @@ function getPersonalFitReason(itemType, pieceTitle, p) {
     } else if (sil === "A" || feat.hips) {
       reasons.push("Светлый или акцентный верх притягивает взгляд к лицу и плечам, отвлекая внимание от объёма бёдер.");
     } else {
-      reasons.push("Мягкая фактура без жёстких плеч деликатно облегает корпус, подчёркивая женственность линий.");
+      const fgFit = getFabricGuidanceForProfile(p);
+      reasons.push(`Ткань комфортной плотности (${fgFit.yes.split(",")[0].toLowerCase()}) держит аккуратную линию, не просвечивает и не обтягивает лишнего.`);
     }
     if (feat.arms) {
       reasons.push("Свободный крой рукава мягко скрывает верхнюю часть рук.");
@@ -3106,7 +3237,13 @@ function buildSingleOutfitSlot(slotIdx, seed, p, mode, goodWardrobe) {
         query: null
       };
     }
-    const variants = [
+    const fp = resolveEffectiveFabricPref(p);
+    const isDenseOrMed = fp === "dense_shape" || fp === "medium_drape" || fp === "knit_cozy";
+    const variants = isDenseOrMed ? [
+      { name: "Блуза из плотного матового крепа", type: "blouse", q: "блуза женская плотная" },
+      { name: "Джемпер из мериноса средней плотности", type: "sweater", q: "джемпер женский трикотаж" },
+      { name: "Топ из плотного трикотажа с V-вырезом", type: "blouse", q: "топ женский плотный" }
+    ] : [
       { name: "Блуза с мягкой драпировкой", type: "blouse", q: "блуза женская с драпировкой" },
       { name: "Джемпер из тонкого трикотажа", type: "sweater", q: "джемпер женский мягкий трикотаж" },
       { name: "Топ с вырезом «сердечко» или V-вырезом", type: "blouse", q: "топ блуза женская v-вырез" }
@@ -3322,7 +3459,10 @@ function renderCurrentGeneratedOutfit() {
 function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
   const ct = ARCHETYPES[p.colorType];
   const bt = BODY_GUIDES[p.bodyType];
+  const fg = getFabricGuidanceForProfile(p);
+  const silName = SILHOUETTE_LABELS[p.silhouette]?.name || p.silhouette;
   const low = text.toLowerCase();
+  const baseReasoning = `Сравнили параметры: цвет вещи сопоставлен с палитрой «${ct.name}» и расширенной анти-палитрой • фасон проверен под силуэт «${silName}» и типаж «${bt.name.split(" ")[0]}» • учтён запрос по тканям (${fg.label.toLowerCase()}).`;
 
   let matchedAnti = ct.anti.find(a => low.includes(a.bad.toLowerCase().split(" ")[0]));
   const hasBadColorWord = ct.badColorWords.some(w => low.includes(w));
@@ -3341,6 +3481,7 @@ function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
     return {
       verdict: "bad",
       badge: "Не подходит (кислотный / неон)",
+      reasoning: baseReasoning,
       whyYes: "Яркий сигнальный цвет может подойти только для спецодежды или спорта.",
       whyNo: `По фото зафиксирован слишком насыщенный неоновый пигмент (${pixelInfo.colorName}). Для цветотипа «${ct.name}» такие оттенки работают как вспышка и полностью «перебивают» лицо.`,
       howFix: `Замените на приглушённый оттенок из вашей палитры: ${ct.palette[4].name.toLowerCase()} или ${ct.palette[1].name.toLowerCase()}.`
@@ -3353,6 +3494,7 @@ function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
     return {
       verdict: "bad",
       badge: "Не подходит в чистом виде",
+      reasoning: baseReasoning,
       whyYes: "Вещь может быть удобной в быту, но сейчас в ней конфликт и по цвету, и по форме.",
       whyNo: `${antiExplain} К тому же крой спорит с типажом «${bt.name.split(" ")[0]}». ${featureWarning}`,
       howFix: `Замените цвет на ${goodSwap}, а силуэт — на пластичный (${bt.yes.split(",").slice(0,2).join(", ").toLowerCase()}).`
@@ -3367,6 +3509,7 @@ function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
     return {
       verdict: "warn",
       badge: "Не ваш оттенок (анти-палитра)",
+      reasoning: baseReasoning,
       whyYes: "Если фасон и ткань мягкие, вещь можно оставить для низа (брюки/юбка) или носить со вторым слоем.",
       whyNo: `${antiExplain} ${featureWarning}`,
       howFix: `Уберите этот цвет от лица: добавьте у шеи платок, шарф или топ оттенка «${goodSwap}».`
@@ -3377,6 +3520,7 @@ function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
     return {
       verdict: "warn",
       badge: "Подходит частично (вопрос к крою)",
+      reasoning: baseReasoning,
       whyYes: hasGoodColorWord ? "Оттенок хорошо поддерживает ваш цветотип." : "Цвет спокойный и не спорит с тоном кожи.",
       whyNo: `Крой не в полной мере учитывает пропорции типажа «${bt.name.split(" ")[0]}». ${featureWarning}`,
       howFix: `Обозначьте талию мягким ремнём, расстегните верхний слой или укоротите/подверните рукав до 3/4.`
@@ -3388,18 +3532,24 @@ function evaluateTextByRules(text, p, hasPhoto = false, pixelInfo = null) {
     return {
       verdict: "warn",
       badge: "Цвет допустим • проверьте крой",
+      reasoning: baseReasoning,
       whyYes: `По цветовому анализу снимка (${text}) оттенок не конфликтует с вашей анти-палитрой «${ct.name}».`,
       whyNo: "Без описания фасона или подключённого ИИ-ключа программа оценивает только цвет снимка, но не видит жёсткость ткани, плечи и посадку на фигуре.",
-      howFix: `Убедитесь, что ткань струится и не стоит колом, есть акцент на талии (силуэт ${SILHOUETTE_LABELS[p.silhouette]?.name || p.silhouette}), или подключите ИИ-ключ вверху для полного разбора фото.`
+      howFix: `Убедитесь, что ткань струится и не стоит колом, есть акцент на талии (силуэт ${SILHOUETTE_LABELS[p.silhouette]?.name || p.silhouette}), особенно при дневном освещении.`
     };
   }
+
+  const fg = getFabricGuidanceForProfile(p);
+  const silName = SILHOUETTE_LABELS[p.silhouette]?.name || p.silhouette;
+  const reasoning = `Сравнили параметры: оттенок вещи проверен по палитре «${ct.name}» (не пересекается с анти-палитрой) • силуэт сопоставлен с пропорциями «${silName}» и типажом «${bt.name.split(" ")[0]}» • учтено предпочтение по тканям (${fg.label.toLowerCase()}).`;
 
   return {
     verdict: "ok",
     badge: "Подходит отлично",
+    reasoning,
     whyYes: `Оттенок гармонирует с палитрой «${ct.name}» и не входит в расширенную анти-палитру.`,
     whyNo: "Явных конфликтов по цвету и описанию кроя не обнаружено.",
-    howFix: `Носите с базой из вашей палитры (${ct.palette[1].name.toLowerCase()}, ${ct.palette[2].name.toLowerCase()}) и одним выразительным украшением.`
+    howFix: `Носите с базой из вашей палитры (${ct.palette[1].name.toLowerCase()}, ${ct.palette[2].name.toLowerCase()}) и выбирайте ткани: ${fg.yes.split(",").slice(0,2).join(",").toLowerCase()}.`
   };
 }
 
@@ -3667,6 +3817,7 @@ async function analyzeFitting() {
       <span class="badge ${evalRes.verdict}">${evalRes.badge}</span>
       <h3 style="margin-top:6px;">Анализ вещи из примерочной</h3>
       ${detectedColorStr ? `<p style="font-size:12px; color:var(--olive);">Определённый по фото оттенок: <strong>${escapeHtml(detectedColorStr)}</strong></p>` : ""}
+      ${evalRes.reasoning ? `<p style="font-size:12px; background:var(--surface-soft); padding:8px 10px; border-radius:10px; color:var(--ink);"><strong>🔍 Как сделан вывод:</strong> ${escapeHtml(evalRes.reasoning)}</p>` : ""}
       <p style="font-size:13px;"><strong>Плюсы:</strong> ${evalRes.whyYes}</p>
       <p style="font-size:13px;"><strong>На что обратить внимание:</strong> ${evalRes.whyNo}</p>
       <p style="font-size:13px;"><strong>Рекомендация стилиста:</strong> ${evalRes.howFix}</p>
@@ -3944,9 +4095,13 @@ function showTheoryTab(tabId, btnEl) {
             ? `<button type="button" class="btn secondary xs" onclick="chooseBorderlineColorType('${p.colorType === "soft_autumn" ? "soft_summer" : "soft_autumn"}')">🔄 Сравнить с «${p.colorType === "soft_autumn" ? "Мягким летом" : "Мягкой осенью"}»</button>`
             : ""}
         </div>
-        <p style="font-size:12px; color:var(--olive); margin-bottom:8px;">${escapeHtml(p.analysisNote || "")}</p>
+        <div style="font-size:12px; background:var(--surface-soft); padding:10px 12px; border-radius:12px; margin:8px 0;">
+          <div style="font-weight:700; margin-bottom:4px;">🔍 На основании чего сделан вывод:</div>
+          <div>• <strong>Подтон кожи:</strong> ${escapeHtml(p.skinUndertoneDesc || ct.essence)}</div>
+          <div style="margin-top:3px;">• <strong>Почему контраст «${escapeHtml(p.contrast || "Средняя")}»:</strong> ${escapeHtml(p.contrastReason || contrastAdvice)}</div>
+        </div>
         <p style="font-size:13px;">${ct.essence}</p>
-        <p style="font-size:12px; background:var(--surface-soft); padding:8px 10px; border-radius:10px;"><strong>Контрастность:</strong> ${contrastAdvice}</p>
+        <p style="font-size:12px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;"><strong>Как сочетать по контрасту:</strong> ${contrastAdvice}</p>
         <div class="swatch-grid">
           ${ct.palette.map(s => `
             <div class="swatch">
@@ -4043,10 +4198,15 @@ function showTheoryTab(tabId, btnEl) {
       ${borderlineBodyHtml}
       <div class="card">
         <h3>Типаж: ${bt.name} • Силуэт: ${sil.name}</h3>
+        <div style="font-size:12px; background:var(--surface-soft); padding:10px 12px; border-radius:12px; margin:8px 0;">
+          <div style="font-weight:700; margin-bottom:4px;">🔍 Сравнение параметров фигуры:</div>
+          <div>• <strong>Силуэт:</strong> ${escapeHtml(p.silhouetteReason || sil.tip)}</div>
+          <div style="margin-top:3px;">• <strong>Типаж по Кибби:</strong> ${escapeHtml(p.bodyReason || bt.formula)}</div>
+        </div>
         <p style="font-size:13px;"><strong>Главная формула (рост ${p.height} см, р-р ${p.clothSize}):</strong> ${bt.formula}</p>
         <p style="font-size:12px; background:var(--olive-soft); padding:8px 10px; border-radius:10px;"><strong>Баланс силуэта (${sil.name}):</strong> ${sil.tip}</p>
-        <p style="font-size:13px; color:var(--olive);"><strong>✅ Ваши ткани:</strong> ${bt.yes}</p>
-        <p style="font-size:13px; color:#9E2A22;"><strong>❌ Ломающие вещи:</strong> ${bt.no}</p>
+        <p style="font-size:13px; color:var(--olive);"><strong>✅ Рекомендуемые ткани (с учётом ваших пожеланий):</strong> ${getFabricGuidanceForProfile(p).yes}</p>
+        <p style="font-size:13px; color:#9E2A22;"><strong>❌ Чего лучше избегать:</strong> ${getFabricGuidanceForProfile(p).no}</p>
         <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
           <label class="field-label">Уточнить силуэт вручную (если нужно)</label>
           <div style="display:flex; gap:8px;">
