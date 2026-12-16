@@ -261,6 +261,12 @@
     z-index: 2;
     font-size: 16px;
   }
+  .photo-slot > div {
+    pointer-events: none;
+  }
+  .photo-slot .multi-remove-btn {
+    pointer-events: auto;
+  }
   .photo-slot img {
     width: 100%;
     height: 95px;
@@ -939,26 +945,26 @@
 
       <label class="field-label">Диагностические фото (выбор из всей галереи или с камеры)</label>
       <div class="photo-grid">
-        <label class="photo-slot" for="file-pPin" data-slot="pFavLink" data-slot="pWardrobe" data-slot="pFitting" data-slot="pLook" data-slot="pBack" data-slot="pSide" data-slot="pFront" data-slot="pFace">
+        <div class="photo-slot">
           <input type="file" id="file-pFace" accept="image/*" onchange="handlePhoto(this,'pFace')">
           <div id="prev-pFace">📷<span>Портрет у окна без макияжа</span></div>
-        </label>
-        <label class="photo-slot">
+        </div>
+        <div class="photo-slot">
           <input type="file" id="file-pFront" accept="image/*" onchange="handlePhoto(this,'pFront')">
           <div id="prev-pFront">🧍‍♀️<span>Фигура спереди в облегающем</span></div>
-        </label>
-        <label class="photo-slot">
+        </div>
+        <div class="photo-slot">
           <input type="file" id="file-pSide" accept="image/*" onchange="handlePhoto(this,'pSide')">
           <div id="prev-pSide">📐<span>Фигура в профиль</span></div>
-        </label>
-        <label class="photo-slot">
+        </div>
+        <div class="photo-slot">
           <input type="file" id="file-pBack" accept="image/*" onchange="handlePhoto(this,'pBack')">
           <div id="prev-pBack">🔄<span>Фигура со спины</span></div>
-        </label>
-        <label class="photo-slot" style="grid-column:1/-1; min-height:110px;">
+        </div>
+        <div class="photo-slot" style="grid-column:1/-1; min-height:110px;">
           <input type="file" id="file-pLook" accept="image/*" multiple onchange="handleMultiPhoto(this,'pLook', 10)">
           <div id="prev-pLook" style="width:100%;">👗<span>Примеры в повседневной одежде (опционально, от 2 до 10 фото из галереи)</span></div>
-        </label>
+        </div>
       </div>
 
       <div class="info-banner">
@@ -1036,10 +1042,10 @@
       <h2>Примерочная в магазине</h2>
       <p class="muted">Выберите фото из галереи или сфоткайте вещь на себе — система проверит цвет по расширенной анти-палитре и сочетаемость с вещами из вашего шкафа.</p>
 
-      <label class="photo-slot" style="min-height:160px;">
+      <div class="photo-slot" style="min-height:160px;">
         <input type="file" id="file-pFitting" accept="image/*" onchange="handlePhoto(this,'pFitting')">
         <div id="prev-pFitting">📸<span>Нажмите, чтобы выбрать фото из галереи или сделать снимок</span></div>
-      </label>
+      </div>
 
       <label class="field-label">Оттенок, фасон или сомнения (необязательно)</label>
       <textarea id="fittingNote" placeholder="Можно оставить пустым — система проанализирует само фото"></textarea>
@@ -1057,10 +1063,10 @@
       <h2>Мой гардероб («Светофор»)</h2>
       <p class="muted">Загрузите фото вещи из галереи — система проверит оттенок по расширенной анти-палитре и подскажет, с чем из вашего шкафа её носить.</p>
 
-      <label class="photo-slot" style="min-height:125px;">
+      <div class="photo-slot" style="min-height:125px;">
         <input type="file" id="file-pWardrobe" accept="image/*" multiple onchange="handleMultiPhoto(this,'pWardrobe', 5)">
         <div id="prev-pWardrobe" style="width:100%;">👕<span>Нажмите, чтобы выбрать до 5 ракурсов вещи из галереи или камеры</span></div>
-      </label>
+      </div>
 
       <div class="row-2">
         <div>
@@ -1130,19 +1136,19 @@
         <label class="field-label">Что именно по ссылке (название, заметка)</label>
         <input type="text" id="favTitle" placeholder="Например: платье-миди на запах с V-вырезом">
 
-        <label class="photo-slot" style="min-height:92px; margin-top:8px;">
+        <div class="photo-slot" style="min-height:92px; margin-top:8px;">
           <input type="file" id="file-pFavLink" accept="image/*" onchange="handlePhoto(this,'pFavLink')">
           <div id="prev-pFavLink">🖼️<span>Фото/скриншот из галереи (необязательно — иначе подставится фото категории)</span></div>
-        </label>
+        </div>
 
         <button class="btn" onclick="addFavLinkItem()">Сохранить ссылку и разобрать вещь</button>
       </div>
 
       <div id="favFormLook" style="display:none;">
-        <label class="photo-slot" style="min-height:110px;">
+        <div class="photo-slot" style="min-height:110px;">
           <input type="file" id="file-pPin" accept="image/*" onchange="handlePhoto(this,'pPin')">
           <div id="prev-pPin">📌<span>Выбрать фото/скриншот из галереи</span></div>
-        </label>
+        </div>
 
         <label class="field-label">Опишите стиль или что именно понравилось (опционально)</label>
         <textarea id="pinDesc" placeholder="Например: монохромный бежевый образ с объёмным свитером и шёлковой юбкой миди"></textarea>
@@ -1269,10 +1275,10 @@
     <label class="field-label">Оттенок и материал</label>
     <input type="text" id="editWColor">
     <label class="field-label">Добавить ещё фото / ракурс из галереи</label>
-    <label class="photo-slot" style="min-height:80px;">
+    <div class="photo-slot" style="min-height:80px;">
       <input type="file" accept="image/*" multiple onchange="addPhotosToExistingWardrobe(this)">
       <span>➕ Нажмите, чтобы добавить ракурсы этой вещи</span>
-    </label>
+    </div>
     <div class="w-thumbs" id="editWPhotosPreview" style="margin-top:8px;"></div>
     <button class="btn" onclick="saveEditedWardrobeItem()">Сохранить и пересчитать разбор</button>
     <button class="btn secondary" onclick="deleteWardrobeItem()">Удалить вещь из шкафа</button>
@@ -2166,36 +2172,37 @@ function compressImageFile(file) {
       resolve(null);
       return;
     }
-    const reader = new FileReader();
-    reader.onerror = function() {
-      resolve(null);
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function() {
+      try {
+        const canvas = document.createElement("canvas");
+        const maxW = 420;
+        const w = img.naturalWidth || img.width || 400;
+        const h = img.naturalHeight || img.height || 400;
+        const scale = Math.min(1, maxW / w);
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(objUrl);
+        resolve(canvas.toDataURL("image/jpeg", 0.7));
+      } catch (err) {
+        URL.revokeObjectURL(objUrl);
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result || null);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      }
     };
-    reader.onload = function(e) {
-      const rawDataUrl = e.target.result;
-      const img = new Image();
-      img.onload = function() {
-        try {
-          const canvas = document.createElement("canvas");
-          const maxW = 420;
-          const w = img.naturalWidth || img.width || 400;
-          const h = img.naturalHeight || img.height || 400;
-          const scale = Math.min(1, maxW / w);
-          canvas.width = Math.max(1, Math.round(w * scale));
-          canvas.height = Math.max(1, Math.round(h * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.7));
-        } catch (err) {
-          resolve(typeof rawDataUrl === "string" ? rawDataUrl : null);
-        }
-      };
-      img.onerror = function() {
-        // Если формат (например, HEIC/RAW) не декодируется в Image на этом устройстве — сохраняем исходный DataURL
-        resolve(typeof rawDataUrl === "string" ? rawDataUrl : null);
-      };
-      img.src = rawDataUrl;
+    img.onerror = function() {
+      URL.revokeObjectURL(objUrl);
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result || null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
     };
-    reader.readAsDataURL(file);
+    img.src = objUrl;
   });
 }
 
@@ -2206,8 +2213,8 @@ async function handlePhoto(input, slot) {
   if (prevBox) {
     prevBox.innerHTML = `⏳<span>Загружаем фото...</span>`;
   }
-  const dataUrl = await compressImageFile(file);
   input.value = "";
+  const dataUrl = await compressImageFile(file);
   if (!dataUrl) {
     alert("Не удалось прочитать выбранный файл. Попробуйте выбрать JPG или PNG из галереи.");
     return;
