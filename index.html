@@ -2730,7 +2730,7 @@ async function saveProfileForm() {
 
   let analysis = await analyzeFullProfile(state.tempPhotos, parseInt(height, 10) || 165, clothSize, silhouetteIn, hairDye, prefs, fabricPref);
 
-  if (state.ai.provider !== "builtin" && state.ai.key && (state.tempPhotos.pFace || state.tempPhotos.pFront || lookList.length)) {
+  if ((AI_PROXY_URL || (state.ai.provider !== "builtin" && state.ai.key)) && (state.tempPhotos.pFace || state.tempPhotos.pFront || lookList.length)) {
     const diagPrompt = `Проанализируй фото клиента (имя ${name}, рост ${height} см, размер одежды ${clothSize}, окрашивание: ${hairDye}, макияж: ${dailyMakeup}, пожелания: ${prefs}). Определи ключ цветотипа из [soft_autumn, deep_autumn, light_spring, soft_summer, cool_winter], ключ типажа Кибби из [romantic, classic, natural, gamine, dramatic], силуэт из [X, A, O, V, H] и контрастность (Низкая/Средняя/Высокая). Ответь строго JSON: {"colorType":"...","bodyType":"...","silhouette":"...","contrast":"...","note":"краткий вывод"}`;
     const aiResp = await callExternalAi(diagPrompt, state.tempPhotos.pFace || state.tempPhotos.pFront || lookList[0]);
     if (aiResp) {
@@ -3835,7 +3835,7 @@ async function analyzeFitting() {
   const resBox = document.getElementById("fittingResult");
   resBox.innerHTML = `<div class="card"><p class="muted">Анализируем фото из примерочной по расширенной анти-палитре и пропорциям...</p></div>`;
 
-  if (state.ai.provider !== "builtin" && state.ai.key) {
+  if (AI_PROXY_URL || (state.ai.provider !== "builtin" && state.ai.key)) {
     const prompt = buildFullPrompt("fitting", note || "Оценка вещи по фото из примерочной (честно укажи, что на фото, подходит ли цвет и фасон)");
     const aiText = await callExternalAi(prompt, photo);
     if (aiText) {
@@ -4478,7 +4478,31 @@ function copyBridgePrompt(type) {
   }
 }
 
+const AI_PROXY_URL = "https://style-ai-proxy.anna68131201.workers.dev";
+
 async function callExternalAi(promptText, base64Image = null) {
+  // 1. Сначала пробуем ваш прокси-сервер (работает без VPN и без ключей у пользователей)
+  if (AI_PROXY_URL) {
+    try {
+      const resp = await fetch(AI_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: promptText,
+          imageBase64: base64Image,
+          model: "gemini-2.5-flash"
+        })
+      });
+      const data = await resp.json();
+      if (data.text) return data.text;
+    } catch (e) {
+      console.warn("Proxy AI fallback:", e);
+    }
+  }
+
+  // 2. Резерв: если пользователь сам ввёл свой API-ключ в настройках
+  if (!state.ai.key) return null;
+
   try {
     if (state.ai.provider === "gemini") {
       const model = state.ai.model || "gemini-2.5-flash";
