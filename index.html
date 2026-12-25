@@ -2168,13 +2168,9 @@ function switchTab(tabName) {
 
 function compressImageFile(file) {
   return new Promise((resolve) => {
-    if (!file) {
-      resolve(null);
-      return;
-    }
-    const objUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = function() {
+    if (!file) return resolve(null);
+
+    const finishWithCanvas = (img) => {
       try {
         const canvas = document.createElement("canvas");
         const maxW = 420;
@@ -2185,24 +2181,22 @@ function compressImageFile(file) {
         canvas.height = Math.max(1, Math.round(h * scale));
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(objUrl);
-        resolve(canvas.toDataURL("image/jpeg", 0.7));
-      } catch (err) {
-        URL.revokeObjectURL(objUrl);
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result || null);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      } catch (e) {
+        resolve(null);
       }
     };
-    img.onerror = function() {
-      URL.revokeObjectURL(objUrl);
-      const reader = new FileReader();
-      reader.onload = (e) => resolve(e.target.result || null);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(file);
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const dataUrl = e.target.result;
+      const img = new Image();
+      img.onload = () => finishWithCanvas(img);
+      img.onerror = () => resolve(typeof dataUrl === "string" ? dataUrl : null);
+      img.src = dataUrl;
     };
-    img.src = objUrl;
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
   });
 }
 
@@ -2210,37 +2204,32 @@ async function handlePhoto(input, slot) {
   const file = input.files && input.files[0];
   if (!file) return;
   const prevBox = document.getElementById("prev-" + slot);
-  if (prevBox) {
-    prevBox.innerHTML = `⏳<span>Загружаем фото...</span>`;
-  }
-  input.value = "";
+  if (prevBox) prevBox.innerHTML = `⏳<span>Загружаем фото...</span>`;
+
   const dataUrl = await compressImageFile(file);
   if (!dataUrl) {
-    alert("Не удалось прочитать выбранный файл. Попробуйте выбрать JPG или PNG из галереи.");
+    if (prevBox) prevBox.innerHTML = `⚠️<span>Не удалось прочитать фото. Выберите JPG/PNG</span>`;
+    input.value = "";
     return;
   }
   state.tempPhotos[slot] = dataUrl;
   if (prevBox) {
     prevBox.innerHTML = `<img src="${dataUrl}" alt="Фото"><span>Готово ✓ (нажмите, чтобы заменить)</span>`;
   }
+  input.value = "";
 }
 
 async function handleMultiPhoto(input, slot, maxCount) {
   const files = Array.from(input.files || []);
   if (!files.length) return;
   const prevBox = document.getElementById("prev-" + slot);
-  if (prevBox) {
-    prevBox.innerHTML = `⏳<span>Загружаем фото (${files.length} шт.)...</span>`;
-  }
-  if (!Array.isArray(state.tempPhotos[slot])) {
-    state.tempPhotos[slot] = [];
-  }
+  if (prevBox) prevBox.innerHTML = `⏳<span>Загружаем фото (${files.length} шт.)...</span>`;
+
+  if (!Array.isArray(state.tempPhotos[slot])) state.tempPhotos[slot] = [];
   for (const file of files) {
     if (state.tempPhotos[slot].length >= maxCount) break;
     const dataUrl = await compressImageFile(file);
-    if (dataUrl) {
-      state.tempPhotos[slot].push(dataUrl);
-    }
+    if (dataUrl) state.tempPhotos[slot].push(dataUrl);
   }
   input.value = "";
   renderMultiPhotoPreview(slot, maxCount);
